@@ -1,5 +1,40 @@
+[window]
+opacity = 0.85
+
 [font]
 size = 12.0
 
 [font.normal]
 family = "JetBrainsMono Nerd Font"
+
+[colors.primary]
+background = "#1c171d"
+foreground = "#e6dcb4"
+
+[colors.cursor]
+text = "#1c171d"
+cursor = "#d4857a"
+
+[colors.selection]
+text = "#e6dcb4"
+background = "#5c3d6b"
+
+[colors.normal]
+black   = "#2a1d33"
+red     = "#d4857a"
+green   = "#7a8579"
+yellow  = "#b79a6a"
+blue    = "#80508a"
+magenta = "#8f3f6c"
+cyan    = "#6f8f8c"
+white   = "#c9c3a3"
+
+[colors.bright]
+black   = "#6b5a52"
+red     = "#e8a095"
+green   = "#a3ad95"
+yellow  = "#d9bf8a"
+blue    = "#a98ab5"
+magenta = "#b5628f"
+cyan    = "#9fbcb6"
+white   = "#e6dcb4"
