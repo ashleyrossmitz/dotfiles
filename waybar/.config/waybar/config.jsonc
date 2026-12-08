@@ -1,7 +1,6 @@
 {
     "layer": "top",
     "modules-left": [
-        "custom/launcher",
         "niri/workspaces",
         "cpu",
         "memory",
@@ -87,11 +86,6 @@
         "tooltip-format-enumerate-connected-battery": "{device_alias}\t{device_address}\t{device_battery_percentage}%",
         "on-click": "blueman-manager"
     },
-    "custom/launcher": {
-        "format": "∞",
-        "on-click": "fuzzel",
-        "on-click-right": "killall fuzzel"
-    },
     "custom/power": {
         "format": "⏻",
         "on-click": "nwg-bar"
@@ -124,7 +118,7 @@
     "group/volume": {
         "orientation": "vertical",
         "drawer": {
-            "transition-duration": 250,
+            "transition-duration": 300,
             "reveal-delay": 120
         },
         "modules": [

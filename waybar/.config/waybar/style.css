@@ -104,7 +104,7 @@ tooltip label {
 }
 #pulseaudio-slider trough {
     min-width: 140px;
-    min-height: 8px;
+    min-height: 10px;
     border-radius: 5px;
     background: #2a2330;
 }
@@ -124,11 +124,23 @@ tooltip label {
 #pulseaudio-slider.muted highlight {
     background: #8a5a6b;
 }
+#volume #pulseaudio-slider {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    border: none;
+    min-height: 9px;
+}
+#volume #pulseaudio-slider trough {
+    min-height: 9px;
+}
 /* Пока drawer свёрнут, слайдер не должен заставлять бар быть выше */
 #volume:not(.expanded) #pulseaudio-slider {
 	padding: 0;
 	margin: 0;
 	border: none;
+	min-width: 0;
+	min-height: 0;
 }
 #volume:not(.expanded) #pulseaudio-slider trough,
 #volume:not(.expanded) #pulseaudio-slider highlight {
@@ -141,6 +153,7 @@ tooltip label {
 	margin-bottom: 0;
 	padding-left: 10px;
 	padding-right: 10px;
+	min-height: 30px;
 
 	font-size: 14px;
 	color: #e6dcb4;
@@ -148,8 +161,17 @@ tooltip label {
 	border: 2px solid #5c3d6b;
 }
 #volume #wireplumber {
-	margin: 0;
+	margin-top: 5px;
+	margin-bottom: -5px;
 	padding: 0;
 	background: transparent;
 	border: none;
+	/* top+bottom всегда дают в сумме 0, поэтому бар не меняет высоту */
+	transition: margin-top 180ms ease-out 120ms, margin-bottom 180ms ease-out 120ms;
+}
+#volume.expanded #wireplumber {
+	margin-top: 0;
+	margin-bottom: 0;
+	/* при открытии текст успевает уехать вверх до появления слайдера */
+	transition: margin-top 120ms ease-out, margin-bottom 120ms ease-out;
 }
