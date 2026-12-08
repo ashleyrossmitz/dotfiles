@@ -14,19 +14,9 @@
         "niri/window"
     ],
     "modules-right": [
-        "mpd",
-        "idle_inhibitor",
         "pulseaudio",
         "network",
-        "cpu",
-        "memory",
-        "backlight",
-        "keyboard-state",
-        "niri/language",
-        "battery",
-        "battery#bat2",
         "clock",
-        "tray",
         "custom/power"
     ],
     // Modules configuration
@@ -49,7 +39,7 @@
     "niri/workspaces": {
         "format": "{icon} {windows}",
         "format-window-separator": " ",
-        "window-rewrite-default": "",
+        "window-rewrite-default": "",
         "window-rewrite": {
             "app_id<firefox>": "",
             "app_id<dolphin>": "",
@@ -62,9 +52,7 @@
             "2": "2",
             "3": "3",
             "4": "4",
-            "5": "5",
-            "active": "",
-            "default": ""
+            "5": "5"
         }
     },
     "keyboard-state": {
