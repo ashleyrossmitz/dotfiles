@@ -13,9 +13,7 @@
     ],
     "modules-right": [
         "network",
-        "bluetooth",
-        "wireplumber",
-        "battery",
+        "group/volume",
         "power-profiles-daemon",
         "custom/power"
     ],
@@ -25,13 +23,12 @@
         "format": "{icon} {volume}%",
         "format-muted": "󰖁 {volume}%",
         "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
-        "format-icons": {
-            "default": [
-                "",
-                "",
-                ""
-            ]
-        }
+        "format-icons": [
+            { "icon": "󰖁", "max": 0 },
+            { "icon": "󰕿", "max": 33 },
+            { "icon": "󰖀", "max": 66 },
+            { "icon": "󰕾", "max": 100 }
+        ]
     },
     "network": {
         "tooltip": false,
@@ -123,5 +120,22 @@
         "on-click":"playerctl play-pause",
         "on-scroll-up": "playerctl next",
         "on-scroll-down": "playerctl previous"
+    },
+    "group/volume": {
+        "orientation": "vertical",
+        "drawer": {
+            "transition-duration": 250,
+            "reveal-delay": 120
+        },
+        "modules": [
+            "wireplumber",
+            "pulseaudio/slider"
+        ]
+    },
+    "pulseaudio/slider": {
+        "min": 0,
+        "max": 100,
+        "orientation": "horizontal",
+        "zero-on-mute": true
     }
 }
