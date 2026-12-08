@@ -1,6 +1,6 @@
 * {
 	border: none;
-	font-family: "JetBrainsMono Nerd Font", monospace;
+	font-family: "Departure Mono", monospace;
 }
 
 window#waybar {
@@ -16,7 +16,6 @@ tooltip label {
   color: #e6dcb4;
 }
 
-#custom-launcher,
 #network,
 #wireplumber,
 #battery,
@@ -25,11 +24,9 @@ tooltip label {
 #memory,
 #cpu,
 #tray,
-#user,
 #bluetooth,
 #custom-power,
 #custom-media,
-#custom-notifications,
 #workspaces,
 #power-profiles-daemon,
 #custom-music {
