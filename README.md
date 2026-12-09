@@ -54,6 +54,21 @@ cd ~/dotfiles
 stow -D -v -t ~ alacritty bash fish fontconfig fuzzel git gtk gtklock mako mimeapps niri nwg-bar vscodium waybar xdg
 ```
 
+## Модуль gtklock
+
+В пакете `gtklock` есть небольшой локальный модуль: он показывает на экране
+блокировки имя пользователя и текущую раскладку niri. Модуль собирается из
+исходников и не устанавливается в систему:
+
+```bash
+cd ~/dotfiles/gtklock/src
+make install
+```
+
+Он кладёт `gtklock-info.so` в `~/.local/lib/gtklock/`; этот путь прописан в
+`~/.config/gtklock/config.ini`. Для сборки нужны `gcc`, `make`, `pkg-config`
+и заголовки GTK 3. Модуль совместим с gtklock 5.x.
+
 ## Зависимости
 
 - `niri` — оконный менеджер

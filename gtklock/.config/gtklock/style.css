@@ -3,14 +3,16 @@
 
 @define-color lock_bg #1c171d;
 @define-color lock_bg_alt #2a1d33;
+@define-color lock_card #241a2b;
 @define-color lock_fg #e6dcb4;
 @define-color lock_muted #a3ad95;
 @define-color lock_accent #d4857a;
 @define-color lock_accent_dim #8a5a6b;
 @define-color lock_border #5c3d6b;
 @define-color lock_warning #b79a6a;
+@define-color lock_error #b5628f;
 
-/* Острые углы, единый шрифт, без теней. */
+/* Острые углы, единый шрифт, без теней и рамок фокуса. */
 * {
     font-family: "Departure Mono", monospace;
     border-radius: 0;
@@ -21,7 +23,7 @@
 
 window {
     background-color: @lock_bg;
-    background-image: linear-gradient(135deg, @lock_bg, @lock_bg_alt);
+    background-image: linear-gradient(150deg, @lock_bg 0%, #211725 55%, @lock_bg_alt 100%);
     color: @lock_fg;
 }
 
@@ -30,7 +32,8 @@ window {
 }
 
 #clock-label {
-    font-size: 64px;
+    font-size: 72px;
+    letter-spacing: 2px;
     color: @lock_fg;
     animation-name: lock-fade-in;
     animation-duration: 450ms;
@@ -39,8 +42,10 @@ window {
 }
 
 #date-label {
-    font-size: 16px;
+    font-size: 14px;
+    letter-spacing: 1px;
     color: @lock_muted;
+    margin-top: 2px;
     animation-name: lock-fade-in;
     animation-duration: 450ms;
     animation-delay: 70ms;
@@ -48,11 +53,24 @@ window {
     animation-fill-mode: both;
 }
 
-/* GtkGrid не имеет CSS-имени, поэтому обращаемся по структуре. */
+#info-user {
+    font-size: 20px;
+    letter-spacing: 1px;
+    color: @lock_accent;
+    margin-top: 14px;
+    animation-name: lock-fade-in;
+    animation-duration: 450ms;
+    animation-delay: 120ms;
+    animation-timing-function: ease-out;
+    animation-fill-mode: both;
+}
+
+/* Карточка ввода: grid внутри body-revealer. */
 #window-box > revealer > grid {
-    background-color: @lock_bg;
+    background-color: @lock_card;
     border: 2px solid @lock_border;
-    padding: 18px;
+    padding: 22px 24px;
+    margin-top: 16px;
     animation-name: lock-fade-in;
     animation-duration: 350ms;
     animation-delay: 160ms;
@@ -62,14 +80,17 @@ window {
 
 #input-label {
     color: @lock_muted;
-    font-size: 14px;
+    font-size: 13px;
+    letter-spacing: 1px;
+    margin-right: 6px;
 }
 
 #input-field {
-    background-color: @lock_bg_alt;
+    background-color: @lock_bg;
+    background-image: none;
     color: @lock_fg;
     border: 2px solid @lock_border;
-    padding: 8px 12px;
+    padding: 9px 12px;
     font-size: 16px;
     caret-color: @lock_accent;
     transition-property: background-color, border-color;
@@ -78,58 +99,88 @@ window {
 }
 
 #input-field:focus {
-    background-color: shade(@lock_bg_alt, 1.15);
+    background-color: @lock_card;
     border-color: @lock_accent;
 }
 
 #input-field:disabled {
     color: @lock_accent_dim;
+    border-color: @lock_border;
 }
 
+#info-layout {
+    font-size: 12px;
+    letter-spacing: 1px;
+    color: @lock_muted;
+    margin-top: 8px;
+    animation-name: lock-fade-in;
+    animation-duration: 350ms;
+    animation-delay: 220ms;
+    animation-timing-function: ease-out;
+    animation-fill-mode: both;
+}
+
+/* Кнопка в акцентном цвете вместо синего suggested-action. */
 #unlock-button {
-    background-color: @lock_bg_alt;
-    color: @lock_fg;
-    border: 2px solid @lock_border;
-    padding: 8px 18px;
+    background-color: @lock_accent;
+    background-image: none;
+    color: @lock_bg;
+    border: 2px solid @lock_accent;
+    padding: 8px 22px;
     font-size: 14px;
+    letter-spacing: 1px;
     transition-property: background-color, border-color, color;
     transition-duration: 150ms;
     transition-timing-function: ease-out;
 }
 
 #unlock-button:hover {
-    background-color: @lock_border;
-    border-color: @lock_border;
-}
-
-#unlock-button:active {
-    background-color: @lock_accent;
-    border-color: @lock_accent;
+    background-color: @lock_fg;
+    background-image: none;
+    border-color: @lock_fg;
     color: @lock_bg;
 }
 
+#unlock-button:focus {
+    border-color: @lock_fg;
+}
+
+#unlock-button:active {
+    background-color: @lock_accent_dim;
+    background-image: none;
+    border-color: @lock_accent_dim;
+    color: @lock_fg;
+}
+
 #unlock-button:disabled {
+    background-color: transparent;
+    background-image: none;
     color: @lock_accent_dim;
-    border-color: @lock_bg_alt;
+    border-color: @lock_border;
 }
 
 #warning-label {
     color: @lock_warning;
-    font-size: 13px;
+    font-size: 12px;
 }
 
 #error-label {
-    color: @lock_accent;
-    font-size: 13px;
+    color: @lock_error;
+    font-size: 12px;
 }
 
 infobar {
     background-color: @lock_bg_alt;
+    background-image: none;
     border: 2px solid @lock_border;
 }
 
 infobar.warning {
-    border-color: @lock_accent;
+    border-color: @lock_warning;
+}
+
+infobar.info {
+    border-color: @lock_border;
 }
 
 infobar label {
