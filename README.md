@@ -40,7 +40,7 @@ sudo pacman -S stow
 ```bash
 git clone git@github.com:ashleyrossmitz/dotfiles.git ~/dotfiles
 cd ~/dotfiles
-stow -v -t ~ alacritty bash fish fontconfig fuzzel git gtk mako mimeapps niri nwg-bar vscodium xdg
+stow -v -t ~ alacritty bash fish fontconfig fuzzel git gtk mako mimeapps niri nwg-bar vscodium waybar xdg
 ```
 
 Если какие-то файлы уже существуют, `stow` сообщит о конфликте. Удалите или
@@ -50,22 +50,30 @@ stow -v -t ~ alacritty bash fish fontconfig fuzzel git gtk mako mimeapps niri nw
 
 ```bash
 cd ~/dotfiles
-stow -D -v -t ~ alacritty bash fish fontconfig fuzzel git gtk mako mimeapps niri nwg-bar vscodium xdg
+stow -D -v -t ~ alacritty bash fish fontconfig fuzzel git gtk mako mimeapps niri nwg-bar vscodium waybar xdg
 ```
 
 ## Зависимости
 
 - `niri` — оконный менеджер
 - `waybar` — панель
+- `swaybg` — обои (запускается из конфига niri)
 - `alacritty` — терминал
 - `fish` — shell
 - `fuzzel` — лаунчер
 - `nwg-bar` — меню питания
 - `mako` — уведомления
 - `swaylock` — блокировка экрана (кнопка Lock в `nwg-bar`)
+- `playerctl` — медиа-клавиши и модуль музыки в waybar
+- `wireplumber` — громкость через `wpctl` (клавиши и модуль waybar)
+- `brightnessctl` — регулировка яркости (клавиши в niri)
+- `power-profiles-daemon` — профиль питания в waybar
+- `xdg-user-dirs` — пользовательские каталоги XDG (пакет `xdg`)
+- VSCodium (AUR) — редактор, настройки которого хранит пакет `vscodium`
 - [Departure Mono](https://departuremono.com) — основной шрифт всей системы.
   В репозитории не хранится: положите `DepartureMono-Regular.otf`
   в `~/.local/share/fonts` и выполните `fc-cache -f`
+- `papirus-icon-theme` — иконки в fuzzel (`Papirus-Dark`)
 - `ttf-jetbrains-mono-nerd` — fallback для иконок Nerd Font в fuzzel и waybar
 - `zen-browser` — браузер по умолчанию в `mimeapps.list`
 
