@@ -122,14 +122,30 @@ tooltip label {
     background: #8a5a6b;
 }
 #volume #pulseaudio-slider {
-    margin: 0;
+    margin: 2px 0 0 0;
     padding: 0;
     background: transparent;
     border: none;
-    min-height: 9px;
+    min-height: 5px;
 }
 #volume #pulseaudio-slider trough {
-    min-height: 9px;
+    /* тонкий трек: острые углы, цвет из системной палитры */
+    min-height: 5px;
+    border-radius: 0;
+    background: #2a1d33;
+}
+#volume #pulseaudio-slider highlight {
+    /* GTK добавляет 2px к фону highlight, поэтому 3px дают видимые 5px */
+    min-height: 3px;
+    padding: 0;
+    margin: 0;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    background: #d4857a;
+}
+#volume #pulseaudio-slider.muted highlight {
+    background: #8a5a6b;
 }
 /* Пока drawer свёрнут, слайдер не должен заставлять бар быть выше */
 #volume:not(.expanded) #pulseaudio-slider {
