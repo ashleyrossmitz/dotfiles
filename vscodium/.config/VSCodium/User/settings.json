@@ -1,4 +1,10 @@
 {
     "explorer.confirmDelete": false,
-    "editor.fontFamily": "JetBrainsMono Nerd Font,  monospace"
+    "editor.fontFamily": "'Departure Mono', monospace",
+    "terminal.integrated.fontFamily": "Departure Mono",
+    "debug.console.fontFamily": "Departure Mono",
+    "markdown.preview.fontFamily": "Departure Mono",
+    "chat.editor.fontFamily": "'Departure Mono', monospace",
+    "notebook.output.fontFamily": "Departure Mono",
+    "scm.inputFontFamily": "Departure Mono"
 }

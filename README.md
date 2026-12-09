@@ -15,8 +15,11 @@
 | `alacritty` | терминал                         | `~/.config/alacritty/`                       |
 | `bash`      | bash (login shell)               | `~/.bashrc`, `~/.bash_profile`               |
 | `fish`      | fish shell                       | `~/.config/fish/`                            |
+| `fontconfig` | Departure Mono по умолчанию     | `~/.config/fontconfig/`                      |
 | `fuzzel`    | лаунчер приложений               | `~/.config/fuzzel/`                          |
 | `git`       | имя и почта для git              | `~/.gitconfig`                               |
+| `gtk`       | шрифт GTK 3/4 приложений         | `~/.config/gtk-3.0/`, `~/.config/gtk-4.0/`   |
+| `mako`      | уведомления (шрифт)              | `~/.config/mako/`                            |
 | `mimeapps`  | приложения по умолчанию          | `~/.config/mimeapps.list`                    |
 | `niri`      | оконный менеджер                 | `~/.config/niri/`                            |
 | `nwg-bar`   | меню блокировки/выхода/питания   | `~/.config/nwg-bar/`                         |
@@ -37,7 +40,7 @@ sudo pacman -S stow
 ```bash
 git clone git@github.com:ashleyrossmitz/dotfiles.git ~/dotfiles
 cd ~/dotfiles
-stow -v -t ~ alacritty bash fish fuzzel git mimeapps niri nwg-bar vscodium xdg
+stow -v -t ~ alacritty bash fish fontconfig fuzzel git gtk mako mimeapps niri nwg-bar vscodium xdg
 ```
 
 Если какие-то файлы уже существуют, `stow` сообщит о конфликте. Удалите или
@@ -47,7 +50,7 @@ stow -v -t ~ alacritty bash fish fuzzel git mimeapps niri nwg-bar vscodium xdg
 
 ```bash
 cd ~/dotfiles
-stow -D -v -t ~ alacritty bash fish fuzzel git mimeapps niri nwg-bar vscodium xdg
+stow -D -v -t ~ alacritty bash fish fontconfig fuzzel git gtk mako mimeapps niri nwg-bar vscodium xdg
 ```
 
 ## Зависимости
@@ -60,11 +63,19 @@ stow -D -v -t ~ alacritty bash fish fuzzel git mimeapps niri nwg-bar vscodium xd
 - `nwg-bar` — меню питания
 - `mako` — уведомления
 - `swaylock` — блокировка экрана (кнопка Lock в `nwg-bar`)
-- `ttf-jetbrains-mono-nerd` — шрифт fuzzel (иконки Nerd Font)
-- [Departure Mono](https://departuremono.com) — шрифт alacritty и waybar.
+- [Departure Mono](https://departuremono.com) — основной шрифт всей системы.
   В репозитории не хранится: положите `DepartureMono-Regular.otf`
   в `~/.local/share/fonts` и выполните `fc-cache -f`
+- `ttf-jetbrains-mono-nerd` — fallback для иконок Nerd Font в fuzzel и waybar
 - `zen-browser` — браузер по умолчанию в `mimeapps.list`
+
+## Шрифт
+
+Основной шрифт — Departure Mono. Он явно задан в alacritty, waybar, fuzzel,
+nwg-bar, mako и VSCodium, а пакет `fontconfig` добавляет его первым семейством
+для всех остальных приложений, включая GTK, Electron и браузеры. Исходные
+шрифты при этом не удаляются из списка, поэтому недостающие глифы (иконки Nerd
+Font, эмодзи) по-прежнему отображаются через fallback.
 
 ## Обновление
 

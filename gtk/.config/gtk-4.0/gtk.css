@@ -1,0 +1,4 @@
+/* Единый шрифт для всех GTK 4 приложений */
+* {
+    font-family: "Departure Mono";
+}
