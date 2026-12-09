@@ -63,7 +63,7 @@ stow -D -v -t ~ alacritty bash fish fontconfig fuzzel git gtk mako mimeapps niri
 - `fuzzel` — лаунчер
 - `nwg-bar` — меню питания
 - `mako` — уведомления
-- `swaylock` — блокировка экрана (кнопка Lock в `nwg-bar`)
+- `gtklock` — блокировка экрана (кнопка Lock в `nwg-bar`)
 - `playerctl` — медиа-клавиши и модуль музыки в waybar
 - `wireplumber` — громкость через `wpctl` (клавиши и модуль waybar)
 - `brightnessctl` — регулировка яркости (клавиши в niri)
