@@ -19,6 +19,7 @@
 | `fuzzel`    | лаунчер приложений               | `~/.config/fuzzel/`                          |
 | `git`       | имя и почта для git              | `~/.gitconfig`                               |
 | `gtk`       | шрифт GTK 3/4 приложений         | `~/.config/gtk-3.0/`, `~/.config/gtk-4.0/`   |
+| `gtklock`   | экран блокировки                 | `~/.config/gtklock/`                         |
 | `mako`      | уведомления (шрифт)              | `~/.config/mako/`                            |
 | `mimeapps`  | приложения по умолчанию          | `~/.config/mimeapps.list`                    |
 | `niri`      | оконный менеджер                 | `~/.config/niri/`                            |
@@ -40,7 +41,7 @@ sudo pacman -S stow
 ```bash
 git clone git@github.com:ashleyrossmitz/dotfiles.git ~/dotfiles
 cd ~/dotfiles
-stow -v -t ~ alacritty bash fish fontconfig fuzzel git gtk mako mimeapps niri nwg-bar vscodium waybar xdg
+stow -v -t ~ alacritty bash fish fontconfig fuzzel git gtk gtklock mako mimeapps niri nwg-bar vscodium waybar xdg
 ```
 
 Если какие-то файлы уже существуют, `stow` сообщит о конфликте. Удалите или
@@ -50,7 +51,7 @@ stow -v -t ~ alacritty bash fish fontconfig fuzzel git gtk mako mimeapps niri nw
 
 ```bash
 cd ~/dotfiles
-stow -D -v -t ~ alacritty bash fish fontconfig fuzzel git gtk mako mimeapps niri nwg-bar vscodium waybar xdg
+stow -D -v -t ~ alacritty bash fish fontconfig fuzzel git gtk gtklock mako mimeapps niri nwg-bar vscodium waybar xdg
 ```
 
 ## Зависимости
@@ -80,10 +81,10 @@ stow -D -v -t ~ alacritty bash fish fontconfig fuzzel git gtk mako mimeapps niri
 ## Шрифт
 
 Основной шрифт — Departure Mono. Он явно задан в alacritty, waybar, fuzzel,
-nwg-bar, mako и VSCodium, а пакет `fontconfig` добавляет его первым семейством
-для всех остальных приложений, включая GTK, Electron и браузеры. Исходные
-шрифты при этом не удаляются из списка, поэтому недостающие глифы (иконки Nerd
-Font, эмодзи) по-прежнему отображаются через fallback.
+nwg-bar, gtklock, mako и VSCodium, а пакет `fontconfig` добавляет его первым
+семейством для всех остальных приложений, включая GTK, Electron и браузеры.
+Исходные шрифты при этом не удаляются из списка, поэтому недостающие глифы
+(иконки Nerd Font, эмодзи) по-прежнему отображаются через fallback.
 
 ## Обновление
 

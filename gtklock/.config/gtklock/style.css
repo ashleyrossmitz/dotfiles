@@ -1,0 +1,147 @@
+/* gtklock — оформление в системной палитре dotfiles.
+   Цвета совпадают с niri, waybar и alacritty. */
+
+@define-color lock_bg #1c171d;
+@define-color lock_bg_alt #2a1d33;
+@define-color lock_fg #e6dcb4;
+@define-color lock_muted #a3ad95;
+@define-color lock_accent #d4857a;
+@define-color lock_accent_dim #8a5a6b;
+@define-color lock_border #5c3d6b;
+@define-color lock_warning #b79a6a;
+
+/* Острые углы, единый шрифт, без теней. */
+* {
+    font-family: "Departure Mono", monospace;
+    border-radius: 0;
+    box-shadow: none;
+    text-shadow: none;
+    outline-style: none;
+}
+
+window {
+    background-color: @lock_bg;
+    background-image: linear-gradient(135deg, @lock_bg, @lock_bg_alt);
+    color: @lock_fg;
+}
+
+#window-box {
+    background-color: transparent;
+}
+
+#clock-label {
+    font-size: 64px;
+    color: @lock_fg;
+    animation-name: lock-fade-in;
+    animation-duration: 450ms;
+    animation-timing-function: ease-out;
+    animation-fill-mode: both;
+}
+
+#date-label {
+    font-size: 16px;
+    color: @lock_muted;
+    animation-name: lock-fade-in;
+    animation-duration: 450ms;
+    animation-delay: 70ms;
+    animation-timing-function: ease-out;
+    animation-fill-mode: both;
+}
+
+/* GtkGrid не имеет CSS-имени, поэтому обращаемся по структуре. */
+#window-box > revealer > grid {
+    background-color: @lock_bg;
+    border: 2px solid @lock_border;
+    padding: 18px;
+    animation-name: lock-fade-in;
+    animation-duration: 350ms;
+    animation-delay: 160ms;
+    animation-timing-function: ease-out;
+    animation-fill-mode: both;
+}
+
+#input-label {
+    color: @lock_muted;
+    font-size: 14px;
+}
+
+#input-field {
+    background-color: @lock_bg_alt;
+    color: @lock_fg;
+    border: 2px solid @lock_border;
+    padding: 8px 12px;
+    font-size: 16px;
+    caret-color: @lock_accent;
+    transition-property: background-color, border-color;
+    transition-duration: 150ms;
+    transition-timing-function: ease-out;
+}
+
+#input-field:focus {
+    background-color: shade(@lock_bg_alt, 1.15);
+    border-color: @lock_accent;
+}
+
+#input-field:disabled {
+    color: @lock_accent_dim;
+}
+
+#unlock-button {
+    background-color: @lock_bg_alt;
+    color: @lock_fg;
+    border: 2px solid @lock_border;
+    padding: 8px 18px;
+    font-size: 14px;
+    transition-property: background-color, border-color, color;
+    transition-duration: 150ms;
+    transition-timing-function: ease-out;
+}
+
+#unlock-button:hover {
+    background-color: @lock_border;
+    border-color: @lock_border;
+}
+
+#unlock-button:active {
+    background-color: @lock_accent;
+    border-color: @lock_accent;
+    color: @lock_bg;
+}
+
+#unlock-button:disabled {
+    color: @lock_accent_dim;
+    border-color: @lock_bg_alt;
+}
+
+#warning-label {
+    color: @lock_warning;
+    font-size: 13px;
+}
+
+#error-label {
+    color: @lock_accent;
+    font-size: 13px;
+}
+
+infobar {
+    background-color: @lock_bg_alt;
+    border: 2px solid @lock_border;
+}
+
+infobar.warning {
+    border-color: @lock_accent;
+}
+
+infobar label {
+    color: @lock_fg;
+}
+
+scrolledwindow,
+scrolledwindow viewport {
+    background-color: transparent;
+}
+
+@keyframes lock-fade-in {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
