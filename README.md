@@ -60,7 +60,10 @@ stow -D -v -t ~ alacritty bash fish fuzzel git mimeapps niri nwg-bar vscodium xd
 - `nwg-bar` — меню питания
 - `mako` — уведомления
 - `swaylock` — блокировка экрана (кнопка Lock в `nwg-bar`)
-- `ttf-jetbrains-mono-nerd` — шрифт интерфейса и терминала
+- `ttf-jetbrains-mono-nerd` — шрифт fuzzel (иконки Nerd Font)
+- [Departure Mono](https://departuremono.com) — шрифт alacritty и waybar.
+  В репозитории не хранится: положите `DepartureMono-Regular.otf`
+  в `~/.local/share/fonts` и выполните `fc-cache -f`
 - `zen-browser` — браузер по умолчанию в `mimeapps.list`
 
 ## Обновление
