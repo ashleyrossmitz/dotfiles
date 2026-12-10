@@ -3,3 +3,9 @@
 	email = 164738900+ashleyrossmitz@users.noreply.github.com
 [init]
 	defaultBranch = main
+[pull]
+	rebase = true
+[push]
+	autoSetupRemote = true
+[fetch]
+	prune = true
