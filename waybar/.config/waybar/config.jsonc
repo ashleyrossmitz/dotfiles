@@ -39,7 +39,8 @@
     },
     "clock": {
         "format": "  {:%H:%M | %e %B %Y}",
-        "tooltip": false
+        "tooltip": false,
+        "on-click": "$HOME/.config/waybar/scripts/calendar-popup"
     },
     "cpu": {
         "interval": 15,

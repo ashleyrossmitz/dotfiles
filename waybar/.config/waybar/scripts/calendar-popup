@@ -1,0 +1,23 @@
+#!/bin/sh
+set -eu
+
+self=$(readlink -f "$0")
+src_dir=$(dirname "$self")/../../../src
+cache_dir=${XDG_CACHE_HOME:-$HOME/.cache}/waybar-calendar
+binary=$cache_dir/waybar-calendar
+
+mkdir -p "$cache_dir"
+
+if [ ! -x "$binary" ] ||
+    [ "$src_dir/calendar-popup.c" -nt "$binary" ] ||
+    [ "$src_dir/Makefile" -nt "$binary" ] ||
+    [ "$self" -nt "$binary" ]; then
+    tmp=$binary.$$
+    trap 'rm -f "$tmp"' EXIT HUP INT TERM
+    make -s -C "$src_dir" TARGET="$tmp" "$tmp"
+    chmod 755 "$tmp"
+    mv -f "$tmp" "$binary"
+    trap - EXIT HUP INT TERM
+fi
+
+exec "$binary"

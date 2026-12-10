@@ -69,6 +69,13 @@ make install
 `~/.config/gtklock/config.ini`. Для сборки нужны `gcc`, `make`, `pkg-config`
 и заголовки GTK 3. Модуль совместим с gtklock 5.x.
 
+## Календарь Waybar
+
+Клик по часам открывает календарь на GTK 3 поверх окон. Исходник лежит в
+`waybar/src/`, а бинарник при первом запуске собирается в
+`~/.cache/waybar-calendar/` и в репозиторий не попадает. Для сборки нужны
+`gcc`, `make`, `pkg-config`, `gtk3` и `gtk-layer-shell`.
+
 ## Зависимости
 
 - `niri` — оконный менеджер
