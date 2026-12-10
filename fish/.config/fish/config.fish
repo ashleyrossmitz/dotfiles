@@ -3,7 +3,7 @@ if status is-interactive
 end
 
 if status is-login
-	if test -z "$WAYLAND_DISPLAY" -a "$XDG_VTNR" = 1 -a -z "$NIRI_AUTOSTART"
+	if test -z "$WAYLAND_DISPLAY"; and test "$XDG_VTNR" = 1; and test -z "$NIRI_AUTOSTART"
 		set -x NIRI_AUTOSTART 1
 		exec niri-session
 	end
