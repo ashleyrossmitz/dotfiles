@@ -38,7 +38,8 @@
         "spacing": 10
     },
     "clock": {
-        "format": "  {:%H:%M | %e %B %Y}"
+        "format": "  {:%H:%M | %e %B %Y}",
+        "tooltip": false
     },
     "cpu": {
         "interval": 15,
