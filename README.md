@@ -71,16 +71,17 @@ fc-cache -f
 
 В пакете `gtklock` есть небольшой локальный модуль: он показывает на экране
 блокировки имя пользователя и текущую раскладку niri. Модуль собирается из
-исходников и не устанавливается в систему:
+исходников и устанавливается в системный каталог gtklock:
 
 ```bash
 cd ~/dotfiles/gtklock/src
-make install
+sudo make install
 ```
 
-Он кладёт `gtklock-info.so` в `~/.local/lib/gtklock/`; этот путь прописан в
-`~/.config/gtklock/config.ini`. Для сборки нужны `gcc`, `make`, `pkg-config`
-и заголовки GTK 3. Модуль совместим с gtklock 5.x.
+`gtklock-info.so` попадает в `/usr/lib/gtklock/`, а `~/.config/gtklock/config.ini`
+подключает его по имени (`modules=gtklock-info.so`), без пути, зависящего от
+имени пользователя. Для сборки нужны `gcc`, `make`, `pkg-config` и заголовки
+GTK 3. Модуль совместим с gtklock 5.x.
 
 ## Календарь Waybar
 
