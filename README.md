@@ -10,23 +10,24 @@
 
 ## Состав
 
-| Пакет       | Что настраивает                  | Пути в системе                               |
-| ----------- | -------------------------------- | -------------------------------------------- |
-| `alacritty` | терминал                         | `~/.config/alacritty/`                       |
-| `bash`      | bash (login shell)               | `~/.bashrc`, `~/.bash_profile`               |
-| `fish`      | fish shell                       | `~/.config/fish/`                            |
-| `fontconfig` | Departure Mono по умолчанию     | `~/.config/fontconfig/`                      |
-| `fuzzel`    | лаунчер приложений               | `~/.config/fuzzel/`                          |
-| `git`       | имя и почта для git              | `~/.gitconfig`                               |
-| `gtk`       | шрифт GTK 3/4 приложений         | `~/.config/gtk-3.0/`, `~/.config/gtk-4.0/`   |
-| `gtklock`   | экран блокировки                 | `~/.config/gtklock/`                         |
-| `mako`      | уведомления (шрифт)              | `~/.config/mako/`                            |
-| `mimeapps`  | приложения по умолчанию          | `~/.config/mimeapps.list`                    |
-| `niri`      | оконный менеджер                 | `~/.config/niri/`                            |
-| `nwg-bar`   | меню блокировки/выхода/питания   | `~/.config/nwg-bar/`                         |
-| `vscodium`  | настройки редактора VSCodium     | `~/.config/VSCodium/User/settings.json`      |
-| `waybar`    | панель состояния                 | `~/.config/waybar/`                          |
-| `xdg`       | пользовательские каталоги XDG    | `~/.config/user-dirs.dirs`, `user-dirs.locale` |
+| Пакет        | Что настраивает                     | Пути в системе                                                     |
+| ------------ | ----------------------------------- | ------------------------------------------------------------------ |
+| `alacritty`  | терминал                            | `~/.config/alacritty/`                                             |
+| `bash`       | bash (login shell)                  | `~/.bashrc`, `~/.bash_profile`                                     |
+| `fish`       | fish shell                          | `~/.config/fish/`                                                  |
+| `fontconfig` | Departure Mono и настройки шрифтов  | `~/.config/fontconfig/`, `~/.local/share/fonts/`, `~/.local/share/licenses/` |
+| `fuzzel`     | лаунчер приложений                  | `~/.config/fuzzel/`                                                |
+| `git`        | имя и почта для git                 | `~/.gitconfig`                                                     |
+| `gtk`        | шрифт GTK 3/4 приложений            | `~/.config/gtk-3.0/`, `~/.config/gtk-4.0/`                         |
+| `gtklock`    | экран блокировки                    | `~/.config/gtklock/`                                               |
+| `mako`       | уведомления (шрифт)                 | `~/.config/mako/`                                                  |
+| `mimeapps`   | приложения по умолчанию             | `~/.config/mimeapps.list`                                          |
+| `niri`       | оконный менеджер                    | `~/.config/niri/`                                                  |
+| `nwg-bar`    | меню блокировки/выхода/питания      | `~/.config/nwg-bar/`                                               |
+| `vscodium`   | настройки редактора VSCodium        | `~/.config/VSCodium/User/settings.json`                            |
+| `wallpapers` | обои для niri                       | `~/Pictures/Wallpapers/`                                           |
+| `waybar`     | панель состояния                    | `~/.config/waybar/`                                                |
+| `xdg`        | пользовательские каталоги XDG       | `~/.config/user-dirs.dirs`, `user-dirs.locale`                     |
 
 ## Установка
 
@@ -36,13 +37,24 @@
 sudo pacman -S stow
 ```
 
-Клонировать репозиторий и развернуть конфиги:
+Клонировать репозиторий и развернуть конфиги. Для чистой системы удобнее
+HTTPS — SSH-ключи можно настроить позже:
 
 ```bash
-git clone git@github.com:ashleyrossmitz/dotfiles.git ~/dotfiles
+# HTTPS, не требует SSH-ключей
+git clone https://github.com/ashleyrossmitz/dotfiles.git ~/dotfiles
+
+# или по SSH, если ключи уже настроены
+# git clone git@github.com:ashleyrossmitz/dotfiles.git ~/dotfiles
+
 cd ~/dotfiles
-stow -v -t ~ alacritty bash fish fontconfig fuzzel git gtk gtklock mako mimeapps niri nwg-bar vscodium waybar xdg
+stow --no-folding -v -t ~ alacritty bash fish fontconfig fuzzel git gtk gtklock mako mimeapps niri nwg-bar vscodium wallpapers waybar xdg
+fc-cache -f
 ```
+
+`--no-folding` важен для чистой установки: без него stow может заменить
+`~/.local` или `~/Pictures` целиком симлинками на репозиторий. `fc-cache -f`
+обновляет кэш шрифтов после подключения Departure Mono.
 
 Если какие-то файлы уже существуют, `stow` сообщит о конфликте. Удалите или
 переместите их в резервную копию и повторите команду.
@@ -51,7 +63,8 @@ stow -v -t ~ alacritty bash fish fontconfig fuzzel git gtk gtklock mako mimeapps
 
 ```bash
 cd ~/dotfiles
-stow -D -v -t ~ alacritty bash fish fontconfig fuzzel git gtk gtklock mako mimeapps niri nwg-bar vscodium waybar xdg
+stow -D --no-folding -v -t ~ alacritty bash fish fontconfig fuzzel git gtk gtklock mako mimeapps niri nwg-bar vscodium wallpapers waybar xdg
+fc-cache -f
 ```
 
 ## Модуль gtklock
@@ -93,16 +106,15 @@ make install
 - `power-profiles-daemon` — профиль питания в waybar
 - `xdg-user-dirs` — пользовательские каталоги XDG (пакет `xdg`)
 - VSCodium (AUR) — редактор, настройки которого хранит пакет `vscodium`
-- [Departure Mono](https://departuremono.com) — основной шрифт всей системы.
-  В репозитории не хранится: положите `DepartureMono-Regular.otf`
-  в `~/.local/share/fonts` и выполните `fc-cache -f`
 - `papirus-icon-theme` — иконки в fuzzel (`Papirus-Dark`)
 - `ttf-jetbrains-mono-nerd` — fallback для иконок Nerd Font в fuzzel и waybar
 - `zen-browser` — браузер по умолчанию в `mimeapps.list`
 
 ## Шрифт
 
-Основной шрифт — Departure Mono. Он явно задан в alacritty, waybar, fuzzel,
+Основной шрифт — Departure Mono 1.500. Файл `DepartureMono-Regular.otf` и
+лицензия OFL лежат в пакете `fontconfig` и подключаются через stow, поэтому
+отдельно скачивать шрифт не нужно. Он явно задан в alacritty, waybar, fuzzel,
 nwg-bar, gtklock, mako и VSCodium, а пакет `fontconfig` добавляет его первым
 семейством для всех остальных приложений, включая GTK, Electron и браузеры.
 Исходные шрифты при этом не удаляются из списка, поэтому недостающие глифы
@@ -118,6 +130,13 @@ cd ~/dotfiles
 git add -A
 git commit -m "feat: ..."
 git push
+```
+
+Если репозиторий клонирован по HTTPS, `git push` попросит токен GitHub.
+При настроенных SSH-ключах remote можно переключить:
+
+```bash
+git remote set-url origin git@github.com:ashleyrossmitz/dotfiles.git
 ```
 
 ## Что не хранится в репозитории
