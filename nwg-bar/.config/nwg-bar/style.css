@@ -1,36 +1,85 @@
-window {
-        background-color: rgba (0, 0, 0, 1.0);
-        font-family: "Departure Mono"
+/* nwg-bar — оформление в системной палитре dotfiles.
+   Цвета совпадают с niri, waybar, gtklock и alacritty. */
+
+@define-color bar_bg #1c171d;
+@define-color bar_card #241a2b;
+@define-color bar_fg #e6dcb4;
+@define-color bar_accent #d4857a;
+@define-color bar_border #5c3d6b;
+
+/* Острые углы, единый шрифт, без теней и рамок фокуса. */
+* {
+    font-family: "Departure Mono", monospace;
+    border-radius: 0;
+    box-shadow: none;
+    text-shadow: none;
+    outline-style: none;
 }
 
-/* Outer bar container, takes all the window width/height */
+window,
+window.background {
+    background-color: @bar_bg;
+    background-image: none;
+    color: @bar_fg;
+    border: none;
+    border-radius: 0;
+}
+
 #outer-box {
-	margin: 0px
+    margin: 0;
+    background-color: transparent;
 }
 
-/* Inner bar container, surrounds buttons */
 #inner-box {
-	background-color: rgba (0, 0, 0, 0.85);
-	border-radius: 10px;
-	border-style: none;
-	border-width: 1px;
-	border-color: rgba (156, 142, 122, 0.7);
-	padding: 5px;
-	margin: 5px
+    background-color: @bar_card;
+    background-image: none;
+    border: 2px solid @bar_border;
+    border-radius: 0;
+    padding: 10px;
+    margin: 0;
 }
 
-button, image {
-	background: none;
-	border: none;
-	box-shadow: none
+#inner-box button {
+    background-color: transparent;
+    background-image: none;
+    border: 2px solid transparent;
+    border-radius: 0;
+    color: @bar_fg;
+    padding: 10px 14px;
+    margin: 4px;
+    font-size: 14px;
+    letter-spacing: 1px;
+    transition-property: background-color, border-color, color;
+    transition-duration: 150ms;
+    transition-timing-function: ease-out;
 }
 
-button {
-	padding-left: 10px;
-	padding-right: 10px;
-	margin: 5px
+#inner-box button:hover {
+    background-color: @bar_bg;
+    background-image: none;
+    border-color: @bar_border;
+    color: @bar_fg;
 }
 
-button:hover {
-	background-color: rgba (255, 255, 255, 0.1)
+#inner-box button:active,
+#inner-box button:checked {
+    background-color: @bar_accent;
+    background-image: none;
+    border-color: @bar_accent;
+    color: @bar_bg;
+}
+
+#inner-box button:focus {
+    border-color: @bar_accent;
+}
+
+#inner-box button image {
+    background: none;
+    border: none;
+    margin-bottom: 6px;
+}
+
+image {
+    background: none;
+    border: none;
 }
