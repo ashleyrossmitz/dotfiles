@@ -4,8 +4,7 @@
         "niri/workspaces",
         "cpu",
         "memory",
-        "tray",
-        "custom/music"
+        "tray"
     ],
     "modules-center": [
         "clock"
@@ -34,31 +33,6 @@
         "format-wifi": "  {essid}",
         "format-ethernet": "󰈀 {ifname} | {bandwidthUpBytes} {bandwidthDownBytes}"
     },
-    "backlight": {
-        "tooltip": false,
-        "format": " {}%",
-        "interval": 1,
-        "on-scroll-up": "light -A 5",
-        "on-scroll-down": "light -U 5"
-    },
-    "battery": {
-        "states": {
-            "good": 95,
-            "warning": 30,
-            "critical": 20
-        },
-        "format": "{icon}  {capacity}%",
-        "format-charging": "  {capacity}%",
-        "format-plugged": "  {capacity}%",
-        "format-alt": "{icon}  {time}",
-        "format-icons": [
-            "",
-            "",
-            "",
-            "",
-            ""
-        ]
-    },
     "tray": {
         "icon-size": 18,
         "spacing": 10
@@ -75,16 +49,6 @@
         "interval": 15,
         "format": "  {}%",
         "max-length": 10
-    },
-    "bluetooth": {
-        "format": " {status}",
-        "format-connected": " {device_alias}",
-        "format-connected-battery": " {device_alias} {device_battery_percentage}%",
-        "tooltip-format": "{controller_alias}\t{controller_address}\n\n{num_connections} connected",
-        "tooltip-format-connected": "{controller_alias}\t{controller_address}\n\n{num_connections} connected\n\n{device_enumerate}",
-        "tooltip-format-enumerate-connected": "{device_alias}\t{device_address}",
-        "tooltip-format-enumerate-connected-battery": "{device_alias}\t{device_address}\t{device_battery_percentage}%",
-        "on-click": "blueman-manager"
     },
     "custom/power": {
         "format": "⏻",
@@ -107,13 +71,6 @@
             "balanced": "",
             "power-saver": ""
         }
-    },
-    "custom/music": {
-        "exec": "$HOME/.config/waybar/scripts/spotify.sh",
-        "interval": 2,
-        "on-click":"playerctl play-pause",
-        "on-scroll-up": "playerctl next",
-        "on-scroll-down": "playerctl previous"
     },
     "group/volume": {
         "orientation": "vertical",
