@@ -13,11 +13,10 @@
 | Пакет        | Что настраивает                     | Пути в системе                                                     |
 | ------------ | ----------------------------------- | ------------------------------------------------------------------ |
 | `alacritty`  | терминал                            | `~/.config/alacritty/`                                             |
-| `bash`       | bash (login shell)                  | `~/.bashrc`, `~/.bash_profile`                                     |
 | `fish`       | fish shell                          | `~/.config/fish/`                                                  |
 | `fontconfig` | Departure Mono и настройки шрифтов  | `~/.config/fontconfig/`, `~/.local/share/fonts/`, `~/.local/share/licenses/` |
 | `fuzzel`     | лаунчер приложений                  | `~/.config/fuzzel/`                                                |
-| `git`        | имя и почта для git                 | `~/.gitconfig`                                                     |
+| `git`        | настройки git                       | `~/.gitconfig`                                                     |
 | `gtk`        | шрифт GTK 3/4 приложений            | `~/.config/gtk-3.0/`, `~/.config/gtk-4.0/`                         |
 | `gtklock`    | экран блокировки                    | `~/.config/gtklock/`                                               |
 | `mako`       | уведомления (шрифт)                 | `~/.config/mako/`                                                  |
@@ -48,7 +47,7 @@ git clone https://github.com/ashleyrossmitz/dotfiles.git ~/dotfiles
 # git clone git@github.com:ashleyrossmitz/dotfiles.git ~/dotfiles
 
 cd ~/dotfiles
-stow --no-folding -v -t ~ alacritty bash fish fontconfig fuzzel git gtk gtklock mako mimeapps niri nwg-bar vscodium wallpapers waybar xdg
+stow --no-folding -v -t ~ alacritty fish fontconfig fuzzel git gtk gtklock mako mimeapps niri nwg-bar vscodium wallpapers waybar xdg
 fc-cache -f
 ```
 
@@ -63,7 +62,7 @@ fc-cache -f
 
 ```bash
 cd ~/dotfiles
-stow -D --no-folding -v -t ~ alacritty bash fish fontconfig fuzzel git gtk gtklock mako mimeapps niri nwg-bar vscodium wallpapers waybar xdg
+stow -D --no-folding -v -t ~ alacritty fish fontconfig fuzzel git gtk gtklock mako mimeapps niri nwg-bar vscodium wallpapers waybar xdg
 fc-cache -f
 ```
 
