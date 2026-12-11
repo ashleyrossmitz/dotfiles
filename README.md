@@ -14,10 +14,9 @@
 | ------------ | ----------------------------------- | ------------------------------------------------------------------ |
 | `alacritty`  | терминал                            | `~/.config/alacritty/`                                             |
 | `fish`       | fish (login shell)                  | `~/.config/fish/`                                                  |
-| `fontconfig` | Departure Mono и настройки шрифтов  | `~/.config/fontconfig/`, `~/.local/share/fonts/`, `~/.local/share/licenses/` |
+| `fontconfig` | шрифт для всех приложений           | `~/.config/fontconfig/`, `~/.local/share/fonts/`, `~/.local/share/licenses/` |
 | `fuzzel`     | лаунчер приложений                  | `~/.config/fuzzel/`                                                |
 | `git`        | настройки git                       | `~/.gitconfig`                                                     |
-| `gtk`        | шрифт GTK 3/4 приложений            | `~/.config/gtk-3.0/`, `~/.config/gtk-4.0/`                         |
 | `gtklock`    | экран блокировки                    | `~/.config/gtklock/`                                               |
 | `mako`       | уведомления (шрифт)                 | `~/.config/mako/`                                                  |
 | `mimeapps`   | приложения по умолчанию             | `~/.config/mimeapps.list`                                          |
@@ -47,7 +46,7 @@ git clone https://github.com/ashleyrossmitz/dotfiles.git ~/dotfiles
 # git clone git@github.com:ashleyrossmitz/dotfiles.git ~/dotfiles
 
 cd ~/dotfiles
-stow --no-folding -v -t ~ alacritty fish fontconfig fuzzel git gtk gtklock mako mimeapps niri nwg-bar vscodium wallpapers waybar xdg
+stow --no-folding -v -t ~ alacritty fish fontconfig fuzzel git gtklock mako mimeapps niri nwg-bar vscodium wallpapers waybar xdg
 chsh -s /usr/bin/fish
 fc-cache -f
 ```
@@ -65,7 +64,7 @@ login shell; изменение вступит в силу после следу
 
 ```bash
 cd ~/dotfiles
-stow -D --no-folding -v -t ~ alacritty fish fontconfig fuzzel git gtk gtklock mako mimeapps niri nwg-bar vscodium wallpapers waybar xdg
+stow -D --no-folding -v -t ~ alacritty fish fontconfig fuzzel git gtklock mako mimeapps niri nwg-bar vscodium wallpapers waybar xdg
 fc-cache -f
 ```
 
@@ -167,11 +166,13 @@ GTK 3. Модуль совместим с gtklock 5.x.
 лицензия OFL лежат в пакете `fontconfig` и подключаются через stow, поэтому
 отдельно скачивать шрифт не нужно. Он явно задан в alacritty, waybar, fuzzel,
 nwg-bar, gtklock, mako и VSCodium, а пакет `fontconfig` добавляет его первым
-семейством для всех приложений, включая GTK, Electron и браузеры. Правило
-применяется ко всем шаблонам fontconfig, поэтому Departure Mono получает
-приоритет даже перед шрифтом, который приложение запросило явно; это сделано
-намеренно для единого оформления. Исходные шрифты при этом не удаляются из
-списка и остаются fallback для недостающих глифов (иконки Nerd Font, эмодзи).
+семейством для всех приложений, включая GTK, Electron и браузеры. Отдельных
+настроек шрифта для GTK нет: семейство приходит из Fontconfig, а размер — из
+системных настроек GTK. Правило применяется ко всем шаблонам fontconfig,
+поэтому Departure Mono получает приоритет даже перед шрифтом, который
+приложение запросило явно; это сделано намеренно для единого оформления.
+Исходные шрифты при этом не удаляются из списка и остаются fallback для
+недостающих глифов (иконки Nerd Font, эмодзи).
 
 ## Палитра
 
