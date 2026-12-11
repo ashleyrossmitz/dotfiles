@@ -1,0 +1,23 @@
+{
+  "name": "departure-mono-theme",
+  "displayName": "Departure Mono",
+  "description": "Dark theme based on the dotfiles palette",
+  "version": "1.0.0",
+  "publisher": "local",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.70.0"
+  },
+  "categories": [
+    "Themes"
+  ],
+  "contributes": {
+    "themes": [
+      {
+        "label": "Departure Mono",
+        "uiTheme": "vs-dark",
+        "path": "./themes/departure-mono-color-theme.json"
+      }
+    ]
+  }
+}

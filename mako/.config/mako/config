@@ -1,1 +1,14 @@
 font=Departure Mono 11
+background-color=#1c171d
+text-color=#e6dcb4
+border-color=#5c3d6b
+progress-color=over #d4857a
+
+[urgency=low]
+text-color=#a3ad95
+border-color=#8a5a6b
+
+[urgency=critical]
+background-color=#241a2b
+text-color=#e6dcb4
+border-color=#b5628f

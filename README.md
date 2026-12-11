@@ -18,11 +18,11 @@
 | `fuzzel`     | лаунчер приложений                  | `~/.config/fuzzel/`                                                |
 | `git`        | настройки git                       | `~/.gitconfig`                                                     |
 | `gtklock`    | экран блокировки                    | `~/.config/gtklock/`                                               |
-| `mako`       | уведомления (шрифт)                 | `~/.config/mako/`                                                  |
+| `mako`       | уведомления (цвета, шрифт)          | `~/.config/mako/`                                                  |
 | `mimeapps`   | приложения по умолчанию             | `~/.config/mimeapps.list`                                          |
 | `niri`       | оконный менеджер                    | `~/.config/niri/`                                                  |
 | `nwg-bar`    | меню блокировки/выхода/питания      | `~/.config/nwg-bar/`                                               |
-| `vscodium`   | настройки редактора VSCodium        | `~/.config/VSCodium/User/settings.json`                            |
+| `vscodium`   | настройки и тема VSCodium           | `~/.config/VSCodium/User/settings.json`, `~/.vscode-oss/extensions/` |
 | `wallpapers` | обои для niri                       | `~/Pictures/Wallpapers/`                                           |
 | `waybar`     | панель состояния                    | `~/.config/waybar/`                                                |
 | `xdg`        | пользовательские каталоги XDG       | `~/.config/user-dirs.dirs`, `~/.config/user-dirs.locale`           |
@@ -174,6 +174,20 @@ nwg-bar, gtklock, mako и VSCodium, а пакет `fontconfig` добавляе�
 Исходные шрифты при этом не удаляются из списка и остаются fallback для
 недостающих глифов (иконки Nerd Font, эмодзи).
 
+## Тема VSCodium
+
+Тема `Departure Mono` лежит в `vscodium/theme` и собирается в локальное
+расширение скриптом:
+
+```bash
+./vscodium/install-theme
+```
+
+Скрипт собирает VSIX и устанавливает его через `codium`; после изменения темы
+команду нужно повторить. Тема выбирается в `settings.json` через
+`workbench.colorTheme`. Удалить её можно командой
+`codium --uninstall-extension local.departure-mono-theme`.
+
 ## Палитра
 
 Основные цвета, ANSI-слоты и соответствие токенов описаны в `PALETTE.md`.
@@ -184,8 +198,9 @@ nwg-bar, gtklock, mako и VSCodium, а пакет `fontconfig` добавляе�
 ```
 
 Скрипт завершается с ошибкой, если в конфиге появился цвет, которого нет в
-палитре, или ключевой слот перестал совпадать с `PALETTE.md`. `PALETTE.md` и
-`palette-check` лежат в корне репозитория и через stow не устанавливаются.
+палитре, или ключевой слот перестал совпадать с `PALETTE.md`. Проверяются в
+том числе Mako и тема VSCodium. `PALETTE.md` и `palette-check` лежат в корне
+репозитория и через stow не устанавливаются.
 
 ## Лицензия
 

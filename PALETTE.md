@@ -52,13 +52,16 @@
 | nwg-bar | `@bar_bg`, `@bar_card`, `@bar_fg`, `@bar_accent`, `@bar_border` |
 | gtklock | `@lock_bg`, `@lock_bg_alt`, `@lock_card`, `@lock_fg`, `@lock_muted`, `@lock_accent`, `@lock_accent_dim`, `@lock_border`, `@lock_warning`, `@lock_error`, `bg-gradient` |
 | Календарь Waybar | `@cal_bg`, `@cal_bg_alt`, `@cal_card`, `@cal_fg`, `@cal_fg_subtle`, `@cal_accent`, `@cal_border` |
+| Mako | `bg`, `bg-card`, `fg`, `fg-muted`, `accent`, `accent-dim`, `border`, `error` |
+| VSCodium | `bg`, `bg-alt`, `bg-card`, `bg-raised`, `fg`, `fg-muted`, `fg-subtle`, `accent`, `accent-dim`, `border`, `match`, `warning`, `error`; ANSI-слоты |
 | Fish | Имена ANSI-цветов (`brblack`, `green`, `red`, `yellow`, `cyan`, `white`) из терминала |
 
 ## Синхронизация
 
 - Новый цвет сначала добавляется в `PALETTE.md`, затем используется в конфигах.
 - `./palette-check` проверяет, что все hex-значения в Alacritty, Niri, Waybar,
-  Fuzzel, nwg-bar, gtklock и календаре есть в палитре.
+  Fuzzel, nwg-bar, gtklock, календаре, Mako и теме VSCodium есть в палитре.
 - Для ключевых мест проверяется не только значение, но и токен: основная пара
-  Alacritty, ANSI-слоты, рамка Niri, цвета Fuzzel и `@define-color` в GTK CSS.
+  Alacritty, ANSI-слоты, рамка Niri, цвета Fuzzel, Mako, тема VSCodium и
+  `@define-color` в GTK CSS.
 - Для запуска проверки нужен `python3`.

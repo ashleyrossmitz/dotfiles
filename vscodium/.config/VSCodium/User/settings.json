@@ -1,4 +1,5 @@
 {
+    "workbench.colorTheme": "Departure Mono",
     "explorer.confirmDelete": false,
     "editor.fontFamily": "'Departure Mono', monospace",
     "terminal.integrated.fontFamily": "Departure Mono",

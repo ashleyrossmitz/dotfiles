@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Проверка синхронизации цветов в конфигах с PALETTE.md."""
 
-from pathlib import Path
+import json
 import re
 import sys
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 PALETTE_FILE = ROOT / "PALETTE.md"
@@ -16,8 +17,12 @@ COLOR_FILES = (
     "fuzzel/.config/fuzzel/fuzzel.ini",
     "nwg-bar/.config/nwg-bar/style.css",
     "gtklock/.config/gtklock/style.css",
+    "mako/.config/mako/config",
+    "vscodium/theme/themes/departure-mono-color-theme.json",
 )
 FUZZEL_FILE = "fuzzel/.config/fuzzel/fuzzel.ini"
+MAKO_FILE = "mako/.config/mako/config"
+VSCODIUM_THEME_FILE = "vscodium/theme/themes/departure-mono-color-theme.json"
 ANSI_SLOTS = ("black", "red", "green", "yellow", "blue", "magenta", "cyan", "white")
 HEX_RE = re.compile(r"#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?\b")
 HEX_VALUE_RE = re.compile(r"#([0-9a-fA-F]{6})")
@@ -249,6 +254,101 @@ def check_fuzzel(text, palette, allowed, errors):
         expect(errors, f"{relpath}: [colors] {key}", actual, palette[token], token)
 
 
+def check_mako(text, palette, errors):
+    relpath = MAKO_FILE
+    values = parse_sections(text)
+
+    roles = {
+        (None, "background-color"): "bg",
+        (None, "text-color"): "fg",
+        (None, "border-color"): "border",
+        (None, "progress-color"): "accent",
+        ("urgency=low", "text-color"): "fg-muted",
+        ("urgency=low", "border-color"): "accent-dim",
+        ("urgency=critical", "background-color"): "bg-card",
+        ("urgency=critical", "text-color"): "fg",
+        ("urgency=critical", "border-color"): "error",
+    }
+    for (section, key), token in roles.items():
+        label = relpath if section is None else f"{relpath}: [{section}]"
+        expect(errors, f"{label}: {key}", values.get((section, key)), palette[token], token)
+
+    if re.search(r"(?m)^progress-color=(?!over\s+)", text) is not None:
+        errors.append(f"{relpath}: progress-color должен использовать over")
+
+
+def check_vscodium_theme(text, palette, ansi, errors):
+    relpath = VSCODIUM_THEME_FILE
+
+    try:
+        theme = json.loads(text)
+    except json.JSONDecodeError as exc:
+        errors.append(f"{relpath}: некорректный JSON: {exc}")
+        return
+
+    if theme.get("type") != "dark":
+        errors.append(f"{relpath}: ожидается тёмная тема (type=dark)")
+
+    colors = theme.get("colors")
+    if not isinstance(colors, dict):
+        errors.append(f"{relpath}: отсутствует объект colors")
+        return
+
+    roles = {
+        "editor.background": "bg",
+        "editor.foreground": "fg",
+        "editorCursor.foreground": "accent",
+        "editor.selectionBackground": "border",
+        "editor.lineHighlightBackground": "bg-card",
+        "editorLineNumber.foreground": "fg-subtle",
+        "editorLineNumber.activeForeground": "fg",
+        "focusBorder": "accent",
+        "sideBar.background": "bg-alt",
+        "activityBar.background": "bg-alt",
+        "statusBar.background": "bg-alt",
+        "titleBar.activeBackground": "bg-alt",
+        "tab.activeBackground": "bg",
+        "tab.inactiveBackground": "bg-alt",
+        "panel.background": "bg-alt",
+        "terminal.background": "bg",
+        "terminal.foreground": "fg",
+        "terminalCursor.foreground": "accent",
+        "notifications.background": "bg-card",
+        "notifications.border": "border",
+        "button.background": "accent",
+        "badge.background": "accent",
+        "progressBar.background": "accent",
+        "minimap.background": "bg",
+        "scrollbarSlider.background": "border",
+    }
+    for key, token in roles.items():
+        raw = colors.get(key)
+        actual = hex_base(raw) if isinstance(raw, str) else None
+        expect(errors, f"{relpath}: {key}", actual, palette[token], token)
+
+    for slot in ANSI_SLOTS:
+        for mode, prefix in (
+            ("normal", "terminal.ansi"),
+            ("bright", "terminal.ansiBright"),
+        ):
+            key = prefix + slot.capitalize()
+            expected, _ = ansi[(slot, mode)]
+            raw = colors.get(key)
+            actual = hex_base(raw) if isinstance(raw, str) else None
+            expect(
+                errors,
+                f"{relpath}: {key}",
+                actual,
+                expected,
+                f"ANSI {mode} {slot}",
+            )
+
+    if not isinstance(theme.get("tokenColors"), list) or not theme["tokenColors"]:
+        errors.append(f"{relpath}: отсутствует tokenColors")
+    if not isinstance(theme.get("semanticTokenColors"), dict) or not theme["semanticTokenColors"]:
+        errors.append(f"{relpath}: отсутствует semanticTokenColors")
+
+
 def parse_define_colors(text):
     return {
         match.group(1): hex_base(match.group(2))
@@ -298,6 +398,8 @@ def main():
     )
     check_niri(texts["niri/.config/niri/config.kdl"], palette, errors)
     check_fuzzel(texts[FUZZEL_FILE], palette, allowed, errors)
+    check_mako(texts[MAKO_FILE], palette, errors)
+    check_vscodium_theme(texts[VSCODIUM_THEME_FILE], palette, ansi, errors)
 
     check_defines(
         "waybar/.config/waybar/style.css",
