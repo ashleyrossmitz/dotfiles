@@ -1,6 +1,6 @@
 {
   "$schema": "vscode://schemas/color-theme",
-  "name": "Departure Mono",
+  "name": "Ash",
   "type": "dark",
   "semanticHighlighting": true,
   "colors": {

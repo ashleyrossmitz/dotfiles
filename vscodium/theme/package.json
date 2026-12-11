@@ -1,6 +1,6 @@
 {
-  "name": "departure-mono-theme",
-  "displayName": "Departure Mono",
+  "name": "ash-theme",
+  "displayName": "Ash",
   "description": "Dark theme based on the dotfiles palette",
   "version": "1.0.0",
   "publisher": "local",
@@ -14,9 +14,9 @@
   "contributes": {
     "themes": [
       {
-        "label": "Departure Mono",
+        "label": "Ash",
         "uiTheme": "vs-dark",
-        "path": "./themes/departure-mono-color-theme.json"
+        "path": "./themes/ash-color-theme.json"
       }
     ]
   }

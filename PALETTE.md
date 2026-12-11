@@ -60,8 +60,9 @@
 
 - Новый цвет сначала добавляется в `PALETTE.md`, затем используется в конфигах.
 - `./palette-check` проверяет, что все hex-значения в Alacritty, Niri, Waybar,
-  Fuzzel, nwg-bar, gtklock, календаре, Mako и теме VSCodium есть в палитре.
+  Fuzzel, nwg-bar, gtklock, календаре, Mako и теме `Ash` для VSCodium есть
+  в палитре.
 - Для ключевых мест проверяется не только значение, но и токен: основная пара
-  Alacritty, ANSI-слоты, рамка Niri, цвета Fuzzel, Mako, тема VSCodium и
+  Alacritty, ANSI-слоты, рамка Niri, цвета Fuzzel, Mako, тема `Ash` и
   `@define-color` в GTK CSS.
 - Для запуска проверки нужен `python3`.

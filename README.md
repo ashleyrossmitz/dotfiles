@@ -22,7 +22,7 @@
 | `mimeapps`   | приложения по умолчанию             | `~/.config/mimeapps.list`                                          |
 | `niri`       | оконный менеджер                    | `~/.config/niri/`                                                  |
 | `nwg-bar`    | меню блокировки/выхода/питания      | `~/.config/nwg-bar/`                                               |
-| `vscodium`   | настройки и тема VSCodium           | `~/.config/VSCodium/User/settings.json`, `~/.vscode-oss/extensions/` |
+| `vscodium`   | настройки VSCodium и тема Ash       | `~/.config/VSCodium/User/settings.json`, `~/.vscode-oss/extensions/` |
 | `wallpapers` | обои для niri                       | `~/Pictures/Wallpapers/`                                           |
 | `waybar`     | панель состояния                    | `~/.config/waybar/`                                                |
 | `xdg`        | пользовательские каталоги XDG       | `~/.config/user-dirs.dirs`, `~/.config/user-dirs.locale`           |
@@ -176,8 +176,8 @@ nwg-bar, gtklock, mako и VSCodium, а пакет `fontconfig` добавляе�
 
 ## Тема VSCodium
 
-Тема `Departure Mono` лежит в `vscodium/theme` и собирается в локальное
-расширение скриптом:
+Тема `Ash` лежит в `vscodium/theme` и собирается в локальное расширение
+скриптом:
 
 ```bash
 ./vscodium/install-theme
@@ -186,7 +186,7 @@ nwg-bar, gtklock, mako и VSCodium, а пакет `fontconfig` добавляе�
 Скрипт собирает VSIX и устанавливает его через `codium`; после изменения темы
 команду нужно повторить. Тема выбирается в `settings.json` через
 `workbench.colorTheme`. Удалить её можно командой
-`codium --uninstall-extension local.departure-mono-theme`.
+`codium --uninstall-extension local.ash-theme`.
 
 ## Палитра
 
@@ -199,7 +199,7 @@ nwg-bar, gtklock, mako и VSCodium, а пакет `fontconfig` добавляе�
 
 Скрипт завершается с ошибкой, если в конфиге появился цвет, которого нет в
 палитре, или ключевой слот перестал совпадать с `PALETTE.md`. Проверяются в
-том числе Mako и тема VSCodium. `PALETTE.md` и `palette-check` лежат в корне
+том числе Mako и тема `Ash`. `PALETTE.md` и `palette-check` лежат в корне
 репозитория и через stow не устанавливаются.
 
 ## Лицензия

@@ -18,11 +18,11 @@ COLOR_FILES = (
     "nwg-bar/.config/nwg-bar/style.css",
     "gtklock/.config/gtklock/style.css",
     "mako/.config/mako/config",
-    "vscodium/theme/themes/departure-mono-color-theme.json",
+    "vscodium/theme/themes/ash-color-theme.json",
 )
 FUZZEL_FILE = "fuzzel/.config/fuzzel/fuzzel.ini"
 MAKO_FILE = "mako/.config/mako/config"
-VSCODIUM_THEME_FILE = "vscodium/theme/themes/departure-mono-color-theme.json"
+VSCODIUM_THEME_FILE = "vscodium/theme/themes/ash-color-theme.json"
 ANSI_SLOTS = ("black", "red", "green", "yellow", "blue", "magenta", "cyan", "white")
 HEX_RE = re.compile(r"#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?\b")
 HEX_VALUE_RE = re.compile(r"#([0-9a-fA-F]{6})")
