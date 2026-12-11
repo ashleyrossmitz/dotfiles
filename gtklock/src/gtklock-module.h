@@ -3,7 +3,9 @@
 
 // Module header
 
-#include "gtk/gtk.h"
+#include <gmodule.h>
+#include <sys/types.h>
+#include <gtk/gtk.h>
 
 struct Window {
 	GdkMonitor *monitor;
