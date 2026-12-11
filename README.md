@@ -13,7 +13,7 @@
 | Пакет        | Что настраивает                     | Пути в системе                                                     |
 | ------------ | ----------------------------------- | ------------------------------------------------------------------ |
 | `alacritty`  | терминал                            | `~/.config/alacritty/`                                             |
-| `fish`       | fish shell                          | `~/.config/fish/`                                                  |
+| `fish`       | fish (login shell)                  | `~/.config/fish/`                                                  |
 | `fontconfig` | Departure Mono и настройки шрифтов  | `~/.config/fontconfig/`, `~/.local/share/fonts/`, `~/.local/share/licenses/` |
 | `fuzzel`     | лаунчер приложений                  | `~/.config/fuzzel/`                                                |
 | `git`        | настройки git                       | `~/.gitconfig`                                                     |
@@ -26,7 +26,7 @@
 | `vscodium`   | настройки редактора VSCodium        | `~/.config/VSCodium/User/settings.json`                            |
 | `wallpapers` | обои для niri                       | `~/Pictures/Wallpapers/`                                           |
 | `waybar`     | панель состояния                    | `~/.config/waybar/`                                                |
-| `xdg`        | пользовательские каталоги XDG       | `~/.config/user-dirs.dirs`, `user-dirs.locale`                     |
+| `xdg`        | пользовательские каталоги XDG       | `~/.config/user-dirs.dirs`, `~/.config/user-dirs.locale`           |
 
 ## Установка
 
@@ -48,12 +48,15 @@ git clone https://github.com/ashleyrossmitz/dotfiles.git ~/dotfiles
 
 cd ~/dotfiles
 stow --no-folding -v -t ~ alacritty fish fontconfig fuzzel git gtk gtklock mako mimeapps niri nwg-bar vscodium wallpapers waybar xdg
+chsh -s /usr/bin/fish
 fc-cache -f
 ```
 
 `--no-folding` важен для чистой установки: без него stow может заменить
 `~/.local` или `~/Pictures` целиком симлинками на репозиторий. `fc-cache -f`
-обновляет кэш шрифтов после подключения Departure Mono.
+обновляет кэш шрифтов после подключения Departure Mono. `chsh` делает fish
+login shell; изменение вступит в силу после следующего входа. Без этого
+автозапуск niri из `config.fish` не сработает.
 
 Если какие-то файлы уже существуют, `stow` сообщит о конфликте. Удалите или
 переместите их в резервную копию и повторите команду.
@@ -65,6 +68,28 @@ cd ~/dotfiles
 stow -D --no-folding -v -t ~ alacritty fish fontconfig fuzzel git gtk gtklock mako mimeapps niri nwg-bar vscodium wallpapers waybar xdg
 fc-cache -f
 ```
+
+## Вход в систему
+
+`fish` — login shell пользователя (`/usr/bin/fish`). При входе на первую TTY
+login-сессия fish запускает niri; отдельный дисплейный менеджер не используется.
+Логика в `~/.config/fish/config.fish`:
+
+```fish
+if status is-login
+    if test -z "$WAYLAND_DISPLAY"; and test "$XDG_VTNR" = 1; and test -z "$NIRI_AUTOSTART"
+        set -x NIRI_AUTOSTART 1
+        exec niri-session
+    end
+end
+```
+
+Условия проверяют, что это login-сессия fish, Wayland ещё не запущен, вход
+выполнен на первой TTY (`XDG_VTNR=1`) и автозапуск не выполняется повторно.
+После установки `NIRI_AUTOSTART=1` fish заменяет себя на `niri-session`.
+`niri-session` импортирует окружение в systemd и D-Bus и запускает
+пользовательский `niri.service`; после выхода из niri сессия завершается.
+На других TTY и внутри уже запущенного niri автозапуск не срабатывает.
 
 ## Модуль gtklock
 
@@ -86,29 +111,35 @@ GTK 3. Модуль совместим с gtklock 5.x.
 
 Клик по часам открывает календарь на GTK 3 поверх окон. Исходник лежит в
 `waybar/src/`, а бинарник при первом запуске собирается в
-`~/.cache/waybar-calendar/` и в репозиторий не попадает. Для сборки нужны
-`gcc`, `make`, `pkg-config`, `gtk3` и `gtk-layer-shell`.
+`$XDG_CACHE_HOME/waybar-calendar/` (по умолчанию `~/.cache/waybar-calendar/`)
+и в репозиторий не попадает. Для сборки нужны `gcc`, `make`, `pkg-config`,
+`gtk3` и `gtk-layer-shell`.
 
 ## Зависимости
 
-- `niri` — оконный менеджер
-- `waybar` — панель
+- `niri` — оконный менеджер (включает `niri-session`)
+- `waybar` (или `waybar-git` из AUR) — панель; в текущей конфигурации
+  используется `waybar-git`
 - `swaybg` — обои (запускается из конфига niri)
 - `alacritty` — терминал
-- `fish` — shell
+- `fish` — login shell; из него запускается niri на первой TTY
 - `fuzzel` — лаунчер
 - `nwg-bar` — меню питания
 - `mako` — уведомления
 - `gtklock` — блокировка экрана (кнопка Lock в `nwg-bar`)
-- `playerctl` — медиа-клавиши и модуль музыки в waybar
-- `wireplumber` — громкость через `wpctl` (клавиши и модуль waybar)
+- `networkmanager` — модуль network в waybar
+- `pipewire`, `pipewire-pulse`, `wireplumber` — звук, громкость через `wpctl`
+  и слайдер в waybar
+- `playerctl` — медиа-клавиши в niri
 - `brightnessctl` — регулировка яркости (клавиши в niri)
 - `power-profiles-daemon` — профиль питания в waybar
 - `xdg-user-dirs` — пользовательские каталоги XDG (пакет `xdg`)
-- VSCodium (AUR) — редактор, настройки которого хранит пакет `vscodium`
+- VSCodium (AUR, `vscodium-bin`) — редактор, настройки которого хранит пакет
+  `vscodium`
 - `papirus-icon-theme` — иконки в fuzzel (`Papirus-Dark`)
 - `ttf-jetbrains-mono-nerd` — fallback для иконок Nerd Font в fuzzel и waybar
 - `zen-browser` — браузер по умолчанию в `mimeapps.list`
+- `orca` — опционально: экранный чтец по `Super+Alt+S`
 
 ## Шрифт
 
