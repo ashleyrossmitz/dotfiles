@@ -117,29 +117,49 @@ GTK 3. Модуль совместим с gtklock 5.x.
 
 ## Зависимости
 
-- `niri` — оконный менеджер (включает `niri-session`)
-- `waybar` (или `waybar-git` из AUR) — панель; в текущей конфигурации
-  используется `waybar-git`
-- `swaybg` — обои (запускается из конфига niri)
-- `alacritty` — терминал
-- `fish` — login shell; из него запускается niri на первой TTY
-- `fuzzel` — лаунчер
-- `nwg-bar` — меню питания
-- `mako` — уведомления
-- `gtklock` — блокировка экрана (кнопка Lock в `nwg-bar`)
-- `networkmanager` — модуль network в waybar
-- `pipewire`, `pipewire-pulse`, `wireplumber` — звук, громкость через `wpctl`
-  и слайдер в waybar
-- `playerctl` — медиа-клавиши в niri
-- `brightnessctl` — регулировка яркости (клавиши в niri)
-- `power-profiles-daemon` — профиль питания в waybar
-- `xdg-user-dirs` — пользовательские каталоги XDG (пакет `xdg`)
-- VSCodium (AUR, `vscodium-bin`) — редактор, настройки которого хранит пакет
-  `vscodium`
-- `papirus-icon-theme` — иконки в fuzzel (`Papirus-Dark`)
-- `ttf-jetbrains-mono-nerd` — fallback для иконок Nerd Font в fuzzel и waybar
-- `zen-browser` — браузер по умолчанию в `mimeapps.list`
-- `orca` — опционально: экранный чтец по `Super+Alt+S`
+### Основные
+
+Компоненты, которые запускаются вместе с сессией и образуют базовое окружение.
+
+| Программа | Где используется |
+| --- | --- |
+| `niri` | оконный менеджер; `niri-session` запускается из fish |
+| `fish` | login shell; автозапуск niri на первой TTY |
+| `alacritty` | терминал (`Mod+Return`) |
+| `waybar` (или `waybar-git` из AUR) | панель; в текущей конфигурации используется `waybar-git` |
+| `swaybg` | обои, запускается из конфига niri |
+| `mako` | уведомления, запускается из конфига niri |
+
+### Дополнительные
+
+Требуются отдельным модулям, клавишам или приложениям.
+
+| Программа | Где используется |
+| --- | --- |
+| `fuzzel` | лаунчер (`Mod+D`) |
+| `nwg-bar` | меню питания (кнопка в Waybar) |
+| `gtklock` | блокировка экрана (кнопка Lock в `nwg-bar`) |
+| `playerctl` | медиа-клавиши в Niri |
+| `brightnessctl` | регулировка яркости (клавиши в Niri) |
+| `power-profiles-daemon` | профиль питания в Waybar |
+| `networkmanager` | модуль `network` в Waybar |
+| `pipewire`, `pipewire-pulse`, `wireplumber` | звук, громкость через `wpctl` и слайдер в Waybar |
+| `xdg-user-dirs` | пользовательские каталоги XDG (пакет `xdg`) |
+| `papirus-icon-theme` | иконки в Fuzzel (`Papirus-Dark`) |
+| `ttf-jetbrains-mono-nerd` | fallback для иконок Nerd Font в Fuzzel и Waybar |
+| `zen-browser` | браузер по умолчанию в `mimeapps.list` |
+
+### Необязательные
+
+Устанавливаются по желанию.
+
+| Программа | Где используется |
+| --- | --- |
+| VSCodium (AUR, `vscodium-bin`) | редактор, настройки которого хранит пакет `vscodium` |
+| `orca` | экранный чтец по `Super+Alt+S` |
+
+Сборочные зависимости модуля gtklock и календаря Waybar перечислены в
+соответствующих разделах выше.
 
 ## Шрифт
 
