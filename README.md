@@ -120,6 +120,16 @@ nwg-bar, gtklock, mako и VSCodium, а пакет `fontconfig` добавляе�
 Исходные шрифты при этом не удаляются из списка, поэтому недостающие глифы
 (иконки Nerd Font, эмодзи) по-прежнему отображаются через fallback.
 
+## Лицензия
+
+Код и конфигурации в этом репозитории распространяются по лицензии MIT
+(см. `LICENSE`). Сторонние материалы в неё не входят:
+
+- Departure Mono — SIL OFL 1.1; текст лицензии лежит в
+  `fontconfig/.local/share/licenses/DepartureMono/LICENSE`;
+- обои `wallpapers/Pictures/Wallpapers/lain-wallpaper.png` — на условиях их
+  правообладателя.
+
 ## Обновление
 
 Так как конфиги подключены симлинками, достаточно отредактировать файл в `~`,
@@ -143,5 +153,5 @@ git remote set-url origin git@github.com:ashleyrossmitz/dotfiles.git
 
 - SSH-ключи и другие секреты (`~/.ssh`, `~/.config/opencode/service.json`);
 - профили и кэши браузеров (`~/.config/zen`, `~/.cache`);
-- история shell, логи и прочее состояние (`~/.bash_history`, `~/.local/state`);
+- история shell, логи и прочее состояние (`~/.local/share/fish/fish_history`, `~/.local/state`);
 - `fish_variables` — генерируется fish автоматически (см. `.gitignore`).
