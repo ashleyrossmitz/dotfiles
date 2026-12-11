@@ -1,5 +1,5 @@
 /* gtklock — оформление в системной палитре dotfiles.
-   Цвета совпадают с niri, waybar и alacritty. */
+   Источник цветов: PALETTE.md. */
 
 @define-color lock_bg #1c171d;
 @define-color lock_bg_alt #2a1d33;

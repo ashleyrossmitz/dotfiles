@@ -1,3 +1,12 @@
+/* Палитра: PALETTE.md. */
+@define-color pal_bg #1c171d;
+@define-color pal_bg_alt #2a1d33;
+@define-color pal_bg_raised #2a2330;
+@define-color pal_fg #e6dcb4;
+@define-color pal_accent #d4857a;
+@define-color pal_accent_dim #8a5a6b;
+@define-color pal_border #5c3d6b;
+
 * {
 	border: none;
 	font-family: "Departure Mono", monospace;
@@ -8,12 +17,12 @@ window#waybar {
 }
 
 tooltip {
-	background-color: #1c171d;
-	border: 2px solid #5c3d6b;
+	background-color: @pal_bg;
+	border: 2px solid @pal_border;
 }
 
 tooltip label {
-  color: #e6dcb4;
+  color: @pal_fg;
 }
 
 #network,
@@ -34,9 +43,9 @@ tooltip label {
 	transition: none;
 
 	font-size: 14px;
-	color: #e6dcb4;
-	background-color: #1c171d;
-	border: 2px solid #5c3d6b;
+	color: @pal_fg;
+	background-color: @pal_bg;
+	border: 2px solid @pal_border;
 }
 
 #custom-power {
@@ -51,35 +60,35 @@ tooltip label {
 	padding-top: 1px;
 	padding-bottom: 1px;
 
-	color: #e6dcb4;
+	color: @pal_fg;
 }
 
 #workspaces button.focused {
-	background-color: #1c171d;
-	color: #e6dcb4;
+	background-color: @pal_bg;
+	color: @pal_fg;
 }
 
 #workspaces button.active {
-	background-color: #1c171d;
-	color: #e6dcb4;
+	background-color: @pal_bg;
+	color: @pal_fg;
 }
 
 #pulseaudio-slider {
     margin-top: 0;
     padding: 4px 8px;
-    background-color: #1c171d;
-    border: 2px solid #5c3d6b;
+    background-color: @pal_bg;
+    border: 2px solid @pal_border;
 }
 #pulseaudio-slider trough {
     min-width: 140px;
     min-height: 10px;
     border-radius: 5px;
-    background: #2a2330;
+    background: @pal_bg_raised;
 }
 #pulseaudio-slider highlight {
     min-width: 8px;
     border-radius: 5px;
-    background: #e6dcb4;
+    background: @pal_fg;
 }
 #pulseaudio-slider slider {
     min-width: 0;
@@ -90,7 +99,7 @@ tooltip label {
     box-shadow: none;
 }
 #pulseaudio-slider.muted highlight {
-    background: #8a5a6b;
+    background: @pal_accent_dim;
 }
 #volume #pulseaudio-slider {
     margin: 2px 0 0 0;
@@ -103,7 +112,7 @@ tooltip label {
     /* тонкий трек: острые углы, цвет из системной палитры */
     min-height: 5px;
     border-radius: 0;
-    background: #2a1d33;
+    background: @pal_bg_alt;
 }
 #volume #pulseaudio-slider highlight {
     /* GTK добавляет 2px к фону highlight, поэтому 3px дают видимые 5px */
@@ -113,10 +122,10 @@ tooltip label {
     border: none;
     border-radius: 0;
     box-shadow: none;
-    background: #d4857a;
+    background: @pal_accent;
 }
 #volume #pulseaudio-slider.muted highlight {
-    background: #8a5a6b;
+    background: @pal_accent_dim;
 }
 /* Пока drawer свёрнут, слайдер не должен заставлять бар быть выше */
 #volume:not(.expanded) #pulseaudio-slider {
@@ -140,9 +149,9 @@ tooltip label {
 	min-height: 30px;
 
 	font-size: 14px;
-	color: #e6dcb4;
-	background-color: #1c171d;
-	border: 2px solid #5c3d6b;
+	color: @pal_fg;
+	background-color: @pal_bg;
+	border: 2px solid @pal_border;
 }
 #volume #wireplumber {
 	margin-top: 5px;

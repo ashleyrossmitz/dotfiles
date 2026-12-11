@@ -1,5 +1,5 @@
 /* nwg-bar — оформление в системной палитре dotfiles.
-   Цвета совпадают с niri, waybar, gtklock и alacritty. */
+   Источник цветов: PALETTE.md. */
 
 @define-color bar_bg #1c171d;
 @define-color bar_card #241a2b;
