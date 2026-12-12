@@ -1,5 +1,5 @@
 /* nwg-bar — оформление в системной палитре dotfiles.
-   Источник цветов: PALETTE.md. */
+   Источник цветов: palette.toml. */
 
 @define-color bar_bg #1c171d;
 @define-color bar_card #241a2b;

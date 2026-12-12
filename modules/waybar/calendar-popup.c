@@ -9,7 +9,7 @@
 #define CLOCK_OFFSET 8
 
 static const char *css =
-    "/* Палитра: PALETTE.md. */"
+    "/* Палитра: palette.toml. */"
     "@define-color cal_bg #1c171d;"
     "@define-color cal_bg_alt #2a1d33;"
     "@define-color cal_card #241a2b;"

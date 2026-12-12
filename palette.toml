@@ -1,0 +1,51 @@
+# Единая палитра dotfiles.
+# Источник истины для цветов; документация — PALETTE.md.
+# Основные токены: [colors], ANSI-слоты: [ansi.<slot>].
+
+[colors]
+bg = "#1c171d"
+bg-alt = "#2a1d33"
+bg-card = "#241a2b"
+bg-raised = "#2a2330"
+bg-gradient = "#211725"
+fg = "#e6dcb4"
+fg-muted = "#a3ad95"
+fg-subtle = "#8a7a8f"
+accent = "#d4857a"
+accent-dim = "#8a5a6b"
+border = "#5c3d6b"
+match = "#8f3f6c"
+warning = "#b79a6a"
+error = "#b5628f"
+
+[ansi.black]
+normal = "#2a1d33" # bg-alt
+bright = "#6b5a52"
+
+[ansi.red]
+normal = "#d4857a" # accent
+bright = "#e8a095"
+
+[ansi.green]
+normal = "#7a8579"
+bright = "#a3ad95" # fg-muted
+
+[ansi.yellow]
+normal = "#b79a6a" # warning
+bright = "#d9bf8a"
+
+[ansi.blue]
+normal = "#80508a"
+bright = "#a98ab5"
+
+[ansi.magenta]
+normal = "#8f3f6c" # match
+bright = "#b5628f" # error
+
+[ansi.cyan]
+normal = "#6f8f8c"
+bright = "#9fbcb6"
+
+[ansi.white]
+normal = "#c9c3a3"
+bright = "#e6dcb4" # fg

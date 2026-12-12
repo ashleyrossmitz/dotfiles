@@ -1,5 +1,5 @@
 /* gtklock — оформление в системной палитре dotfiles.
-   Источник цветов: PALETTE.md. */
+   Источник цветов: palette.toml. */
 
 @define-color lock_bg #1c171d;
 @define-color lock_bg_alt #2a1d33;
