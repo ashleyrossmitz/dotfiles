@@ -239,14 +239,11 @@ pacman -Qqem > packages/aur-packages.txt
 | `nwg-bar` | меню питания (кнопка в Waybar) |
 | `gtklock` | блокировка экрана (кнопка Lock в `nwg-bar`) |
 | `playerctl` | медиа-клавиши в Niri |
-| `brightnessctl` | регулировка яркости (клавиши в Niri) |
-| `power-profiles-daemon` | профиль питания в Waybar |
 | `networkmanager` | модуль `network` в Waybar |
 | `pipewire`, `pipewire-pulse`, `wireplumber` | звук, громкость через `wpctl` и слайдер в Waybar |
 | `xdg-user-dirs` | пользовательские каталоги XDG (пакет `xdg`) |
-| `papirus-icon-theme` | иконки в Fuzzel (`Papirus-Dark`) |
 | `ttf-jetbrains-mono-nerd` | fallback для иконок Nerd Font в Fuzzel и Waybar |
-| `zen-browser` | браузер по умолчанию в `mimeapps.list` |
+| `firefox` | браузер по умолчанию в `mimeapps.list` |
 
 ### Необязательные
 
@@ -338,6 +335,6 @@ git remote set-url origin git@github.com:ashleyrossmitz/dotfiles.git
 ## Что не хранится в репозитории
 
 - SSH-ключи и другие секреты (`~/.ssh`, `~/.config/opencode/service.json`);
-- профили и кэши браузеров (`~/.config/zen`, `~/.cache`);
+- профили и кэши браузеров (`~/.mozilla`, `~/.cache`);
 - история shell, логи и прочее состояние (`~/.local/share/fish/fish_history`, `~/.local/state`);
 - `fish_variables` — генерируется fish автоматически (см. `.gitignore`).

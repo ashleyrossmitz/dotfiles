@@ -12,7 +12,6 @@
     "modules-right": [
         "network",
         "group/volume",
-        "power-profiles-daemon",
         "custom/power"
     ],
     "wireplumber": {
@@ -61,17 +60,6 @@
         "format-icons": {
             "active": "",
             "default": ""
-        }
-    },
-    "power-profiles-daemon": {
-        "format": "{icon}  {profile}",
-        "tooltip-format": "Power profile: {profile}\nDriver: {driver}",
-        "tooltip": true,
-        "format-icons": {
-            "default": "",
-            "performance": "",
-            "balanced": "",
-            "power-saver": ""
         }
     },
     "group/volume": {
