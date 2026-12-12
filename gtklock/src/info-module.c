@@ -28,6 +28,7 @@ static gchar *get_user_name(void) {
     return g_strdup(g_get_user_name());
 }
 
+/* TODO: switch to `niri msg --json keyboard-layouts` instead of parsing text. */
 static gchar *get_keyboard_layout(void) {
     gchar *out = NULL;
     GError *error = NULL;
@@ -62,24 +63,26 @@ static gchar *get_keyboard_layout(void) {
     return result;
 }
 
-static void update_layout_label(struct Window *ctx) {
+static void update_layout_label(struct Window *ctx, const gchar *layout) {
     struct info *inf = MODULE_DATA(ctx);
     if (inf == NULL) return;
 
-    gchar *layout = get_keyboard_layout();
     gchar *text = g_strdup_printf("Layout: %s", layout);
     if (g_strcmp0(gtk_label_get_text(GTK_LABEL(inf->layout_label)), text) != 0)
         gtk_label_set_text(GTK_LABEL(inf->layout_label), text);
     g_free(text);
-    g_free(layout);
 }
 
 static gboolean update_all(gpointer data) {
     struct GtkLock *gtklock = data;
+    if (gtklock->windows->len == 0) return G_SOURCE_CONTINUE;
+
+    gchar *layout = get_keyboard_layout();
     for (guint i = 0; i < gtklock->windows->len; i++) {
         struct Window *ctx = g_array_index(gtklock->windows, struct Window *, i);
-        update_layout_label(ctx);
+        update_layout_label(ctx, layout);
     }
+    g_free(layout);
     return G_SOURCE_CONTINUE;
 }
 
@@ -110,7 +113,9 @@ void on_window_create(struct GtkLock *gtklock, struct Window *ctx) {
     /* Строка под полем пароля, выровнена по его левому краю. */
     gtk_grid_attach(GTK_GRID(ctx->body_grid), inf->layout_label, 1, 3, 2, 1);
 
-    update_layout_label(ctx);
+    gchar *layout = get_keyboard_layout();
+    update_layout_label(ctx, layout);
+    g_free(layout);
     gtk_widget_show(inf->user_label);
     gtk_widget_show(inf->layout_label);
 }
