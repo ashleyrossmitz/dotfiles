@@ -7,6 +7,7 @@
 
 ```text
 dotfiles/
+├── .github/     # CI-проверки
 ├── configs/     # конфигурации приложений (stow-пакеты)
 ├── modules/     # собственные расширения: gtklock, waybar, ash-theme
 ├── assets/      # шрифты, лицензии и обои (stow-пакет)
@@ -302,6 +303,23 @@ nwg-bar, gtklock, mako и VSCodium, а `configs/fontconfig` добавляет �
 `Ash`. `palette.toml` и `PALETTE.md` лежат в корне репозитория, а
 `scripts/palette-check` — в каталоге утилит; через stow они не
 устанавливаются.
+
+## Проверки
+
+Единая проверка перед коммитом:
+
+```bash
+./scripts/check
+```
+
+Скрипт проверяет палитру и `PALETTE.md`, валидность TOML и JSON, синтаксис
+sh/bash/fish/Python и собирает модули gtklock и календаря Waybar, после чего
+удаляет артефакты. Для запуска нужны `python3` 3.11+, `fish`, `gcc`, `make`,
+`pkg-config`, `gtk3` и `gtk-layer-shell`.
+
+Те же проверки запускаются в GitHub Actions
+(`.github/workflows/check.yml`) при push в `main` и pull request. Workflow
+использует контейнер Arch Linux и устанавливает зависимости внутри CI.
 
 ## Лицензия
 

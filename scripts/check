@@ -1,0 +1,96 @@
+#!/usr/bin/env bash
+# Единая проверка репозитория: палитра, TOML/JSON, синтаксис и сборка модулей.
+set -euo pipefail
+
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+cd "$ROOT"
+
+step() {
+    printf '\n==> %s\n' "$*"
+}
+
+require() {
+    command -v "$1" >/dev/null 2>&1 || {
+        printf 'Ошибка: не найдена команда %s\n' "$1" >&2
+        exit 1
+    }
+}
+
+for tool in python3 make cc pkg-config sh bash fish; do
+    require "$tool"
+done
+
+python3 -c 'import tomllib' >/dev/null 2>&1 || {
+    printf 'Ошибка: нужен Python 3.11+ (модуль tomllib)\n' >&2
+    exit 1
+}
+
+step "Палитра и документация"
+./scripts/palette-check
+
+step "TOML и JSON"
+python3 - <<'PY'
+import json
+import sys
+import tomllib
+from pathlib import Path
+
+toml_files = ("palette.toml",)
+json_files = (
+    "configs/vscodium/.config/VSCodium/User/settings.json",
+    "configs/waybar/.config/waybar/config.jsonc",
+    "modules/ash-theme/theme/package.json",
+    "modules/ash-theme/theme/themes/ash-color-theme.json",
+)
+
+errors = []
+for name in toml_files:
+    try:
+        tomllib.loads(Path(name).read_text(encoding="utf-8"))
+    except Exception as exc:
+        errors.append(f"{name}: {exc}")
+for name in json_files:
+    try:
+        json.loads(Path(name).read_text(encoding="utf-8"))
+    except Exception as exc:
+        errors.append(f"{name}: {exc}")
+
+if errors:
+    for error in errors:
+        print(f"  - {error}", file=sys.stderr)
+    sys.exit(1)
+
+print(f"OK: {len(toml_files)} TOML, {len(json_files)} JSON")
+PY
+
+step "Синтаксис shell и Python"
+sh -n scripts/calendar-popup
+bash -n scripts/check
+fish -n configs/fish/.config/fish/config.fish
+python3 - <<'PY'
+import ast
+import sys
+from pathlib import Path
+
+files = ("scripts/palette-check", "modules/ash-theme/install-theme")
+for name in files:
+    try:
+        ast.parse(Path(name).read_text(encoding="utf-8"), filename=name)
+    except SyntaxError as exc:
+        sys.exit(f"{name}: {exc}")
+print(f"OK: {len(files)} Python-скрипта")
+PY
+
+step "Сборка модулей"
+cleanup() {
+    make -s -C modules/gtklock clean >/dev/null 2>&1 || true
+    make -s -C modules/waybar clean >/dev/null 2>&1 || true
+}
+trap cleanup EXIT
+
+make -s -C modules/gtklock clean
+make -s -C modules/waybar clean
+make -s -C modules/gtklock
+make -s -C modules/waybar
+
+printf '\nOK: все проверки пройдены\n'
