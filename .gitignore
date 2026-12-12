@@ -1,1 +1,4 @@
+# Локальная память AI-агента, не версионируется
+.ai/
+
 configs/fish/.config/fish/fish_variables
