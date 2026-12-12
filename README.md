@@ -158,6 +158,41 @@ sudo make uninstall
 
 ## Зависимости
 
+### Списки пакетов
+
+В корне репозитория лежат списки для восстановления окружения:
+
+- `packages.txt` — явно установленные официальные пакеты (`pacman -Qqen`);
+- `aur-packages.txt` — явно установленные AUR-пакеты (`pacman -Qqem`);
+- `optional-packages.txt` — необязательные пакеты.
+
+Установка официальных пакетов:
+
+```bash
+sudo pacman -S --needed - < packages.txt
+```
+
+Для AUR сначала понадобится `yay`, затем:
+
+```bash
+yay -S --needed - < aur-packages.txt
+```
+
+`optional-packages.txt` не входит в базовую установку. `vscodium-bin` уже
+присутствует в `aur-packages.txt`, поэтому при восстановлении отдельно его
+ставить не нужно. `packages.txt` и `aur-packages.txt` обновляются командами:
+
+```bash
+pacman -Qqen > packages.txt
+pacman -Qqem > aur-packages.txt
+```
+
+`optional-packages.txt` ведётся вручную.
+
+Списки отражают текущую машину. На другом компьютере проверьте
+аппаратно-зависимые пакеты (`linux`, `linux-firmware`, `grub`, `efibootmgr`,
+`btrfs-progs`, `virtualbox-guest-utils`) перед установкой.
+
 ### Основные
 
 Компоненты, которые запускаются вместе с сессией и образуют базовое окружение.

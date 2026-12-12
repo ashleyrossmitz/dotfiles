@@ -1,0 +1,4 @@
+vscodium-bin
+waybar-git
+yay
+yay-debug
