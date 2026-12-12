@@ -14,7 +14,7 @@ stow.
 | 2. Конфиги | `configs/<app>/` | dotfiles, повторяющие структуру `~` для stow |
 | 3. Внешний вид | `palette.toml`, `PALETTE.md`, `assets/`, `configs/fontconfig`, `modules/ash-theme` | цвета, шрифт, обои, тема VSCodium |
 | 4. Локальный код | `modules/gtklock`, `modules/waybar`, `scripts/` | расширения и утилиты, собираемые отдельно |
-| 5. Развёртывание | `README.md`, будущий `install.sh` | установка, проверки, восстановление окружения |
+| 5. Развёртывание | `README.md`, `.github/workflows/check.yml`, будущий `install.sh` | установка, проверки, восстановление окружения |
 
 ## Потоки
 
@@ -110,6 +110,23 @@ Fontconfig добавляет Departure Mono в начало списка для
 fallback для глифов, которых нет в Departure Mono. Отдельных настроек шрифта
 GTK нет: семейство приходит из Fontconfig, размер — из системных настроек.
 
+### Проверки
+
+```text
+scripts/check
+  -> scripts/palette-check
+  -> TOML/JSON
+  -> sh/bash/fish + Python AST
+  -> make modules/gtklock
+  -> make modules/waybar
+  -> make clean (trap EXIT)
+```
+
+`.github/workflows/check.yml` запускает тот же скрипт в контейнере
+`archlinux:latest` на push в `main` и pull request. CI ставит только
+сборочные зависимости и не использует секреты. Runtime-проверки
+(`niri validate`, `fuzzel --check`, `gio mime`) остаются ручными.
+
 ## Границы и правила
 
 ### `configs/`
@@ -142,6 +159,8 @@ GTK нет: семейство приходит из Fontconfig, размер �
   необходимости.
 - Через stow не устанавливаются; вызываются из репозитория или по пути
   `$HOME/dotfiles/...`.
+- `scripts/check` — единая точка входа для проверок; новые проверки
+  добавляются в него, а не дублируются в CI.
 - Новые утилиты сначала появляются здесь, а не в `configs/`.
 
 ### `packages/`
@@ -182,6 +201,7 @@ GTK нет: семейство приходит из Fontconfig, размер �
 - идемпотентный `install.sh` поверх `pacman`/AUR и stow;
 - менеджер тем, читающий `palette.toml`;
 - отдельные файлы для аппаратной специфики;
-- проверки в CI и документированные обновления.
+- расширение проверок (runtime, stow, установка с нуля) и документированные
+  обновления.
 
 Это идеи на будущее; реализовывать их без отдельной задачи не нужно.

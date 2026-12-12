@@ -20,11 +20,13 @@ Firefox, Fuzzel переведён на `Adwaita`, бинды яркости и 
 `niri validate`, `fuzzel --check` и `palette-check` проходят.
 См. `DECISIONS.md`.
 
-### [открыто] Нет CI и единой команды проверки
+### [решено] Не было CI и единой команды проверки
 
-`palette-check`, проверка JSON/TOML, синтаксис shell и сборка модулей
-запускаются вручную. Риск: расхождения попадут в `main`.
-**Идея:** `scripts/check` + GitHub Actions без секретов; см. `ROADMAP.md`.
+Раньше `palette-check`, проверка JSON/TOML, синтаксис shell и сборка модулей
+запускались вручную. С 2026-12-12 все они собраны в `scripts/check`; тот же
+скрипт выполняется в GitHub Actions (`.github/workflows/check.yml`) на
+`archlinux:latest`. Runtime-проверки (`niri validate`, `fuzzel --check`,
+`gio mime`) и stow dry-run пока остаются ручными — см. `ROADMAP.md`.
 
 ### [открыто] Нет `install.sh`
 

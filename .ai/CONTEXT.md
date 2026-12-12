@@ -28,6 +28,7 @@
 ## Структура
 
 ```text
+.github/         GitHub Actions
 configs/<app>/   stow-пакеты, повторяют ~/.config и ~/.gitconfig
 assets/          stow-пакет: шрифт, лицензия OFL, обои
 modules/         исходники локальных расширений (не stow)
@@ -35,6 +36,7 @@ modules/         исходники локальных расширений (н�
   waybar/        C-календарь на GTK 3 / gtk-layer-shell
   ash-theme/     тема VSCodium и сборщик VSIX
 scripts/         утилиты (не stow)
+  check          единая проверка репозитория
   palette-check  проверка палитры и конфигов
   calendar-popup запуск/сборка календаря
 packages/        packages.txt, aur-packages.txt, optional-packages.txt
@@ -76,32 +78,36 @@ fc-cache -f
 
 ## Проверки
 
+Единая проверка перед коммитом:
+
 ```bash
-./scripts/palette-check            # палитра, конфиги, PALETTE.md
-make -C modules/gtklock            # сборка модуля gtklock
-make -C modules/waybar             # сборка календаря
-./modules/ash-theme/install-theme  # переустановка темы Ash (нужен codium)
-stow -d configs -n -v --no-folding -t ~ <пакеты>  # dry-run
-stow -n -v --no-folding -t ~ assets
+./scripts/check
 ```
 
-`palette-check` требует Python 3.11+ (`tomllib`). Перед коммитом полезно
-проверить `git diff --check`, отсутствие секретов и мусора, а также
-идемпотентность stow.
+Скрипт проверяет палитру и `PALETTE.md`, TOML/JSON, синтаксис
+sh/bash/fish/Python, собирает оба модуля и удаляет артефакты. Те же проверки
+запускаются в GitHub Actions (`.github/workflows/check.yml`) на
+Arch-контейнере. Для запуска нужны Python 3.11+, fish, gcc, make, pkg-config,
+gtk3 и gtk-layer-shell.
+
+Дополнительно вручную: `./modules/ash-theme/install-theme` после правок темы,
+stow dry-run и `git diff --check`. `scripts/palette-check` можно запускать
+отдельно для быстрой проверки цветов.
 
 ## Текущее состояние (2026-12-12)
 
 - `main` синхронизирован с `origin/main`; рабочее дерево чистое.
 - Niri, waybar, mako, swaybg запущены; 21 stow-ссылка, битых нет.
-- `./scripts/palette-check` проходит: 14 основных цветов, 16 ANSI-слотов,
-  конфиги и `PALETTE.md` синхронны.
-- Модули собираются; установленный `/usr/lib/gtklock/gtklock-info.so`
-  совпадает с текущей сборкой; тема `local.ash-theme@1.0.0` установлена.
+- `./scripts/check` проходит: палитра (14 цветов, 16 ANSI-слотов), TOML/JSON,
+  синтаксис и сборка модулей.
+- GitHub Actions (`check.yml`) запускает те же проверки в Arch-контейнере.
+- Установленный `/usr/lib/gtklock/gtklock-info.so` совпадает с текущей
+  сборкой; тема `local.ash-theme@1.0.0` установлена.
 - Пакеты в `packages/packages.txt` и `packages/aur-packages.txt` совпадают с
   `pacman -Qqen` / `pacman -Qqem`.
 - Зависимости приведены в соответствие с окружением: браузер — Firefox,
   Fuzzel использует Adwaita, бинды яркости и модуль профиля питания удалены
-  (на текущей VM нет backlight). Нет CI и `install.sh`; см.
+  (на текущей VM нет backlight). `install.sh` пока нет; см.
   `.ai/KNOWN_ISSUES.md`.
 
 ## Где искать детали
