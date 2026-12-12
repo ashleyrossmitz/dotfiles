@@ -2,7 +2,11 @@
 #include <gtk-layer-shell.h>
 #include <gtk/gtk.h>
 
-#define TOP_MARGIN 10
+#define TOP_MARGIN 4
+/* У #clock в Waybar есть только margin-left: 8px, поэтому видимая рамка
+ * смещена на 4px вправо от центра экрана. Стартовый отступ сдвигает
+ * центрированный блок на половину значения и выравнивает календарь по часам. */
+#define CLOCK_OFFSET 8
 
 static const char *css =
     "/* Палитра: PALETTE.md. */"
@@ -162,6 +166,7 @@ activate(GtkApplication *app, gpointer user_data)
     gtk_widget_set_halign(frame, GTK_ALIGN_CENTER);
     gtk_widget_set_valign(frame, GTK_ALIGN_START);
     gtk_widget_set_margin_top(frame, TOP_MARGIN);
+    gtk_widget_set_margin_start(frame, CLOCK_OFFSET);
     gtk_box_pack_start(GTK_BOX(container), frame, FALSE, FALSE, 0);
 
     GtkWidget *calendar = gtk_calendar_new();
