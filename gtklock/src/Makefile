@@ -13,10 +13,14 @@ all: $(TARGET)
 $(TARGET): info-module.c gtklock-module.h
 	$(CC) $(CFLAGS) -shared -o $@ info-module.c $(LIBS)
 
-install: $(TARGET)
+install:
+	@test -f $(TARGET) || { echo "error: $(TARGET) is not built; run 'make' first" >&2; exit 1; }
 	install -Dm755 $(TARGET) $(MODULEDIR)/$(TARGET)
+
+uninstall:
+	rm -f $(MODULEDIR)/$(TARGET)
 
 clean:
 	rm -f $(TARGET)
 
-.PHONY: all install clean
+.PHONY: all install uninstall clean
