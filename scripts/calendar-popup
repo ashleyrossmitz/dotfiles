@@ -2,7 +2,7 @@
 set -eu
 
 self=$(readlink -f "$0")
-src_dir=$(dirname "$self")/../../../src
+src_dir=$(dirname "$self")/../modules/waybar
 cache_dir=${XDG_CACHE_HOME:-$HOME/.cache}/waybar-calendar
 binary=$cache_dir/waybar-calendar
 

@@ -6,23 +6,23 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 PALETTE_FILE = ROOT / "PALETTE.md"
 
 COLOR_FILES = (
-    "alacritty/.config/alacritty/alacritty.toml",
-    "niri/.config/niri/config.kdl",
-    "waybar/.config/waybar/style.css",
-    "waybar/src/calendar-popup.c",
-    "fuzzel/.config/fuzzel/fuzzel.ini",
-    "nwg-bar/.config/nwg-bar/style.css",
-    "gtklock/.config/gtklock/style.css",
-    "mako/.config/mako/config",
-    "vscodium/theme/themes/ash-color-theme.json",
+    "configs/alacritty/.config/alacritty/alacritty.toml",
+    "configs/niri/.config/niri/config.kdl",
+    "configs/waybar/.config/waybar/style.css",
+    "modules/waybar/calendar-popup.c",
+    "configs/fuzzel/.config/fuzzel/fuzzel.ini",
+    "configs/nwg-bar/.config/nwg-bar/style.css",
+    "configs/gtklock/.config/gtklock/style.css",
+    "configs/mako/.config/mako/config",
+    "modules/ash-theme/theme/themes/ash-color-theme.json",
 )
-FUZZEL_FILE = "fuzzel/.config/fuzzel/fuzzel.ini"
-MAKO_FILE = "mako/.config/mako/config"
-VSCODIUM_THEME_FILE = "vscodium/theme/themes/ash-color-theme.json"
+FUZZEL_FILE = "configs/fuzzel/.config/fuzzel/fuzzel.ini"
+MAKO_FILE = "configs/mako/.config/mako/config"
+VSCODIUM_THEME_FILE = "modules/ash-theme/theme/themes/ash-color-theme.json"
 ANSI_SLOTS = ("black", "red", "green", "yellow", "blue", "magenta", "cyan", "white")
 HEX_RE = re.compile(r"#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?\b")
 HEX_VALUE_RE = re.compile(r"#([0-9a-fA-F]{6})")
@@ -157,7 +157,7 @@ def parse_sections(text):
 
 
 def check_alacritty(text, palette, ansi, allowed, errors):
-    relpath = "alacritty/.config/alacritty/alacritty.toml"
+    relpath = "configs/alacritty/.config/alacritty/alacritty.toml"
     values = parse_sections(text)
 
     roles = {
@@ -190,7 +190,7 @@ def check_alacritty(text, palette, ansi, allowed, errors):
 
 
 def check_niri(text, palette, errors):
-    relpath = "niri/.config/niri/config.kdl"
+    relpath = "configs/niri/.config/niri/config.kdl"
 
     for key, token in (("active-color", "accent"), ("inactive-color", "bg-alt")):
         match = re.search(rf'{key}\s+"(#[0-9a-fA-F]{{6}})"', text)
@@ -390,20 +390,20 @@ def main():
             check_membership(relpath, text, allowed, errors)
 
     check_alacritty(
-        texts["alacritty/.config/alacritty/alacritty.toml"],
+        texts["configs/alacritty/.config/alacritty/alacritty.toml"],
         palette,
         ansi,
         allowed,
         errors,
     )
-    check_niri(texts["niri/.config/niri/config.kdl"], palette, errors)
+    check_niri(texts["configs/niri/.config/niri/config.kdl"], palette, errors)
     check_fuzzel(texts[FUZZEL_FILE], palette, allowed, errors)
     check_mako(texts[MAKO_FILE], palette, errors)
     check_vscodium_theme(texts[VSCODIUM_THEME_FILE], palette, ansi, errors)
 
     check_defines(
-        "waybar/.config/waybar/style.css",
-        texts["waybar/.config/waybar/style.css"],
+        "configs/waybar/.config/waybar/style.css",
+        texts["configs/waybar/.config/waybar/style.css"],
         {
             "pal_bg": "bg",
             "pal_bg_alt": "bg-alt",
@@ -418,8 +418,8 @@ def main():
     )
 
     check_defines(
-        "nwg-bar/.config/nwg-bar/style.css",
-        texts["nwg-bar/.config/nwg-bar/style.css"],
+        "configs/nwg-bar/.config/nwg-bar/style.css",
+        texts["configs/nwg-bar/.config/nwg-bar/style.css"],
         {
             "bar_bg": "bg",
             "bar_card": "bg-card",
@@ -431,9 +431,9 @@ def main():
         errors,
     )
 
-    gtklock_text = texts["gtklock/.config/gtklock/style.css"]
+    gtklock_text = texts["configs/gtklock/.config/gtklock/style.css"]
     check_defines(
-        "gtklock/.config/gtklock/style.css",
+        "configs/gtklock/.config/gtklock/style.css",
         gtklock_text,
         {
             "lock_bg": "bg",
@@ -453,16 +453,16 @@ def main():
 
     gradient = re.search(r"linear-gradient\([^;]*\)", gtklock_text)
     if gradient is None:
-        errors.append("gtklock/.config/gtklock/style.css: не найден градиент фона")
+        errors.append("configs/gtklock/.config/gtklock/style.css: не найден градиент фона")
     elif palette["bg-gradient"] not in gradient.group(0).lower():
         errors.append(
-            "gtklock/.config/gtklock/style.css: градиент должен содержать "
+            "configs/gtklock/.config/gtklock/style.css: градиент должен содержать "
             f"{palette['bg-gradient']} (bg-gradient)"
         )
 
     check_defines(
-        "waybar/src/calendar-popup.c",
-        texts["waybar/src/calendar-popup.c"],
+        "modules/waybar/calendar-popup.c",
+        texts["modules/waybar/calendar-popup.c"],
         {
             "cal_bg": "bg",
             "cal_bg_alt": "bg-alt",

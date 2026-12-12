@@ -3,18 +3,37 @@
 Личные конфигурационные файлы для Arch Linux с оконным менеджером
 [niri](https://github.com/YaLTeR/niri) (Wayland).
 
-Репозиторий организован по схеме [GNU Stow](https://www.gnu.org/software/stow/):
-каждый каталог верхнего уровня — отдельный пакет, внутри которого повторяется
-структура домашнего каталога (`~`). Файлы подключаются в систему символическими
+## Структура
+
+```text
+dotfiles/
+├── configs/   # конфигурации приложений (stow-пакеты)
+├── modules/   # собственные расширения: gtklock, waybar, ash-theme
+├── assets/    # шрифты, лицензии и обои (stow-пакет)
+├── scripts/   # собственные утилиты
+├── packages/  # списки зависимостей
+├── PALETTE.md
+└── README.md
+```
+
+Конфигурации разворачиваются по схеме
+[GNU Stow](https://www.gnu.org/software/stow/): каждый подкаталог `configs/`
+повторяет структуру домашнего каталога (`~`), а `assets` — отдельный
+stow-пакет для шрифтов, лицензий и обоев. Файлы подключаются символическими
 ссылками, поэтому изменения, сделанные в `~`, сразу попадают в репозиторий.
+`modules/` и `scripts/` через stow не устанавливаются: модули собираются
+отдельно, а утилиты пока запускаются из репозитория. В `scripts/` постепенно
+появятся утилиты для смены обоев, цветовых схем, управления громкостью и
+других задач. Автоматическая установка через `install.sh` появится позже.
 
 ## Состав
 
 | Пакет        | Что настраивает                     | Пути в системе                                                     |
 | ------------ | ----------------------------------- | ------------------------------------------------------------------ |
+| `assets`     | шрифт, лицензия OFL и обои          | `~/.local/share/fonts/`, `~/.local/share/licenses/`, `~/Pictures/Wallpapers/` |
 | `alacritty`  | терминал                            | `~/.config/alacritty/`                                             |
 | `fish`       | fish (login shell)                  | `~/.config/fish/`                                                  |
-| `fontconfig` | шрифт для всех приложений           | `~/.config/fontconfig/`, `~/.local/share/fonts/`, `~/.local/share/licenses/` |
+| `fontconfig` | шрифт для всех приложений           | `~/.config/fontconfig/`                                            |
 | `fuzzel`     | лаунчер приложений                  | `~/.config/fuzzel/`                                                |
 | `git`        | настройки git                       | `~/.gitconfig`                                                     |
 | `gtklock`    | экран блокировки                    | `~/.config/gtklock/`                                               |
@@ -22,8 +41,7 @@
 | `mimeapps`   | приложения по умолчанию             | `~/.config/mimeapps.list`                                          |
 | `niri`       | оконный менеджер                    | `~/.config/niri/`                                                  |
 | `nwg-bar`    | меню блокировки/выхода/питания      | `~/.config/nwg-bar/`                                               |
-| `vscodium`   | настройки VSCodium и тема Ash       | `~/.config/VSCodium/User/settings.json`, `~/.vscode-oss/extensions/` |
-| `wallpapers` | обои для niri                       | `~/Pictures/Wallpapers/`                                           |
+| `vscodium`   | настройки VSCodium                  | `~/.config/VSCodium/User/settings.json`                            |
 | `waybar`     | панель состояния                    | `~/.config/waybar/`                                                |
 | `xdg`        | пользовательские каталоги XDG       | `~/.config/user-dirs.dirs`, `~/.config/user-dirs.locale`           |
 
@@ -46,7 +64,8 @@ git clone https://github.com/ashleyrossmitz/dotfiles.git ~/dotfiles
 # git clone git@github.com:ashleyrossmitz/dotfiles.git ~/dotfiles
 
 cd ~/dotfiles
-stow --no-folding -v -t ~ alacritty fish fontconfig fuzzel git gtklock mako mimeapps niri nwg-bar vscodium wallpapers waybar xdg
+stow -d configs --no-folding -v -t ~ alacritty fish fontconfig fuzzel git gtklock mako mimeapps niri nwg-bar vscodium waybar xdg
+stow --no-folding -v -t ~ assets
 chsh -s /usr/bin/fish
 fc-cache -f
 ```
@@ -64,7 +83,8 @@ login shell; изменение вступит в силу после следу
 
 ```bash
 cd ~/dotfiles
-stow -D --no-folding -v -t ~ alacritty fish fontconfig fuzzel git gtklock mako mimeapps niri nwg-bar vscodium wallpapers waybar xdg
+stow -d configs -D --no-folding -v -t ~ alacritty fish fontconfig fuzzel git gtklock mako mimeapps niri nwg-bar vscodium waybar xdg
+stow -D --no-folding -v -t ~ assets
 fc-cache -f
 ```
 
@@ -92,15 +112,15 @@ end
 
 ## Модуль gtklock
 
-В пакете `gtklock` есть небольшой локальный модуль: он показывает на экране
-блокировки имя пользователя и текущую раскладку niri. Модуль собирается из
-исходников и устанавливается в системный каталог gtklock. Сборка выполняется
-от пользователя, установка — от root.
+В `configs/gtklock` лежат настройки экрана блокировки, а в `modules/gtklock` —
+небольшой локальный модуль: он показывает имя пользователя и текущую
+раскладку niri. Модуль собирается из исходников и устанавливается в системный
+каталог gtklock. Сборка выполняется от пользователя, установка — от root.
 
 ### Сборка
 
 ```bash
-cd ~/dotfiles/gtklock/src
+cd ~/dotfiles/modules/gtklock
 make
 ```
 
@@ -109,7 +129,7 @@ make
 ### Установка
 
 ```bash
-cd ~/dotfiles/gtklock/src
+cd ~/dotfiles/modules/gtklock
 sudo make install
 ```
 
@@ -124,7 +144,7 @@ sudo make install
 После обновления исходников или gtklock пересоберите и установите модуль:
 
 ```bash
-cd ~/dotfiles/gtklock/src
+cd ~/dotfiles/modules/gtklock
 make
 sudo make install
 ```
@@ -141,7 +161,7 @@ major и minor версии модуля должны совпадать с ве
 ### Удаление
 
 ```bash
-cd ~/dotfiles/gtklock/src
+cd ~/dotfiles/modules/gtklock
 sudo make uninstall
 ```
 
@@ -151,43 +171,45 @@ sudo make uninstall
 ## Календарь Waybar
 
 Клик по часам открывает календарь на GTK 3 поверх окон. Исходник лежит в
-`waybar/src/`, а бинарник при первом запуске собирается в
-`$XDG_CACHE_HOME/waybar-calendar/` (по умолчанию `~/.cache/waybar-calendar/`)
-и в репозиторий не попадает. Для сборки нужны `gcc`, `make`, `pkg-config`,
-`gtk3` и `gtk-layer-shell`.
+`modules/waybar/`, а запускает его `scripts/calendar-popup`. Бинарник при
+первом запуске собирается в `$XDG_CACHE_HOME/waybar-calendar/` (по умолчанию
+`~/.cache/waybar-calendar/`) и в репозиторий не попадает. Для сборки нужны
+`gcc`, `make`, `pkg-config`, `gtk3` и `gtk-layer-shell`.
 
 ## Зависимости
 
 ### Списки пакетов
 
-В корне репозитория лежат списки для восстановления окружения:
+В `packages/` лежат списки для восстановления окружения:
 
-- `packages.txt` — явно установленные официальные пакеты (`pacman -Qqen`);
-- `aur-packages.txt` — явно установленные AUR-пакеты (`pacman -Qqem`);
-- `optional-packages.txt` — необязательные пакеты.
+- `packages/packages.txt` — явно установленные официальные пакеты
+  (`pacman -Qqen`);
+- `packages/aur-packages.txt` — явно установленные AUR-пакеты (`pacman -Qqem`);
+- `packages/optional-packages.txt` — необязательные пакеты.
 
 Установка официальных пакетов:
 
 ```bash
-sudo pacman -S --needed - < packages.txt
+sudo pacman -S --needed - < packages/packages.txt
 ```
 
 Для AUR сначала понадобится `yay`, затем:
 
 ```bash
-yay -S --needed - < aur-packages.txt
+yay -S --needed - < packages/aur-packages.txt
 ```
 
-`optional-packages.txt` не входит в базовую установку. `vscodium-bin` уже
-присутствует в `aur-packages.txt`, поэтому при восстановлении отдельно его
-ставить не нужно. `packages.txt` и `aur-packages.txt` обновляются командами:
+`packages/optional-packages.txt` не входит в базовую установку.
+`vscodium-bin` уже присутствует в `packages/aur-packages.txt`, поэтому при
+восстановлении отдельно его ставить не нужно. `packages/packages.txt` и
+`packages/aur-packages.txt` обновляются командами:
 
 ```bash
-pacman -Qqen > packages.txt
-pacman -Qqem > aur-packages.txt
+pacman -Qqen > packages/packages.txt
+pacman -Qqem > packages/aur-packages.txt
 ```
 
-`optional-packages.txt` ведётся вручную.
+`packages/optional-packages.txt` ведётся вручную.
 
 Списки отражают текущую машину. На другом компьютере проверьте
 аппаратно-зависимые пакеты (`linux`, `linux-firmware`, `grub`, `efibootmgr`,
@@ -240,9 +262,9 @@ pacman -Qqem > aur-packages.txt
 ## Шрифт
 
 Основной шрифт — Departure Mono 1.500. Файл `DepartureMono-Regular.otf` и
-лицензия OFL лежат в пакете `fontconfig` и подключаются через stow, поэтому
+лицензия OFL лежат в пакете `assets` и подключаются через stow, поэтому
 отдельно скачивать шрифт не нужно. Он явно задан в alacritty, waybar, fuzzel,
-nwg-bar, gtklock, mako и VSCodium, а пакет `fontconfig` добавляет его первым
+nwg-bar, gtklock, mako и VSCodium, а `configs/fontconfig` добавляет его первым
 семейством для всех приложений, включая GTK, Electron и браузеры. Отдельных
 настроек шрифта для GTK нет: семейство приходит из Fontconfig, а размер — из
 системных настроек GTK. Правило применяется ко всем шаблонам fontconfig,
@@ -253,11 +275,11 @@ nwg-bar, gtklock, mako и VSCodium, а пакет `fontconfig` добавляе�
 
 ## Тема VSCodium
 
-Тема `Ash` лежит в `vscodium/theme` и собирается в локальное расширение
-скриптом:
+Тема `Ash` лежит в `modules/ash-theme/theme` и собирается в локальное
+расширение скриптом:
 
 ```bash
-./vscodium/install-theme
+./modules/ash-theme/install-theme
 ```
 
 Скрипт собирает VSIX и устанавливает его через `codium`; после изменения темы
@@ -271,13 +293,14 @@ nwg-bar, gtklock, mako и VSCodium, а пакет `fontconfig` добавляе�
 Проверка синхронизации (нужен `python3`):
 
 ```bash
-./palette-check
+./scripts/palette-check
 ```
 
 Скрипт завершается с ошибкой, если в конфиге появился цвет, которого нет в
 палитре, или ключевой слот перестал совпадать с `PALETTE.md`. Проверяются в
-том числе Mako и тема `Ash`. `PALETTE.md` и `palette-check` лежат в корне
-репозитория и через stow не устанавливаются.
+том числе Mako и тема `Ash`. `PALETTE.md` лежит в корне репозитория, а
+`scripts/palette-check` — в каталоге утилит; через stow они не
+устанавливаются.
 
 ## Лицензия
 
@@ -285,8 +308,8 @@ nwg-bar, gtklock, mako и VSCodium, а пакет `fontconfig` добавляе�
 (см. `LICENSE`). Сторонние материалы в неё не входят:
 
 - Departure Mono — SIL OFL 1.1; текст лицензии лежит в
-  `fontconfig/.local/share/licenses/DepartureMono/LICENSE`;
-- обои `wallpapers/Pictures/Wallpapers/lain-wallpaper.png` — на условиях их
+  `assets/.local/share/licenses/DepartureMono/LICENSE`;
+- обои `assets/Pictures/Wallpapers/lain-wallpaper.png` — на условиях их
   правообладателя.
 
 ## Обновление

@@ -6,7 +6,7 @@
 Проверка синхронизации:
 
 ```bash
-./palette-check
+./scripts/palette-check
 ```
 
 ## Основные цвета
@@ -59,7 +59,7 @@
 ## Синхронизация
 
 - Новый цвет сначала добавляется в `PALETTE.md`, затем используется в конфигах.
-- `./palette-check` проверяет, что все hex-значения в Alacritty, Niri, Waybar,
+- `./scripts/palette-check` проверяет, что все hex-значения в Alacritty, Niri, Waybar,
   Fuzzel, nwg-bar, gtklock, календаре, Mako и теме `Ash` для VSCodium есть
   в палитре.
 - Для ключевых мест проверяется не только значение, но и токен: основная пара

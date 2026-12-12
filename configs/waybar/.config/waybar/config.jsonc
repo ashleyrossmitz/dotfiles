@@ -40,7 +40,7 @@
     "clock": {
         "format": "  {:%H:%M | %e %B %Y}",
         "tooltip": false,
-        "on-click": "$HOME/.config/waybar/scripts/calendar-popup"
+        "on-click": "$HOME/dotfiles/scripts/calendar-popup"
     },
     "cpu": {
         "interval": 15,
