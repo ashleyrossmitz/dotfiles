@@ -104,7 +104,14 @@ sudo make install
 `gtklock-info.so` попадает в `/usr/lib/gtklock/`, а `~/.config/gtklock/config.ini`
 подключает его по имени (`modules=gtklock-info.so`), без пути, зависящего от
 имени пользователя. Для сборки нужны `gcc`, `make`, `pkg-config` и заголовки
-GTK 3. Модуль совместим с gtklock 5.x.
+GTK 3. Модуль протестирован с gtklock 5.0.0 (пакет `gtklock 5.0.1-1`).
+
+Совместимость с другими версиями, включая всю ветку 5.x, не заявлена:
+major и minor версии модуля должны совпадать с версией gtklock. При
+обновлении проверьте вывод `gtklock --version` и константы
+`module_major_version`/`module_minor_version`, сверьте `gtklock-module.h` с
+заголовком `gtklock-userinfo-module` для того же API, пересоберите модуль и
+проверьте его загрузку.
 
 ## Календарь Waybar
 

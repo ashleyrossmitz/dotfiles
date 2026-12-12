@@ -2,6 +2,8 @@
 // Copyright (c) 2026 Jovan Lanik
 
 // Module header
+// API: gtklock 5.0.0 (gtklock-userinfo-module v5.0.1).
+// Keep this file in sync with the gtklock release and rebuild after updates.
 
 #include <gmodule.h>
 #include <sys/types.h>
