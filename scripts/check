@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Единая проверка репозитория: палитра, TOML/JSON, синтаксис и сборка модулей.
+# Repository checks: palette, TOML/JSON, syntax, and module builds.
 set -euo pipefail
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
@@ -11,7 +11,7 @@ step() {
 
 require() {
     command -v "$1" >/dev/null 2>&1 || {
-        printf 'Ошибка: не найдена команда %s\n' "$1" >&2
+        printf 'Error: command not found: %s\n' "$1" >&2
         exit 1
     }
 }
@@ -21,14 +21,14 @@ for tool in python3 make cc pkg-config sh bash fish; do
 done
 
 python3 -c 'import tomllib' >/dev/null 2>&1 || {
-    printf 'Ошибка: нужен Python 3.11+ (модуль tomllib)\n' >&2
+    printf 'Error: Python 3.11+ (tomllib module) is required\n' >&2
     exit 1
 }
 
-step "Палитра и документация"
+step "Palette and documentation"
 ./scripts/palette-check
 
-step "TOML и JSON"
+step "TOML and JSON"
 python3 - <<'PY'
 import json
 import sys
@@ -63,7 +63,7 @@ if errors:
 print(f"OK: {len(toml_files)} TOML, {len(json_files)} JSON")
 PY
 
-step "Синтаксис shell и Python"
+step "Shell and Python syntax"
 sh -n scripts/calendar-popup
 bash -n scripts/check
 bash -n install.sh
@@ -79,10 +79,17 @@ for name in files:
         ast.parse(Path(name).read_text(encoding="utf-8"), filename=name)
     except SyntaxError as exc:
         sys.exit(f"{name}: {exc}")
-print(f"OK: {len(files)} Python-скрипта")
+print(f"OK: {len(files)} Python scripts")
 PY
 
-step "Сборка модулей"
+step "Installer output"
+if LC_ALL=C grep -nP '[^\x00-\x7F]' install.sh scripts/check modules/ash-theme/install-theme; then
+    printf 'Error: non-ASCII text in installer-facing scripts\n' >&2
+    exit 1
+fi
+printf 'OK: installer-facing scripts are ASCII\n'
+
+step "Building modules"
 cleanup() {
     make -s -C modules/gtklock clean >/dev/null 2>&1 || true
     make -s -C modules/waybar clean >/dev/null 2>&1 || true
@@ -94,4 +101,4 @@ make -s -C modules/waybar clean
 make -s -C modules/gtklock
 make -s -C modules/waybar
 
-printf '\nOK: все проверки пройдены\n'
+printf '\nOK: all checks passed\n'

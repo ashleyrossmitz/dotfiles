@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Идемпотентная установка dotfiles: профили пакетов, stow, shell,
-# шрифты, модуль gtklock и тема VSCodium.
+# Idempotent dotfiles installer: package profiles, stow, shell,
+# fonts, gtklock module, and VSCodium theme.
 set -Eeuo pipefail
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
@@ -31,29 +31,29 @@ usage() {
 Usage: ./install.sh [options]
 
   --profile auto|core|desktop|vm|laptop
-                         профиль пакетов (по умолчанию auto:
-                         vm в VirtualBox, иначе desktop)
-  --dry-run              показать план, ничего не менять
-  --yes, -y              не задавать вопросов
-  --skip stages          пропустить этапы через запятую:
+                         package profile (default auto:
+                         vm on VirtualBox, desktop otherwise)
+  --dry-run              show the plan without changing anything
+  --yes, -y              do not ask questions
+  --skip stages          skip comma-separated stages:
                          packages,aur,stow,shell,fonts,modules,theme,verify
-  --with optional        добавить необязательные пакеты
+  --with optional        add optional packages
   --aur-helper auto|yay|paru
-                         чем ставить AUR-пакеты
-  --backup-conflicts     сохранить конфликтующие файлы перед stow
-  --uninstall            удалить stow-ссылки, модуль и тему
-  --verify-only          только проверить установку
-  -h, --help             показать эту справку
+                         AUR helper to use
+  --backup-conflicts     back up conflicting files before stow
+  --uninstall            remove stow links, module, and theme
+  --verify-only          only verify the installation
+  -h, --help             show this help
 
-Примеры:
+Examples:
   ./install.sh --dry-run
   ./install.sh --profile vm
   ./install.sh --skip packages,aur
   ./install.sh --uninstall
 
-Скрипт запускается обычным пользователем и сам вызывает sudo только
-для pacman и установки/удаления модуля gtklock. AUR-помощник запускается
-напрямую и должен быть установлен заранее.
+Run as a regular user. The script invokes sudo only
+for pacman and gtklock module installation/removal. The AUR helper is
+run directly and must be installed in advance.
 EOF
 }
 
@@ -97,14 +97,14 @@ skip_stage() {
 
 confirm() {
     $YES && return 0
-    [[ -t 0 ]] || die "нужен --yes для неинтерактивного запуска"
+    [[ -t 0 ]] || die "--yes is required for non-interactive runs"
     local answer
     read -r -p "$1 [y/N] " answer
-    [[ $answer =~ ^[YyДд]$ ]]
+    [[ $answer =~ ^[Yy]$ ]]
 }
 
 require_cmd() {
-    command -v "$1" >/dev/null 2>&1 || die "не найдена команда: $1"
+    command -v "$1" >/dev/null 2>&1 || die "command not found: $1"
 }
 
 profile_file() {
@@ -113,7 +113,7 @@ profile_file() {
 
 read_list() {
     local file=$1
-    [[ -f $file ]] || die "нет файла профиля: $file"
+    [[ -f $file ]] || die "profile file not found: $file"
     sed -e 's/#.*//' "$file" | awk 'NF { print $1 }'
 }
 
@@ -122,7 +122,7 @@ load_stow_packages() {
         find "$ROOT/configs" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' |
             LC_ALL=C sort
     )
-    ((${#STOW_PACKAGES[@]})) || die "в configs нет stow-пакетов"
+    ((${#STOW_PACKAGES[@]})) || die "no stow packages found in configs"
 }
 
 resolve_profile() {
@@ -139,7 +139,7 @@ resolve_profile() {
             RESOLVED_PROFILE=$PROFILE
             ;;
         *)
-            die "неизвестный профиль: $PROFILE"
+            die "unknown profile: $PROFILE"
             ;;
     esac
 }
@@ -172,7 +172,7 @@ load_profiles() {
             aur_files=("$(profile_file aur)")
             ;;
         *)
-            die "неизвестный профиль: $RESOLVED_PROFILE"
+            die "unknown profile: $RESOLVED_PROFILE"
             ;;
     esac
 
@@ -183,7 +183,7 @@ load_profiles() {
 
     local file
     for file in "${files[@]}" "${aur_files[@]}"; do
-        [[ -f $file ]] || die "нет файла профиля: $file"
+        [[ -f $file ]] || die "profile file not found: $file"
     done
 
     mapfile -t OFFICIAL < <(
@@ -199,7 +199,7 @@ load_profiles() {
 
     local pkg
     for pkg in "${OFFICIAL[@]}" "${AUR[@]}"; do
-        [[ $pkg =~ ^[A-Za-z0-9@._+-]+$ ]] || die "некорректное имя пакета: $pkg"
+        [[ $pkg =~ ^[A-Za-z0-9@._+-]+$ ]] || die "invalid package name: $pkg"
     done
 }
 
@@ -223,16 +223,16 @@ check_aur_helper() {
             fi
             ;;
         *)
-            die "неизвестный AUR-помощник: $AUR_HELPER"
+            die "unknown AUR helper: $AUR_HELPER"
             ;;
     esac
 
     [[ -n $AUR_HELPER_BIN ]] && return 0
     if $DRY_RUN; then
-        warn "AUR-помощник не найден; для установки нужен yay или paru"
+        warn "AUR helper not found; install yay or paru"
         return 0
     fi
-    die "для AUR-пакетов нужен yay или paru; установите помощник или запустите с --skip aur"
+    die "AUR packages require yay or paru; install a helper or run with --skip aur"
 }
 
 require_after_packages() {
@@ -265,7 +265,7 @@ setup_state() {
     fi
     mkdir -p "$STATE_DIR"
     exec 9>"$STATE_DIR/install.lock"
-    flock -n 9 || die "уже выполняется другой экземпляр install.sh"
+    flock -n 9 || die "another install.sh instance is already running"
 }
 
 setup_log() {
@@ -275,15 +275,15 @@ setup_log() {
     fi
     LOG="$STATE_DIR/${kind}-$(date +%Y%m%d-%H%M%S)-$$.log"
     exec > >(tee -a "$LOG") 2>&1
-    info "Лог: $LOG"
+    info "Log: $LOG"
 }
 
 preflight() {
     [[ $EUID -ne 0 ]] ||
-        die "не запускайте install.sh от root: используйте обычного пользователя, sudo спросит пароль"
-    [[ -n ${HOME:-} && $HOME != / ]] || die "HOME не задан или равен /"
-    [[ $ROOT != "$HOME" ]] || die "репозиторий не должен быть домашним каталогом"
-    [[ -f /etc/os-release ]] || die "нет /etc/os-release"
+        die "do not run install.sh as root: use a regular user; sudo will ask for a password"
+    [[ -n ${HOME:-} && $HOME != / ]] || die "HOME is unset or equals /"
+    [[ $ROOT != "$HOME" ]] || die "the repository must not be the home directory"
+    [[ -f /etc/os-release ]] || die "/etc/os-release not found"
 
     # shellcheck disable=SC1091
     . /etc/os-release
@@ -291,7 +291,7 @@ preflight() {
         *" arch "*)
             ;;
         *)
-            die "поддерживается только Arch Linux"
+            die "only Arch Linux is supported"
             ;;
     esac
 
@@ -337,53 +337,57 @@ print_packages() {
         info "$label (${#}):"
         printf '  %s\n' "$@"
     else
-        info "$label: нет"
+        info "$label: none"
     fi
 }
 
 show_plan() {
-    info "Профиль: $RESOLVED_PROFILE"
-    print_packages "Официальные пакеты" "${OFFICIAL[@]}"
+    info "Profile: $RESOLVED_PROFILE"
+    print_packages "Official packages" "${OFFICIAL[@]}"
     if skip_stage aur; then
-        info "AUR-пакеты: пропущено"
+        info "AUR packages: skipped"
     else
-        print_packages "AUR-пакеты" "${AUR[@]}"
+        print_packages "AUR packages" "${AUR[@]}"
     fi
-    $WITH_OPTIONAL && info "Необязательные пакеты: включены"
+    if $WITH_OPTIONAL; then
+        info "Optional packages: enabled"
+    else
+        info "Optional packages: not included (use --with optional, e.g. VSCodium)"
+    fi
     ! skip_stage stow && info "stow: configs/* + assets -> $HOME"
     ! skip_stage shell && info "shell: /usr/bin/fish"
-    ! skip_stage fonts && info "шрифты: fc-cache -f"
-    ! skip_stage modules && info "модуль: gtklock"
-    ! skip_stage theme && info "тема: Ash (если установлен codium)"
-    ! skip_stage verify && info "проверки: ./scripts/check"
+    ! skip_stage fonts && info "fonts: fc-cache -f"
+    ! skip_stage modules && info "module: gtklock"
+    ! skip_stage theme && info "theme: Ash (if codium is installed)"
+    ! skip_stage verify && info "checks: ./scripts/check"
     if $DRY_RUN; then
-        info "DRY-RUN: изменения не вносятся"
+        info "DRY-RUN: no changes will be made"
     fi
 }
 
 install_packages() {
     if ! skip_stage packages && ((${#OFFICIAL[@]})); then
-        step "Официальные пакеты"
+        step "Official packages"
         local -a flags=(--needed)
         $YES && flags+=(--noconfirm)
         if ! run sudo pacman -S "${flags[@]}" "${OFFICIAL[@]}"; then
-            die_code 3 "не удалось установить официальные пакеты"
+            die_code 3 "failed to install official packages"
         fi
     fi
 
     if ! skip_stage aur && ((${#AUR[@]})); then
-        step "AUR-пакеты"
+        step "AUR packages"
         if [[ -z $AUR_HELPER_BIN ]]; then
             if $DRY_RUN; then
-                warn "AUR-помощник не найден — AUR-пакеты не будут установлены"
+                warn "AUR helper not found - AUR packages will not be installed"
                 return 0
             fi
-            die "AUR-помощник не найден"
+            die "AUR helper not found"
         fi
         local -a flags=(-S --needed)
         $YES && flags+=(--noconfirm)
         if ! run "$AUR_HELPER_BIN" "${flags[@]}" "${AUR[@]}"; then
-            die_code 3 "не удалось установить AUR-пакеты"
+            die_code 3 "failed to install AUR packages"
         fi
     fi
 }
@@ -433,38 +437,38 @@ backup_conflicts() {
     done <<< "$STOW_DRY_OUTPUT"
 
     ((moved > 0)) ||
-        die_code 2 "не удалось разобрать конфликты stow; исправьте их вручную"
-    info "Сохранено конфликтов: $moved в $backup_dir"
+        die_code 2 "could not parse stow conflicts; resolve them manually"
+    info "Saved $moved conflict(s) to $backup_dir"
 
     if ! check_stow; then
-        die_code 2 "после backup остались конфликты stow"
+        die_code 2 "stow conflicts remain after backup"
     fi
 }
 
 deploy_dotfiles() {
     skip_stage stow && return 0
 
-    step "Проверка stow"
+    step "Stow check"
     if command -v stow >/dev/null 2>&1; then
         if ! check_stow; then
             if $BACKUP_CONFLICTS && ! $DRY_RUN; then
                 backup_conflicts
             else
-                die_code 2 "конфликты stow; переместите файлы или запустите с --backup-conflicts"
+                die_code 2 "stow conflicts; move the files or run with --backup-conflicts"
             fi
         fi
     elif $DRY_RUN; then
-        info "stow не установлен — проверка конфликтов пропущена"
+        info "stow is not installed - conflict check skipped"
     else
-        die "не найдена команда: stow"
+        die "command not found: stow"
     fi
 
-    step "Разворачивание конфигов"
+    step "Deploying configs"
     if ! run stow -d "$ROOT/configs" --no-folding --restow -v -t "$HOME" "${STOW_PACKAGES[@]}"; then
-        die_code 2 "stow не смог развернуть configs"
+        die_code 2 "stow failed to deploy configs"
     fi
     if ! run stow -d "$ROOT" --no-folding --restow -v -t "$HOME" assets; then
-        die_code 2 "stow не смог развернуть assets"
+        die_code 2 "stow failed to deploy assets"
     fi
 }
 
@@ -474,56 +478,56 @@ set_login_shell() {
     user=$(id -un)
     current=$(getent passwd "$user" | cut -d: -f7)
     if [[ $current == /usr/bin/fish ]]; then
-        info "fish уже login shell"
+        info "fish is already the login shell"
         return 0
     fi
 
     step "Login shell"
     if ! run chsh -s /usr/bin/fish; then
-        warn "не удалось изменить shell; выполните chsh -s /usr/bin/fish вручную"
+        warn "failed to change shell; run chsh -s /usr/bin/fish manually"
     fi
 }
 
 update_fonts() {
     skip_stage fonts && return 0
-    step "Кэш шрифтов"
+    step "Font cache"
     if ! run fc-cache -f; then
-        warn "fc-cache завершился с ошибкой"
+        warn "fc-cache failed"
         return 0
     fi
     if ! $DRY_RUN; then
         local match
         match=$(fc-match 'Departure Mono' 2>/dev/null || true)
         if [[ $match != *"Departure Mono"* ]]; then
-            warn "Departure Mono не найден через fc-match: $match"
+            warn "Departure Mono not found via fc-match: $match"
         fi
     fi
 }
 
 install_modules() {
     skip_stage modules && return 0
-    step "Модуль gtklock"
+    step "gtklock module"
     local built="$ROOT/modules/gtklock/gtklock-info.so"
     local installed="/usr/lib/gtklock/gtklock-info.so"
 
     if ! command -v gtklock >/dev/null 2>&1; then
-        warn "gtklock не установлен; модуль не устанавливается"
+        warn "gtklock is not installed; module installation skipped"
         return 0
     fi
 
     local version
     version=$(gtklock --version 2>/dev/null | head -n1 || true)
     if [[ ! $version =~ ([0-9]+)\.([0-9]+) ]]; then
-        warn "не удалось определить версию gtklock; модуль не устанавливается"
+        warn "could not determine gtklock version; module installation skipped"
         return 0
     fi
     if [[ ${BASH_REMATCH[1]} != 5 || ${BASH_REMATCH[2]} != 0 ]]; then
-        warn "gtklock $version несовместим с модулем API 5.0; установка пропущена"
+        warn "gtklock $version is incompatible with module API 5.0; installation skipped"
         return 0
     fi
 
     if ! run make -C "$ROOT/modules/gtklock"; then
-        die_code 4 "не удалось собрать модуль gtklock"
+        die_code 4 "failed to build gtklock module"
     fi
 
     if $DRY_RUN; then
@@ -532,23 +536,23 @@ install_modules() {
     fi
 
     if [[ -f $installed ]] && cmp -s "$built" "$installed"; then
-        info "gtklock-info.so уже установлен"
+        info "gtklock-info.so is already installed"
         return 0
     fi
 
     if ! run sudo make -C "$ROOT/modules/gtklock" install; then
-        die_code 4 "не удалось установить модуль gtklock"
+        die_code 4 "failed to install gtklock module"
     fi
 }
 
 install_theme() {
     skip_stage theme && return 0
     if ! command -v codium >/dev/null 2>&1; then
-        info "codium не найден — тема Ash пропущена"
+        info "codium not found - Ash theme skipped (use --with optional for vscodium-bin)"
         return 0
     fi
 
-    step "Тема VSCodium"
+    step "VSCodium theme"
     local desired installed
     desired=$(
         sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' \
@@ -559,36 +563,36 @@ install_theme() {
             sed -n 's/^local\.ash-theme@//p' | head -n1
     )
     if [[ -n $desired && $installed == "$desired" ]]; then
-        info "тема Ash $desired уже установлена"
+        info "Ash theme $desired is already installed"
         return 0
     fi
 
     if ! run "$ROOT/modules/ash-theme/install-theme"; then
-        warn "не удалось установить тему Ash"
+        warn "failed to install Ash theme"
     fi
 }
 
 verify_install() {
     skip_stage verify && return 0
-    step "Проверки"
+    step "Checks"
 
     if [[ -x "$ROOT/scripts/check" ]]; then
         if ! run "$ROOT/scripts/check"; then
-            die "проверки не пройдены"
+            die "checks failed"
         fi
     else
-        warn "scripts/check не найден или не исполняется"
+        warn "scripts/check not found or not executable"
     fi
 
     if command -v niri >/dev/null 2>&1; then
         if ! run niri validate -c "$ROOT/configs/niri/.config/niri/config.kdl"; then
-            warn "niri validate завершился с ошибкой"
+            warn "niri validate failed"
         fi
     fi
 
     if ! $DRY_RUN && ! skip_stage stow; then
         if ! check_stow; then
-            warn "после установки остались конфликты stow"
+            warn "stow conflicts remain after installation"
         fi
     fi
 
@@ -596,11 +600,15 @@ verify_install() {
         if ! skip_stage shell; then
             local shell
             shell=$(getent passwd "$(id -un)" | cut -d: -f7)
-            [[ $shell == /usr/bin/fish ]] || warn "login shell не fish: $shell"
+            [[ $shell == /usr/bin/fish ]] || warn "login shell is not fish: $shell"
         fi
         if ! skip_stage stow && [[ -e "$HOME/.config/niri/config.kdl" ]] &&
             [[ ! -L "$HOME/.config/niri/config.kdl" ]]; then
-            warn "~/.config/niri/config.kdl не является symlink"
+            warn "~/.config/niri/config.kdl is not a symlink"
+        fi
+        if [[ $RESOLVED_PROFILE == vm ]] && command -v systemctl >/dev/null 2>&1 &&
+            ! systemctl is-active --quiet vboxservice; then
+            warn "vboxservice is not active; enable it (sudo systemctl enable --now vboxservice) for automatic display resizing"
         fi
     fi
 }
@@ -608,80 +616,83 @@ verify_install() {
 summary() {
     info ""
     if $DRY_RUN; then
-        info "DRY-RUN завершён: изменения не вносились."
+        info "DRY-RUN complete: no changes were made."
         return 0
     fi
-    info "Готово."
-    info "Профиль: $RESOLVED_PROFILE"
-    [[ -n ${LOG:-} ]] && info "Лог: $LOG"
-    info "Дальше: перезайдите в систему, чтобы fish запустил niri."
+    info "Done."
+    info "Profile: $RESOLVED_PROFILE"
+    [[ -n ${LOG:-} ]] && info "Log: $LOG"
+    if [[ $RESOLVED_PROFILE == vm ]]; then
+        info "VirtualBox: enable View -> Auto-resize Guest Display for dynamic resolution."
+    fi
+    info "Next: log out and back in so fish can start niri."
 }
 
 show_uninstall_plan() {
-    info "Будет удалено:"
-    info "  - stow-ссылки configs/* и assets из $HOME"
-    ! skip_stage fonts && info "  - кэш шрифтов будет обновлён"
+    info "Will be removed:"
+    info "  - stow links for configs/* and assets from $HOME"
+    ! skip_stage fonts && info "  - font cache will be refreshed"
     if ! skip_stage modules && [[ -f /usr/lib/gtklock/gtklock-info.so ]]; then
         info "  - /usr/lib/gtklock/gtklock-info.so"
     fi
     if ! skip_stage theme && command -v codium >/dev/null 2>&1; then
-        info "  - расширение local.ash-theme (если установлено)"
+        info "  - local.ash-theme extension (if installed)"
     fi
-    info "Пакеты и login shell не изменяются."
+    info "Packages and the login shell are not changed."
 }
 
 do_uninstall() {
     show_uninstall_plan
     if ! $DRY_RUN; then
-        confirm "Продолжить удаление?" || die "отменено"
+        confirm "Continue with uninstall?" || die "cancelled"
     fi
     setup_log uninstall
 
     if ! skip_stage stow; then
-        step "Удаление stow-ссылок"
+        step "Removing stow links"
         if ! run stow -d "$ROOT/configs" -D --no-folding -v -t "$HOME" "${STOW_PACKAGES[@]}"; then
-            warn "не удалось удалить все ссылки configs"
+            warn "failed to remove all configs links"
         fi
         if ! run stow -d "$ROOT" -D --no-folding -v -t "$HOME" assets; then
-            warn "не удалось удалить ссылки assets"
+            warn "failed to remove assets links"
         fi
     fi
 
     if ! skip_stage fonts; then
         if ! run fc-cache -f; then
-            warn "fc-cache завершился с ошибкой"
+            warn "fc-cache failed"
         fi
     fi
 
     if ! skip_stage modules && [[ -f /usr/lib/gtklock/gtklock-info.so ]]; then
         if ! run sudo make -C "$ROOT/modules/gtklock" uninstall; then
-            warn "не удалось удалить модуль gtklock"
+            warn "failed to remove gtklock module"
         fi
     fi
 
     if ! skip_stage theme && command -v codium >/dev/null 2>&1; then
         if codium --list-extensions 2>/dev/null | grep -qx 'local.ash-theme'; then
             if ! run codium --uninstall-extension local.ash-theme; then
-                warn "не удалось удалить тему Ash"
+                warn "failed to remove Ash theme"
             fi
         fi
     fi
 
     info ""
     if $DRY_RUN; then
-        info "DRY-RUN завершён: изменения не вносились."
+        info "DRY-RUN complete: no changes were made."
         return 0
     fi
-    info "Stow-ссылки удалены. Пакеты и login shell не изменены."
-    [[ -n ${LOG:-} ]] && info "Лог: $LOG"
-    info "Чтобы вернуть bash: chsh -s /bin/bash"
+    info "Stow links removed. Packages and the login shell are unchanged."
+    [[ -n ${LOG:-} ]] && info "Log: $LOG"
+    info "To switch back to bash: chsh -s /bin/bash"
 }
 
 parse_args() {
     while (($#)); do
         case $1 in
             --profile)
-                [[ $# -ge 2 ]] || die "для --profile нужно значение"
+                [[ $# -ge 2 ]] || die "--profile requires a value"
                 PROFILE=$2
                 shift 2
                 ;;
@@ -694,32 +705,32 @@ parse_args() {
                 shift
                 ;;
             --skip)
-                [[ $# -ge 2 ]] || die "для --skip нужен список этапов"
+                [[ $# -ge 2 ]] || die "--skip requires a stage list"
                 local -a stages
                 IFS=, read -r -a stages <<< "$2"
                 local stage
                 for stage in "${stages[@]}"; do
                     [[ -n $stage ]] || continue
                     [[ " ${SKIP_STAGES[*]} " == *" $stage "* ]] ||
-                        die "неизвестный этап: $stage"
+                        die "unknown stage: $stage"
                     SKIP[$stage]=1
                 done
                 shift 2
                 ;;
             --with)
-                [[ $# -ge 2 ]] || die "для --with нужно значение"
+                [[ $# -ge 2 ]] || die "--with requires a value"
                 case $2 in
                     optional)
                         WITH_OPTIONAL=true
                         ;;
                     *)
-                        die "неизвестная группа: $2"
+                        die "unknown group: $2"
                         ;;
                 esac
                 shift 2
                 ;;
             --aur-helper)
-                [[ $# -ge 2 ]] || die "для --aur-helper нужно значение"
+                [[ $# -ge 2 ]] || die "--aur-helper requires a value"
                 AUR_HELPER=$2
                 shift 2
                 ;;
@@ -740,7 +751,7 @@ parse_args() {
                 exit 0
                 ;;
             *)
-                die "неизвестный аргумент: $1"
+                die "unknown argument: $1"
                 ;;
         esac
     done
@@ -750,7 +761,7 @@ main() {
     parse_args "$@"
 
     if $UNINSTALL && $VERIFY_ONLY; then
-        die "нельзя совмещать --uninstall и --verify-only"
+        die "--uninstall and --verify-only cannot be combined"
     fi
 
     if ! $UNINSTALL && ! $VERIFY_ONLY; then
@@ -772,7 +783,7 @@ main() {
 
     show_plan
     if ! $DRY_RUN; then
-        confirm "Продолжить установку?" || die "отменено"
+        confirm "Continue with installation?" || die "cancelled"
     fi
     setup_log install
 

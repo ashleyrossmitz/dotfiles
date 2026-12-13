@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Проверка синхронизации цветов в конфигах с palette.toml."""
+"""Check color synchronization in configs against palette.toml."""
 
 import json
 import re
@@ -57,10 +57,10 @@ def load_palette(errors):
     try:
         data = tomllib.loads(PALETTE_FILE.read_text(encoding="utf-8"))
     except FileNotFoundError:
-        errors.append("palette.toml: файл не найден")
+        errors.append("palette.toml: file not found")
         return {}, {}
     except tomllib.TOMLDecodeError as exc:
-        errors.append(f"palette.toml: некорректный TOML: {exc}")
+        errors.append(f"palette.toml: invalid TOML: {exc}")
         return {}, {}
 
     palette = {}
@@ -68,36 +68,36 @@ def load_palette(errors):
 
     colors = data.get("colors")
     if not isinstance(colors, dict):
-        errors.append("palette.toml: отсутствует таблица [colors]")
+        errors.append("palette.toml: missing [colors] table")
     else:
         for token, value in colors.items():
             if re.fullmatch(r"[a-z0-9-]+", token) is None:
-                errors.append(f"palette.toml: недопустимый токен {token!r}")
+                errors.append(f"palette.toml: invalid token {token!r}")
                 continue
             if not isinstance(value, str) or not re.fullmatch(
                 r"#[0-9a-f]{6}", value
             ):
                 errors.append(
-                    f"palette.toml: colors.{token}: ожидается HEX в нижнем "
-                    "регистре (#rrggbb)"
+                    f"palette.toml: colors.{token}: expected lowercase HEX "
+                    "(#rrggbb)"
                 )
                 continue
             palette[token] = value
 
     ansi_data = data.get("ansi")
     if not isinstance(ansi_data, dict):
-        errors.append("palette.toml: отсутствует таблица [ansi]")
+        errors.append("palette.toml: missing [ansi] table")
     else:
         for slot in ANSI_SLOTS:
             slot_data = ansi_data.get(slot)
             if not isinstance(slot_data, dict):
-                errors.append(f"palette.toml: отсутствует таблица [ansi.{slot}]")
+                errors.append(f"palette.toml: missing [ansi.{slot}] table")
                 continue
 
             extra = sorted(set(slot_data) - {"normal", "bright"})
             if extra:
                 errors.append(
-                    f"palette.toml: [ansi.{slot}]: лишние ключи: "
+                    f"palette.toml: [ansi.{slot}]: unexpected keys: "
                     + ", ".join(extra)
                 )
 
@@ -107,8 +107,8 @@ def load_palette(errors):
                     r"#[0-9a-f]{6}", value
                 ):
                     errors.append(
-                        f"palette.toml: ansi.{slot}.{mode}: ожидается HEX в "
-                        "нижнем регистре (#rrggbb)"
+                        f"palette.toml: ansi.{slot}.{mode}: expected HEX in "
+                        "lowercase (#rrggbb)"
                     )
                     continue
                 ansi[(slot, mode)] = (value, None)
@@ -116,7 +116,7 @@ def load_palette(errors):
         extra_slots = sorted(set(ansi_data) - set(ANSI_SLOTS))
         if extra_slots:
             errors.append(
-                "palette.toml: лишние ANSI-слоты: " + ", ".join(extra_slots)
+                "palette.toml: unexpected ANSI slots: " + ", ".join(extra_slots)
             )
 
     return palette, ansi
@@ -130,7 +130,7 @@ def load_palette_doc(errors):
     try:
         lines = PALETTE_DOC.read_text(encoding="utf-8").splitlines()
     except FileNotFoundError:
-        errors.append("PALETTE.md: файл не найден")
+        errors.append("PALETTE.md: file not found")
         return palette, ansi
 
     for line in lines:
@@ -170,36 +170,36 @@ def load_palette_doc(errors):
 def validate_palette(palette, ansi, errors):
     for token in REQUIRED_COLORS:
         if token not in palette:
-            errors.append(f"palette.toml: отсутствует обязательный токен {token}")
+            errors.append(f"palette.toml: missing required token {token}")
 
     if len(ansi) != len(ANSI_SLOTS) * 2:
         errors.append(
-            f"palette.toml: ожидается {len(ANSI_SLOTS) * 2} ANSI-слотов, "
-            f"найдено {len(ansi)}"
+            f"palette.toml: expected {len(ANSI_SLOTS) * 2} ANSI slots, "
+            f"found {len(ansi)}"
         )
 
     for token, hex_value in palette.items():
         for other_token, other_hex in palette.items():
             if other_token != token and other_hex == hex_value:
                 errors.append(
-                    f"palette.toml: {token} и {other_token} имеют одинаковый HEX"
+                    f"palette.toml: {token} and {other_token} have the same HEX"
                 )
                 break
 
 
 def check_palette_doc(doc_palette, doc_ansi, palette, ansi, errors):
     if not doc_palette:
-        errors.append("PALETTE.md: не найдена таблица «Основные цвета»")
+        errors.append("PALETTE.md: main color table not found")
     else:
         for token in sorted(set(palette) | set(doc_palette)):
             if token not in doc_palette:
-                errors.append(f"PALETTE.md: отсутствует токен {token}")
+                errors.append(f"PALETTE.md: missing token {token}")
             elif token not in palette:
-                errors.append(f"PALETTE.md: токен {token} отсутствует в palette.toml")
+                errors.append(f"PALETTE.md: token {token} is missing from palette.toml")
             elif doc_palette[token] != palette[token]:
                 errors.append(
                     f"PALETTE.md: {token} = {doc_palette[token]}, "
-                    f"в palette.toml {palette[token]}"
+                    f"palette.toml has {palette[token]}"
                 )
 
     doc_slots = {slot for slot, _ in doc_ansi}
@@ -210,29 +210,29 @@ def check_palette_doc(doc_palette, doc_ansi, palette, ansi, errors):
             file_value = file_entry[0] if file_entry is not None else None
 
             if doc_value is None:
-                errors.append(f"PALETTE.md: отсутствует ANSI {mode} {slot}")
+                errors.append(f"PALETTE.md: missing ANSI {mode} {slot}")
                 continue
             if file_value is not None and doc_value != file_value:
                 errors.append(
                     f"PALETTE.md: ANSI {mode} {slot} = {doc_value}, "
-                    f"в palette.toml {file_value}"
+                    f"palette.toml has {file_value}"
                 )
             if alias is not None:
                 if alias not in palette:
                     errors.append(
-                        f"PALETTE.md: ANSI {mode} {slot} ссылается на "
-                        f"неизвестный токен {alias}"
+                        f"PALETTE.md: ANSI {mode} {slot} references "
+                        f"unknown token {alias}"
                     )
                 elif file_value is not None and palette[alias] != file_value:
                     errors.append(
                         f"PALETTE.md: ANSI {mode} {slot} = {file_value}, "
-                        f"а {alias} = {palette[alias]}"
+                        f"but {alias} = {palette[alias]}"
                     )
 
     extra_slots = sorted(doc_slots - set(ANSI_SLOTS))
     if extra_slots:
         errors.append(
-            "PALETTE.md: лишние ANSI-слоты: " + ", ".join(extra_slots)
+            "PALETTE.md: unexpected ANSI slots: " + ", ".join(extra_slots)
         )
 
 
@@ -253,15 +253,15 @@ def check_membership(relpath, text, allowed, errors):
         if base not in allowed:
             line_number = text.count("\n", 0, match.start()) + 1
             errors.append(
-                f"{relpath}:{line_number}: {match.group(0)} отсутствует в palette.toml"
+                f"{relpath}:{line_number}: {match.group(0)} not found in palette.toml"
             )
 
 
 def expect(errors, label, actual, expected, token):
     if actual is None:
-        errors.append(f"{label}: цвет не найден")
+        errors.append(f"{label}: color not found")
     elif actual != expected:
-        errors.append(f"{label}: {actual}, ожидается {expected} ({token})")
+        errors.append(f"{label}: {actual}, expected {expected} ({token})")
 
 
 def parse_sections(text):
@@ -356,10 +356,10 @@ def check_fuzzel(text, palette, allowed, errors):
     for key, raw in values.items():
         actual = fuzzel_hex(raw)
         if actual is None:
-            errors.append(f"{relpath}: [colors] {key}: ожидается 6 или 8 hex-цифр")
+            errors.append(f"{relpath}: [colors] {key}: expected 6 or 8 hex digits")
         elif actual not in allowed:
             errors.append(
-                f"{relpath}: [colors] {key}: {raw} отсутствует в palette.toml"
+                f"{relpath}: [colors] {key}: {raw} not found in palette.toml"
             )
 
     roles = {
@@ -402,7 +402,7 @@ def check_mako(text, palette, errors):
         expect(errors, f"{label}: {key}", values.get((section, key)), palette[token], token)
 
     if re.search(r"(?m)^progress-color=(?!over\s+)", text) is not None:
-        errors.append(f"{relpath}: progress-color должен использовать over")
+        errors.append(f"{relpath}: progress-color must use over")
 
 
 def check_vscodium_theme(text, palette, ansi, errors):
@@ -411,15 +411,15 @@ def check_vscodium_theme(text, palette, ansi, errors):
     try:
         theme = json.loads(text)
     except json.JSONDecodeError as exc:
-        errors.append(f"{relpath}: некорректный JSON: {exc}")
+        errors.append(f"{relpath}: invalid JSON: {exc}")
         return
 
     if theme.get("type") != "dark":
-        errors.append(f"{relpath}: ожидается тёмная тема (type=dark)")
+        errors.append(f"{relpath}: expected dark theme (type=dark)")
 
     colors = theme.get("colors")
     if not isinstance(colors, dict):
-        errors.append(f"{relpath}: отсутствует объект colors")
+        errors.append(f"{relpath}: missing colors object")
         return
 
     roles = {
@@ -472,9 +472,9 @@ def check_vscodium_theme(text, palette, ansi, errors):
             )
 
     if not isinstance(theme.get("tokenColors"), list) or not theme["tokenColors"]:
-        errors.append(f"{relpath}: отсутствует tokenColors")
+        errors.append(f"{relpath}: missing tokenColors")
     if not isinstance(theme.get("semanticTokenColors"), dict) or not theme["semanticTokenColors"]:
-        errors.append(f"{relpath}: отсутствует semanticTokenColors")
+        errors.append(f"{relpath}: missing semanticTokenColors")
 
 
 def parse_define_colors(text):
@@ -497,14 +497,14 @@ def check_defines(relpath, text, mapping, palette, errors):
         )
 
     for name in sorted(set(found) - set(mapping)):
-        errors.append(f"{relpath}: @define-color {name} не описан в palette-check")
+        errors.append(f"{relpath}: @define-color {name} is not described in palette-check")
 
 
 def report_errors(errors):
     if not errors:
         return False
 
-    print(f"Ошибки синхронизации палитры ({len(errors)}):", file=sys.stderr)
+    print(f"Palette synchronization errors ({len(errors)}):", file=sys.stderr)
     for error in errors:
         print(f"  - {error}", file=sys.stderr)
     return True
@@ -594,10 +594,10 @@ def main():
 
     gradient = re.search(r"linear-gradient\([^;]*\)", gtklock_text)
     if gradient is None:
-        errors.append("configs/gtklock/.config/gtklock/style.css: не найден градиент фона")
+        errors.append("configs/gtklock/.config/gtklock/style.css: background gradient not found")
     elif palette["bg-gradient"] not in gradient.group(0).lower():
         errors.append(
-            "configs/gtklock/.config/gtklock/style.css: градиент должен содержать "
+            "configs/gtklock/.config/gtklock/style.css: gradient must contain "
             f"{palette['bg-gradient']} (bg-gradient)"
         )
 
@@ -621,8 +621,8 @@ def main():
         return 1
 
     print(
-        f"OK: {len(palette)} основных цветов, {len(ansi)} ANSI-слотов; "
-        "конфиги совпадают с palette.toml, PALETTE.md синхронизирован"
+        f"OK: {len(palette)} main colors, {len(ansi)} ANSI slots; "
+        "configs match palette.toml, PALETTE.md is in sync"
     )
     return 0
 
