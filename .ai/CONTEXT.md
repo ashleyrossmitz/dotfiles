@@ -1,6 +1,6 @@
 # Контекст проекта
 
-Обновлено: 2026-12-12
+Обновлено: 2026-12-13
 Репозиторий: `~/dotfiles` (`git@github.com:ashleyrossmitz/dotfiles.git`), ветка `main`.
 Память: `.ai/` версионируется в git и доступна после клонирования.
 
@@ -8,8 +8,9 @@
 
 Личные dotfiles для Arch Linux с оконным менеджером niri (Wayland). Репозиторий
 служит и рабочим конфигом, и заготовкой будущего дистрибутива: конфиги
-разложены по слоям, зависимости вынесены в списки, цвета — в машиночитаемую
-палитру. Установщика `install.sh` пока нет.
+разложены по слоям, зависимости вынесены в профили, цвета — в машиночитаемую
+палитру. `install.sh` ставит пакеты по профилю, разворачивает конфиги через
+stow и собирает локальные модули; ручной порядок остаётся в README.
 
 ## Стек
 
@@ -39,7 +40,11 @@ scripts/         утилиты (не stow)
   check          единая проверка репозитория
   palette-check  проверка палитры и конфигов
   calendar-popup запуск/сборка календаря
-packages/        packages.txt, aur-packages.txt, optional-packages.txt
+packages/
+  packages.txt, aur-packages.txt  снимки pacman для аудита
+  optional-packages.txt           необязательные для ручной установки
+  profiles/                       профили install.sh
+install.sh       установка пакетов, конфигов, shell и модулей
 palette.toml     машиночитаемый источник цветов
 PALETTE.md       документация палитры
 README.md        установка, состав, проверки
@@ -63,6 +68,30 @@ README.md        установка, состав, проверки
 
 ## Развёртывание
 
+Автоматически:
+
+```bash
+cd ~/dotfiles
+./install.sh --dry-run
+./install.sh
+```
+
+`install.sh` читает профили `packages/profiles/`, ставит официальные и AUR-пакеты,
+разворачивает `configs/*` и `assets` через `stow --no-folding --restow`, меняет
+login shell на fish, обновляет кэш шрифтов, собирает и устанавливает модуль
+gtklock и ставит тему `Ash`, если найден `codium`. Профили складываются:
+`desktop` = `core` + `desktop`, `vm`/`laptop` = `desktop` + соответствующий
+профиль; `auto` выбирает `vm` в VirtualBox (`systemd-detect-virt` = `oracle`),
+иначе `desktop`. `--with optional` добавляет `optional`/`optional-aur`.
+
+Конфликты stow по умолчанию останавливают установку; `--backup-conflicts`
+переносит мешающие файлы в `~/.local/state/dotfiles/backups/`. `--uninstall`
+удаляет ссылки, модуль и тему, но не пакеты и не login shell. `--verify-only`
+запускает проверки без изменений. Логи и lock-файл лежат в
+`~/.local/state/dotfiles/`.
+
+Вручную (если установщик не подходит):
+
 ```bash
 cd ~/dotfiles
 stow -d configs --no-folding -v -t ~ alacritty fish fontconfig fuzzel git \
@@ -85,30 +114,34 @@ fc-cache -f
 ```
 
 Скрипт проверяет палитру и `PALETTE.md`, TOML/JSON, синтаксис
-sh/bash/fish/Python, собирает оба модуля и удаляет артефакты. Те же проверки
-запускаются в GitHub Actions (`.github/workflows/check.yml`) на
-Arch-контейнере. Для запуска нужны Python 3.11+, fish, gcc, make, pkg-config,
-gtk3 и gtk-layer-shell.
+sh/bash/fish/Python (включая `install.sh`), собирает оба модуля и удаляет
+артефакты. Те же проверки запускаются в GitHub Actions
+(`.github/workflows/check.yml`) на Arch-контейнере. Для запуска нужны Python
+3.11+, fish, gcc, make, pkg-config, gtk3 и gtk-layer-shell.
 
-Дополнительно вручную: `./modules/ash-theme/install-theme` после правок темы,
+Дополнительно вручную: `./install.sh --dry-run`, `./install.sh --verify-only`,
 stow dry-run и `git diff --check`. `scripts/palette-check` можно запускать
 отдельно для быстрой проверки цветов.
 
-## Текущее состояние (2026-12-12)
+## Текущее состояние (2026-12-13)
 
-- `main` синхронизирован с `origin/main`; рабочее дерево чистое.
-- Niri, waybar, mako, swaybg запущены; 21 stow-ссылка, битых нет.
-- `./scripts/check` проходит: палитра (14 цветов, 16 ANSI-слотов), TOML/JSON,
-  синтаксис и сборка модулей.
-- GitHub Actions (`check.yml`) запускает те же проверки в Arch-контейнере.
-- Установленный `/usr/lib/gtklock/gtklock-info.so` совпадает с текущей
-  сборкой; тема `local.ash-theme@1.0.0` установлена.
-- Пакеты в `packages/packages.txt` и `packages/aur-packages.txt` совпадают с
-  `pacman -Qqen` / `pacman -Qqem`.
-- Зависимости приведены в соответствие с окружением: браузер — Firefox,
-  Fuzzel использует Adwaita, бинды яркости и модуль профиля питания удалены
-  (на текущей VM нет backlight). `install.sh` пока нет; см.
-  `.ai/KNOWN_ISSUES.md`.
+- `install.sh` реализован: профили `core`/`desktop`/`vm`/`laptop`,
+  `optional`/`optional-aur`, `auto`, `--dry-run`, `--skip`, `--with optional`,
+  `--backup-conflicts`, `--uninstall`, `--verify-only`, логи и lock.
+- README обновлён: структура, быстрый старт, профили, состав пакетов,
+  проверки; `packages/optional-packages.txt` синхронизирован с профилями.
+- `scripts/check` проверяет синтаксис `install.sh`; CI запускает те же
+  проверки в Arch-контейнере.
+- `fish_variables` исключён из stow через `configs/fish/.stow-local-ignore`;
+  локальная ссылка заменена обычным файлом с сохранением содержимого.
+- Тесты установщика: `--help`, `bash -n`, dry-run профилей `core`/`vm`/
+  `laptop`/`optional`, dry-run без `stow` и без AUR-помощника, повторная
+  установка в temp-HOME, `--uninstall`, конфликт без backup и с
+  `--backup-conflicts`, `--verify-only`, некорректные аргументы.
+- Пакеты, `sudo`, `chsh`, установка модуля и темы в тестах не использовались:
+  нужен прогон на чистой Arch VM.
+- `main` синхронизирован с `origin/main`; изменения установщика влиты и
+  запушены.
 
 ## Где искать детали
 

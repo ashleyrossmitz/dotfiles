@@ -2,6 +2,48 @@
 
 Новые записи сверху. В каждой: цель, сделано, что не закончено, следующий шаг.
 
+## 2026-12-13 — установщик и профили пакетов
+
+**Цель:** автоматизировать установку dotfiles и разложить зависимости по
+профилям, не привязывая установщик к снимку текущей машины.
+
+**Сделано:**
+- `packages/profiles/`: `core`, `desktop`, `vm`, `laptop`, `optional`,
+  `optional-aur`, `aur`; `desktop`/`vm`/`laptop` складываются из `core`;
+  `auto` выбирает `vm` только в VirtualBox (`oracle`), иначе `desktop`.
+- `install.sh`: идемпотентные этапы `packages`/`aur`/`stow`/`shell`/`fonts`/
+  `modules`/`theme`/`verify`, `--dry-run`, `--skip`, `--with optional`,
+  `--backup-conflicts`, `--uninstall`, `--verify-only`, `--yes`, логи и lock
+  в `~/.local/state/dotfiles/`.
+- stow: `--no-folding --restow`, конфликты по умолчанию останавливают
+  установку; backup сохраняет файлы в state-каталог. `--adopt` не используется.
+- `--uninstall` удаляет ссылки, модуль gtklock и тему `Ash`, но не пакеты и
+  не login shell. Модуль ставится только при совместимой версии gtklock;
+  тема — только если найден `codium`.
+- README: структура, быстрый старт, профили, состав пакетов, проверки,
+  обновление; `packages/optional-packages.txt` синхронизирован с профилями.
+- `scripts/check` проверяет `bash -n install.sh`.
+- `fish_variables` исключён из stow через `configs/fish/.stow-local-ignore`;
+  существующая ссылка на текущей машине заменена обычным файлом.
+- Проверены `bash -n`, `--help`, dry-run `core`/`vm`/`laptop`/`optional`,
+  dry-run без `stow` и без AUR-помощника, повторная установка в temp-HOME,
+  `--uninstall`, конфликт без backup и с `--backup-conflicts`, `--verify-only`,
+  некорректные аргументы, `scripts/check`, `niri validate`, stow dry-run и
+  `git diff --check`. Пакеты, `sudo`, `chsh`, модуль и тема в тестах не
+  устанавливались.
+- Коммиты `e54a0ed feat: add installer with package profiles` и
+  `3018c2b feat(niri): bind Mod+B to Firefox`; документация обновлена
+  отдельным коммитом.
+
+**Не закончено:**
+- Нет прогона на чистой Arch VM с реальными `pacman`/AUR, `chsh`, установкой
+  модуля gtklock и темы `Ash`.
+- CI пока проверяет только синтаксис установщика, без smoke-теста dry-run.
+
+**Следующий шаг:**
+- Пройти `./install.sh` на чистой VM или отдельном пользователе, записать
+  расхождения и поправить README/скрипт.
+
 ## 2026-12-12 — единая проверка и CI
 
 **Цель:** автоматизировать проверки и не пускать расхождения в `main`.
