@@ -1,3 +1,12 @@
+<div align="center">
+# AshOS
+
+Система на базе Arch Linux + Niri для ПК, собранная в ручную.
+
+[![Arch Linux](https://img.shields.io/badge/Arch_Linux-0d0d0d?style=for-the-badge&logo=archlinux&logoColor=white)](#editions)
+[![niri](https://img.shields.io/badge/niri-0d0d0d?style=for-the-badge&logo=niri&logoColor=white)](https://github.com/YaLTeR/niri)
+</div>
+
 # dotfiles
 
 Личные конфигурационные файлы для Arch Linux с оконным менеджером
