@@ -7,6 +7,14 @@
 
 <img src="Screenshots/home-page.png" alt="AshOS desctop" width="100%" />
 
+<table>
+  <tr>
+    <td width="33%"><img src="Screenshots/fuzzel.png" alt="Homepage wuth fuzzel app" width="100%" /></td>
+    <td width="33%"><img src="Screenshots/fast-fetch-with-cc.png" alt="Fastfetch" width="100%" /></td>
+    <td width="33%"><img src="Screenshots/codium-theme.png" alt="Codium with Ash theme" width="100%" /></td>
+  </tr>
+</table>
+
 ## Структура
 
 ```text
