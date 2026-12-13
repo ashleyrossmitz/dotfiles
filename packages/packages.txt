@@ -30,6 +30,7 @@ opencode
 pipewire
 pipewire-alsa
 pipewire-pulse
+quickshell
 stow
 sudo
 swaybg

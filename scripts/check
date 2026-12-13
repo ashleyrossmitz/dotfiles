@@ -65,6 +65,7 @@ PY
 
 step "Shell and Python syntax"
 sh -n scripts/calendar-popup
+sh -n scripts/control-center
 bash -n scripts/check
 bash -n install.sh
 fish -n configs/fish/.config/fish/config.fish

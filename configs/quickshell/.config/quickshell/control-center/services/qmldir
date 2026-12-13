@@ -1,0 +1,2 @@
+module ControlCenter.Services
+singleton SystemService 1.0 SystemService.qml

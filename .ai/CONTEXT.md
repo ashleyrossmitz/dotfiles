@@ -23,6 +23,7 @@ stow и собирает локальные модули; ручной поря�
 - Блокировка: gtklock 5.0.1 (бинарник сообщает 5.0.0) + локальный модуль.
 - Браузер: Firefox; меню питания: nwg-bar; редактор: VSCodium 1.143.17232
   с темой `Ash`.
+- Control Center: Quickshell 0.3.2 + Qt 6.12.1, QML; открывается по `Mod+Shift+S`.
 - Шрифт: Departure Mono 1.500, глобально через Fontconfig.
 - Утилиты: Python 3.14.10 (`tomllib`), GNU Stow 2.4.1, git, make, gcc.
 
@@ -31,6 +32,7 @@ stow и собирает локальные модули; ручной поря�
 ```text
 .github/         GitHub Actions
 configs/<app>/   stow-пакеты, повторяют ~/.config и ~/.gitconfig
+configs/quickshell/ Control Center на Quickshell + QML (stow)
 assets/          stow-пакет: шрифт, лицензия OFL, обои
 modules/         исходники локальных расширений (не stow)
   gtklock/       C-модуль для экрана блокировки
@@ -40,6 +42,7 @@ scripts/         утилиты (не stow)
   check          единая проверка репозитория
   palette-check  проверка палитры и конфигов
   calendar-popup запуск/сборка календаря
+  control-center запуск/фокус Control Center
 packages/
   packages.txt, aur-packages.txt  снимки pacman для аудита
   optional-packages.txt           необязательные для ручной установки
@@ -65,6 +68,9 @@ README.md        установка, состав, проверки
    исходника скрипт собирает бинарник в `$XDG_CACHE_HOME/waybar-calendar/`.
 6. nwg-bar по кнопке питания; Lock запускает gtklock, Logout — `niri msg
    action quit`, Reboot/Shutdown — `systemctl`.
+7. `Mod+Shift+S` вызывает `scripts/control-center`: скрипт ищет окно
+   `Ash Control Center` через `niri msg --json windows`, фокусирует его или
+   запускает `qs -c control-center`; `Esc` закрывает окно.
 
 ## Развёртывание
 
@@ -95,7 +101,7 @@ gtklock и ставит тему `Ash`, если найден `codium`. Проф
 ```bash
 cd ~/dotfiles
 stow -d configs --no-folding -v -t ~ alacritty fish fontconfig fuzzel git \
-  gtklock mako mimeapps niri nwg-bar vscodium waybar xdg
+  gtklock mako mimeapps niri nwg-bar quickshell vscodium waybar xdg
 stow --no-folding -v -t ~ assets
 chsh -s /usr/bin/fish
 fc-cache -f
@@ -117,7 +123,8 @@ fc-cache -f
 sh/bash/fish/Python (включая `install.sh`), собирает оба модуля и удаляет
 артефакты. Те же проверки запускаются в GitHub Actions
 (`.github/workflows/check.yml`) на Arch-контейнере. Для запуска нужны Python
-3.11+, fish, gcc, make, pkg-config, gtk3 и gtk-layer-shell.
+3.11+, fish, gcc, make, pkg-config, gtk3 и gtk-layer-shell. QML-файлы пока не
+проверяются автоматически: `quickshell` отсутствует в CI-контейнере.
 
 Дополнительно вручную: `./install.sh --dry-run`, `./install.sh --verify-only`,
 stow dry-run и `git diff --check`. `scripts/palette-check` можно запускать
@@ -144,6 +151,20 @@ stow dry-run и `git diff --check`. `scripts/palette-check` можно запу�
 - Необязательные пакеты, включая VSCodium, по умолчанию не ставятся:
   для них нужен `--with optional`; тема `Ash` ставится только при наличии
   `codium`.
+- Control Center на Quickshell + QML: окно с боковой навигацией по 12 разделам,
+  рабочая страница «Система» и заглушки остальных. UI не вызывает `nmcli`,
+  `pactl` или `niri msg`: системные данные читает `SystemService`
+  (`/etc/os-release`, `/proc`, `niri --version`).
+- Тема Control Center берёт цвета из `palette.toml` через `Theme.qml`
+  (проверяется `palette-check`); шрифт — Departure Mono.
+- `quickshell` добавлен в профиль `desktop` и снимок `packages.txt`; README,
+  обе stow-команды и зависимости обновлены.
+- Проверено вживую: запуск `qs -c control-center`, окно и навигация, данные
+  страницы «Система», hover, закрытие по `Esc`, повторный `Mod+Shift+S` без
+  второго окна. `scripts/check` и `niri validate` проходят.
+- Ограничение: `extra/quickshell` собран против Qt 6.12.0, система обновлена
+  до 6.12.1, поэтому при запуске печатается предупреждение о возможных
+  падениях. Пакет нужно пересобрать после обновления Qt.
 - `main` синхронизирован с `origin/main`; изменения установщика влиты и
   запушены.
 

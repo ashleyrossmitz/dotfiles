@@ -15,6 +15,7 @@ pipewire
 pipewire-alsa
 pipewire-pulse
 playerctl
+quickshell
 swaybg
 ttf-jetbrains-mono-nerd
 wireplumber

@@ -14,6 +14,7 @@ PALETTE_DOC = ROOT / "PALETTE.md"
 COLOR_FILES = (
     "configs/alacritty/.config/alacritty/alacritty.toml",
     "configs/niri/.config/niri/config.kdl",
+    "configs/quickshell/.config/quickshell/control-center/theme/Theme.qml",
     "configs/waybar/.config/waybar/style.css",
     "modules/waybar/calendar-popup.c",
     "configs/fuzzel/.config/fuzzel/fuzzel.ini",

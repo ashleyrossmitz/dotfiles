@@ -81,6 +81,7 @@ binds {
     Mod+Return hotkey-overlay-title="Open a Terminal: alacritty" { spawn "alacritty"; }
     Mod+D hotkey-overlay-title="Run an Application: fuzzel" { spawn "fuzzel"; }
     Mod+B { spawn "firefox"; }
+    Mod+Shift+S hotkey-overlay-title="Open Control Center: quickshell" { spawn-sh "$HOME/dotfiles/scripts/control-center"; }
 
     Super+Alt+S allow-when-locked=true hotkey-overlay-title=null { spawn-sh "pkill orca || exec orca"; }
 

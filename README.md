@@ -44,6 +44,7 @@ stow-пакет для шрифтов, лицензий и обоев. Файл�
 | `mimeapps`   | приложения по умолчанию             | `~/.config/mimeapps.list`                                          |
 | `niri`       | оконный менеджер                    | `~/.config/niri/`                                                  |
 | `nwg-bar`    | меню блокировки/выхода/питания      | `~/.config/nwg-bar/`                                               |
+| `quickshell` | Control Center на Quickshell + QML  | `~/.config/quickshell/control-center/`                             |
 | `vscodium`   | настройки VSCodium                  | `~/.config/VSCodium/User/settings.json`                            |
 | `waybar`     | панель состояния                    | `~/.config/waybar/`                                                |
 | `xdg`        | пользовательские каталоги XDG       | `~/.config/user-dirs.dirs`, `~/.config/user-dirs.locale`           |
@@ -111,7 +112,7 @@ sudo pacman -S stow
 ```bash
 git clone https://github.com/ashleyrossmitz/dotfiles.git ~/dotfiles
 cd ~/dotfiles
-stow -d configs --no-folding -v -t ~ alacritty fish fontconfig fuzzel git gtklock mako mimeapps niri nwg-bar vscodium waybar xdg
+stow -d configs --no-folding -v -t ~ alacritty fish fontconfig fuzzel git gtklock mako mimeapps niri nwg-bar quickshell vscodium waybar xdg
 stow --no-folding -v -t ~ assets
 chsh -s /usr/bin/fish
 fc-cache -f
@@ -156,6 +157,34 @@ end
 `niri-session` импортирует окружение в systemd и D-Bus и запускает
 пользовательский `niri.service`; после выхода из niri сессия завершается.
 На других TTY и внутри уже запущенного niri автозапуск не срабатывает.
+
+## Control Center
+
+`configs/quickshell` содержит Control Center на Quickshell + QML. Он
+открывается по `Mod+Shift+S` или вручную:
+
+```bash
+qs -c control-center
+```
+
+Архитектура разделена на три слоя:
+
+- **UI Layer** — `ui/`: страницы, навигация, карточки и элементы управления;
+  не запускает системные команды.
+- **Service Layer** — `services/`: QML-синглтоны. `SystemService` уже читает
+  сведения из `/etc/os-release` и `/proc`; `NetworkService`, `AudioService`,
+  `BluetoothService` и `DisplayService` будут обёртками над
+  `Quickshell.Networking`, `Quickshell.Services.Pipewire`,
+  `Quickshell.Bluetooth` и niri IPC.
+- **System Layer** — NetworkManager, BlueZ, PipeWire, niri, systemd и D-Bus.
+
+Сейчас работает страница «Система», остальные разделы — заглушки с описанием
+планируемых возможностей. UI не вызывает `nmcli`, `pactl` или `niri msg`:
+это делают только сервисы. Пакет `quickshell` входит в профиль `desktop`.
+
+Повторное нажатие `Mod+Shift+S` фокусирует уже открытое окно, а не создаёт
+второе: `scripts/control-center` ищет окно через JSON IPC niri и запускает
+Quickshell только при его отсутствии. `Esc` закрывает Control Center.
 
 ## Модуль gtklock
 
@@ -287,6 +316,7 @@ yay -S --needed - < packages/aur-packages.txt
 | `fuzzel` | лаунчер (`Mod+D`) |
 | `nwg-bar` | меню питания (кнопка в Waybar) |
 | `gtklock` | блокировка экрана (кнопка Lock в `nwg-bar`) |
+| `quickshell` | Control Center (`Mod+Shift+S`) |
 | `playerctl` | медиа-клавиши в Niri |
 | `networkmanager` | модуль `network` в Waybar |
 | `pipewire`, `pipewire-pulse`, `wireplumber` | звук, громкость через `wpctl` и слайдер в Waybar |
