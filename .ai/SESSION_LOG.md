@@ -2,6 +2,53 @@
 
 Новые записи сверху. В каждой: цель, сделано, что не закончено, следующий шаг.
 
+## 2026-12-13 — Control Center: каркас и страница «Система»
+
+**Цель:** начать Control Center на Quickshell + QML: окно, навигация по всем
+разделам, тема Ash и первый вертикальный срез без рискованных системных
+изменений.
+
+**Сделано:**
+- `packages/profiles/desktop.txt`: добавлен `quickshell`; пакет также внесён в
+  снимок `packages/packages.txt`, README (состав, stow, зависимости).
+- `configs/quickshell/.config/quickshell/control-center/`: `shell.qml`,
+  `theme/Theme.qml` (цвета из `palette.toml`, Departure Mono), `ui/` (Sidebar,
+  NavItem, PageHeader, SettingsCard, InfoRow, Divider, SystemPage,
+  PlaceholderPage, ControlCenterContent), `services/SystemService.qml`.
+- `SystemService` читает `/etc/os-release`, `/proc` и `niri --version`, считает
+  uptime. Страница «Система» показывает устройство, ОС и сеанс; остальные
+  11 разделов — заглушки с планируемыми сервисами и возможностями.
+- Sidebar: 12 разделов с иконками, активный пункт и hover-подсветка.
+- `configs/niri/.../config.kdl`: `Mod+Shift+S` вызывает
+  `scripts/control-center`; `Esc` закрывает окно.
+- `scripts/control-center`: ищет окно `Ash Control Center` через
+  `niri msg --json windows`, фокусирует существующее или запускает
+  `qs -c control-center`.
+- `scripts/check`: добавлен `sh -n scripts/control-center`;
+  `scripts/palette-check`: `Theme.qml` включён в проверяемые файлы.
+- README: раздел «Control Center» с архитектурой UI/Service/System, запуском,
+  Esc и фокусом существующего окна.
+- Проверено вживую на VM: окно, навигация, данные, hover, «Версия ОС» =
+  `rolling`, Esc, повторный `Mod+Shift+S` без дублей; `./scripts/check`,
+  `niri validate` и `git diff --check` проходят.
+- `quickshell` 0.3.2 установлен из `extra` с разрешения пользователя;
+  подтянут Qt 6.12.1.
+- Коммиты: `7ea1b9a feat(control-center): add Quickshell settings shell with
+  system page`; запись в памяти — отдельным коммитом.
+
+**Не закончено / ограничения:**
+- `extra/quickshell` собран против Qt 6.12.0, система на Qt 6.12.1: при запуске
+  печатается предупреждение о возможных падениях. Нужна пересборка пакета или
+  `quickshell-git`.
+- QML не проверяется в CI: Quickshell отсутствует в Arch-контейнере.
+- BlueZ/`bluez-utils` не установлены, раздел Bluetooth остаётся заглушкой.
+- Реализована только страница «Система».
+
+**Следующий шаг:**
+- `AudioService` на `Quickshell.Services.Pipewire`: устройства вывода,
+  громкость, mute и микрофон. Затем NetworkService, BluetoothService и
+  DisplayService поверх niri IPC.
+
 ## 2026-12-13 — вывод установщика переведён на английский
 
 **Цель:** убрать битые глифы в TTY: консольный шрифт по умолчанию не содержит
