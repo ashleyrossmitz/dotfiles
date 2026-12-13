@@ -12,7 +12,9 @@ dotfiles/
 ├── modules/     # собственные расширения: gtklock, waybar, ash-theme
 ├── assets/      # шрифты, лицензии и обои (stow-пакет)
 ├── scripts/     # собственные утилиты
-├── packages/    # списки зависимостей
+├── packages/    # снимки пакетов и профили установщика
+│   └── profiles/
+├── install.sh   # установка пакетов и конфигов
 ├── palette.toml # машиночитаемая палитра
 ├── PALETTE.md   # документация палитры
 └── README.md
@@ -24,9 +26,8 @@ dotfiles/
 stow-пакет для шрифтов, лицензий и обоев. Файлы подключаются символическими
 ссылками, поэтому изменения, сделанные в `~`, сразу попадают в репозиторий.
 `modules/` и `scripts/` через stow не устанавливаются: модули собираются
-отдельно, а утилиты пока запускаются из репозитория. В `scripts/` постепенно
-появятся утилиты для смены обоев, цветовых схем, управления громкостью и
-других задач. Автоматическая установка через `install.sh` появится позже.
+отдельно, а утилиты запускаются из репозитория. Установка пакетов, конфигов
+и модулей выполняется скриптом `install.sh`.
 
 ## Состав
 
@@ -49,14 +50,11 @@ stow-пакет для шрифтов, лицензий и обоев. Файл�
 
 ## Установка
 
-Понадобится `stow`:
+### Автоматически
 
-```bash
-sudo pacman -S stow
-```
-
-Клонировать репозиторий и развернуть конфиги. Для чистой системы удобнее
-HTTPS — SSH-ключи можно настроить позже:
+Нужны Arch Linux, обычный пользователь с `sudo` и для профилей
+`desktop`/`vm`/`laptop` — установленный AUR-помощник (`yay` или `paru`).
+Запускать от root нельзя.
 
 ```bash
 # HTTPS, не требует SSH-ключей
@@ -65,6 +63,50 @@ git clone https://github.com/ashleyrossmitz/dotfiles.git ~/dotfiles
 # или по SSH, если ключи уже настроены
 # git clone git@github.com:ashleyrossmitz/dotfiles.git ~/dotfiles
 
+cd ~/dotfiles
+./install.sh --dry-run
+./install.sh
+```
+
+`install.sh` ставит пакеты по профилю, разворачивает `configs/*` и `assets`
+через stow, делает fish login shell, обновляет кэш шрифтов, собирает модуль
+gtklock, ставит тему `Ash` при наличии `codium` и запускает `scripts/check`.
+Профили:
+
+- `core` — git, stow, fish, python, base-devel;
+- `desktop` — `core` + niri, Waybar, терминал и остальной рабочий стол;
+- `vm` — `desktop` + `virtualbox-guest-utils`;
+- `laptop` — `desktop` + будущие аппаратные пакеты (пока пусто);
+- `auto` — `vm` в VirtualBox, иначе `desktop`.
+
+Полезные варианты:
+
+```bash
+./install.sh --profile vm          # явный профиль
+./install.sh --with optional       # cava, fastfetch, VSCodium, obsidian, orca и другие
+./install.sh --skip packages,aur   # только конфиги, без установки пакетов
+./install.sh --backup-conflicts    # сохранить мешающие файлы перед stow
+./install.sh --verify-only         # только проверки и stow
+./install.sh --uninstall           # убрать ссылки, модуль и тему
+```
+
+Конфликты stow по умолчанию останавливают установку. С
+`--backup-conflicts` существующие файлы переносятся в
+`~/.local/state/dotfiles/backups/`. Пакеты и login shell при `--uninstall`
+не удаляются.
+
+### Вручную
+
+Если установщик не подходит, понадобится `stow`:
+
+```bash
+sudo pacman -S stow
+```
+
+Клонировать репозиторий и развернуть конфиги:
+
+```bash
+git clone https://github.com/ashleyrossmitz/dotfiles.git ~/dotfiles
 cd ~/dotfiles
 stow -d configs --no-folding -v -t ~ alacritty fish fontconfig fuzzel git gtklock mako mimeapps niri nwg-bar vscodium waybar xdg
 stow --no-folding -v -t ~ assets
@@ -182,40 +224,43 @@ sudo make uninstall
 
 ### Списки пакетов
 
-В `packages/` лежат списки для восстановления окружения:
+`install.sh` читает профили из `packages/profiles/`:
 
-- `packages/packages.txt` — явно установленные официальные пакеты
-  (`pacman -Qqen`);
-- `packages/aur-packages.txt` — явно установленные AUR-пакеты (`pacman -Qqem`);
-- `packages/optional-packages.txt` — необязательные пакеты.
+- `core.txt` — git, stow, fish, python, base-devel, fontconfig;
+- `desktop.txt` — niri, Waybar, терминал и остальной рабочий стол;
+- `vm.txt` — `virtualbox-guest-utils`;
+- `laptop.txt` — будущие аппаратные пакеты (пока пусто);
+- `optional.txt`, `optional-aur.txt` — необязательные пакеты для
+  `--with optional`;
+- `aur.txt` — AUR-пакеты рабочего стола (`waybar-git`).
 
-Установка официальных пакетов:
+Профили складываются: `desktop` = `core` + `desktop`, `vm` = `desktop` + `vm`,
+`laptop` = `desktop` + `laptop`. `packages/packages.txt` и
+`packages/aur-packages.txt` — снимки `pacman -Qqen` / `pacman -Qqem` для
+аудита; установщик их не использует. `yay` или `paru` должны быть установлены
+заранее: `install.sh` не собирает AUR-помощник сам.
 
-```bash
-sudo pacman -S --needed - < packages/packages.txt
-```
-
-Для AUR сначала понадобится `yay`, затем:
-
-```bash
-yay -S --needed - < packages/aur-packages.txt
-```
-
-`packages/optional-packages.txt` не входит в базовую установку.
-`vscodium-bin` уже присутствует в `packages/aur-packages.txt`, поэтому при
-восстановлении отдельно его ставить не нужно. `packages/packages.txt` и
-`packages/aur-packages.txt` обновляются командами:
+Снимки обновляются командами:
 
 ```bash
 pacman -Qqen > packages/packages.txt
 pacman -Qqem > packages/aur-packages.txt
 ```
 
-`packages/optional-packages.txt` ведётся вручную.
+`packages/optional-packages.txt` — тот же необязательный набор для ручной
+установки; источник для `--with optional` — `profiles/optional.txt` и
+`profiles/optional-aur.txt`.
 
-Списки отражают текущую машину. На другом компьютере проверьте
-аппаратно-зависимые пакеты (`linux`, `linux-firmware`, `grub`, `efibootmgr`,
-`btrfs-progs`, `virtualbox-guest-utils`) перед установкой.
+Снимок отражает текущую машину и содержит аппаратно-зависимые пакеты
+(`linux`, `linux-firmware`, `grub`, `efibootmgr`, `btrfs-progs`,
+`virtualbox-guest-utils`). Установщик их не трогает и предполагает уже
+работающую загрузку Arch. Для точного восстановления снимка на другой машине
+сначала проверьте эти пакеты, затем выполните:
+
+```bash
+sudo pacman -S --needed - < packages/packages.txt
+yay -S --needed - < packages/aur-packages.txt
+```
 
 ### Основные
 
@@ -242,18 +287,24 @@ pacman -Qqem > packages/aur-packages.txt
 | `playerctl` | медиа-клавиши в Niri |
 | `networkmanager` | модуль `network` в Waybar |
 | `pipewire`, `pipewire-pulse`, `wireplumber` | звук, громкость через `wpctl` и слайдер в Waybar |
-| `xdg-user-dirs` | пользовательские каталоги XDG (пакет `xdg`) |
+| `xdg-user-dirs` | пользовательские каталоги XDG (пакет `xdg-user-dirs`) |
 | `ttf-jetbrains-mono-nerd` | fallback для иконок Nerd Font в Fuzzel и Waybar |
 | `firefox` | браузер по умолчанию в `mimeapps.list` |
 
 ### Необязательные
 
-Устанавливаются по желанию.
+Устанавливаются по желанию, все сразу — через `./install.sh --with optional`.
 
 | Программа | Где используется |
 | --- | --- |
 | VSCodium (AUR, `vscodium-bin`) | редактор, настройки которого хранит пакет `vscodium` |
 | `orca` | экранный чтец по `Super+Alt+S` |
+| `cava` | аудиовизуализатор; запускается вручную |
+| `fastfetch` | информация о системе; запускается вручную |
+| `github-cli` | `gh` для работы с GitHub |
+| `nano` | простой текстовый редактор |
+| `obsidian` | заметки |
+| `opencode` | AI-агент в терминале |
 
 Сборочные зависимости модуля gtklock и календаря Waybar перечислены в
 соответствующих разделах выше.
@@ -313,9 +364,9 @@ nwg-bar, gtklock, mako и VSCodium, а `configs/fontconfig` добавляет �
 ```
 
 Скрипт проверяет палитру и `PALETTE.md`, валидность TOML и JSON, синтаксис
-sh/bash/fish/Python и собирает модули gtklock и календаря Waybar, после чего
-удаляет артефакты. Для запуска нужны `python3` 3.11+, `fish`, `gcc`, `make`,
-`pkg-config`, `gtk3` и `gtk-layer-shell`.
+sh/bash/fish/Python (включая `install.sh`) и собирает модули gtklock и
+календаря Waybar, после чего удаляет артефакты. Для запуска нужны `python3`
+3.11+, `fish`, `gcc`, `make`, `pkg-config`, `gtk3` и `gtk-layer-shell`.
 
 Те же проверки запускаются в GitHub Actions
 (`.github/workflows/check.yml`) при push в `main` и pull request. Workflow
@@ -350,9 +401,19 @@ git push
 git remote set-url origin git@github.com:ashleyrossmitz/dotfiles.git
 ```
 
+После `git pull` достаточно повторить установку: `install.sh` использует
+`stow --restow` и переустановит модуль только при изменении.
+
+```bash
+git pull
+./install.sh --dry-run
+./install.sh
+```
+
 ## Что не хранится в репозитории
 
 - SSH-ключи и другие секреты (`~/.ssh`, `~/.config/opencode/service.json`);
 - профили и кэши браузеров (`~/.mozilla`, `~/.cache`);
 - история shell, логи и прочее состояние (`~/.local/share/fish/fish_history`, `~/.local/state`);
-- `fish_variables` — генерируется fish автоматически (см. `.gitignore`).
+- `fish_variables` — генерируется fish автоматически; игнорируется git и
+  stow (`configs/fish/.stow-local-ignore`).

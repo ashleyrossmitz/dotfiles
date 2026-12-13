@@ -66,6 +66,7 @@ PY
 step "Синтаксис shell и Python"
 sh -n scripts/calendar-popup
 bash -n scripts/check
+bash -n install.sh
 fish -n configs/fish/.config/fish/config.fish
 python3 - <<'PY'
 import ast

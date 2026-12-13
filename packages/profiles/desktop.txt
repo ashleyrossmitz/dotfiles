@@ -1,0 +1,24 @@
+# Рабочий стол niri. waybar-git ставится отдельно из AUR.
+alacritty
+firefox
+fuzzel
+gnome-keyring
+gtklock
+mako
+mesa
+networkmanager
+niri
+noto-fonts
+noto-fonts-emoji
+nwg-bar
+pipewire
+pipewire-alsa
+pipewire-pulse
+playerctl
+swaybg
+ttf-jetbrains-mono-nerd
+wireplumber
+xdg-desktop-portal-gnome
+xdg-desktop-portal-gtk
+xdg-user-dirs
+xwayland-satellite

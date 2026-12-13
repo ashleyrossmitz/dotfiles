@@ -1,0 +1,2 @@
+# Пока пусто. Сюда добавятся brightnessctl/power-profiles-daemon,
+# когда появится ноутбук с поддержкой backlight и профилей питания.

@@ -1,2 +1,11 @@
+# Необязательные пакеты для ручной установки.
+# Источник для install.sh --with optional:
+# packages/profiles/optional.txt и packages/profiles/optional-aur.txt.
+cava
+fastfetch
+github-cli
+nano
+obsidian
+opencode
 orca
 vscodium-bin

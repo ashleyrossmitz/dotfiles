@@ -1,0 +1,8 @@
+# Базовые инструменты. Пакеты из base не дублируются.
+# sudo и pacman считаются предпосылками установщика.
+base-devel
+fish
+fontconfig
+git
+python
+stow

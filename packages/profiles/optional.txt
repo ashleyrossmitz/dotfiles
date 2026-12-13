@@ -1,0 +1,8 @@
+# Необязательные официальные пакеты. Ставятся с --with optional.
+cava
+fastfetch
+github-cli
+nano
+obsidian
+opencode
+orca
