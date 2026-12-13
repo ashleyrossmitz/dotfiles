@@ -128,18 +128,22 @@ stow dry-run и `git diff --check`. `scripts/palette-check` можно запу�
 - `install.sh` реализован: профили `core`/`desktop`/`vm`/`laptop`,
   `optional`/`optional-aur`, `auto`, `--dry-run`, `--skip`, `--with optional`,
   `--backup-conflicts`, `--uninstall`, `--verify-only`, логи и lock.
+- Все пользовательские сообщения установщика и проверок — на английском:
+  консольный шрифт по умолчанию не содержит кириллицы, и русский вывод в TTY
+  ломался.
+  `scripts/check` запрещает non-ASCII в `install.sh`, `scripts/check` и
+  `modules/ash-theme/install-theme`.
 - README обновлён: структура, быстрый старт, профили, состав пакетов,
   проверки; `packages/optional-packages.txt` синхронизирован с профилями.
 - `scripts/check` проверяет синтаксис `install.sh`; CI запускает те же
   проверки в Arch-контейнере.
 - `fish_variables` исключён из stow через `configs/fish/.stow-local-ignore`;
   локальная ссылка заменена обычным файлом с сохранением содержимого.
-- Тесты установщика: `--help`, `bash -n`, dry-run профилей `core`/`vm`/
-  `laptop`/`optional`, dry-run без `stow` и без AUR-помощника, повторная
-  установка в temp-HOME, `--uninstall`, конфликт без backup и с
-  `--backup-conflicts`, `--verify-only`, некорректные аргументы.
-- Пакеты, `sudo`, `chsh`, установка модуля и темы в тестах не использовались:
-  нужен прогон на чистой Arch VM.
+- Установщик прошёл реальную установку на Arch VM с профилем `vm`: пакеты,
+  AUR, stow, `chsh`, модуль gtklock и проверки выполнены успешно.
+- Необязательные пакеты, включая VSCodium, по умолчанию не ставятся:
+  для них нужен `--with optional`; тема `Ash` ставится только при наличии
+  `codium`.
 - `main` синхронизирован с `origin/main`; изменения установщика влиты и
   запушены.
 
