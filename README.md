@@ -3,6 +3,10 @@
 Личные конфигурационные файлы для Arch Linux с оконным менеджером
 [niri](https://github.com/YaLTeR/niri) (Wayland).
 
+## Скриншоты
+
+<img src="Screenshots/home-page.png" alt="AshOS desctop" width="100%" />
+
 ## Структура
 
 ```text
