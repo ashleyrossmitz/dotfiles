@@ -1,6 +1,6 @@
 # Roadmap
 
-Обновлено: 2026-12-13
+Обновлено: 2026-12-14
 
 ## Сделано
 
@@ -25,6 +25,9 @@
   заменена обычным файлом; `scripts/check` проверяет синтаксис установщика.
 - [x] 2026-12-13: Control Center на Quickshell + QML: каркас, 12 разделов,
   страница «Система», тема Ash, Esc и launcher без дублей.
+- [x] 2026-12-14: Control Center: страница «Звук» на `AudioService` поверх
+  `Quickshell.Services.Pipewire` — устройства вывода/ввода, громкость, mute и
+  выбор основного устройства.
 
 ## В работе
 
@@ -32,7 +35,7 @@
 - [ ] Следить, чтобы `packages/*.txt` совпадали с `pacman -Qqen` / `pacman -Qqem`.
 - [ ] Проверить `install.sh` на чистой Arch VM: реальные пакеты, AUR,
   `chsh`, модуль gtklock и тему `Ash`.
-- [ ] Control Center: Audio → Network → Bluetooth → Display → остальные разделы.
+- [ ] Control Center: Network → Bluetooth → Display → остальные разделы.
 
 ## Дальше
 
@@ -46,7 +49,7 @@
 3. **Развивать профили.** Добавить аппаратные пакеты для ноутбука, когда
    появится соответствующее железо; не смешивать их с `desktop`.
 
-4. **Развивать Control Center.** AudioService на PipeWire, затем
+4. **Развивать Control Center.** `AudioService` готов; далее
    NetworkService, BluetoothService и DisplayService; добавить QML-проверки
    в CI, когда появится контейнер с Quickshell.
 

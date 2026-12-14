@@ -126,12 +126,19 @@ Rectangle {
 
             Loader {
                 anchors.fill: parent
-                sourceComponent: root.currentIndex === 0 ? systemPage : placeholderPage
+                sourceComponent: root.currentIndex === 0 ? systemPage
+                    : root.currentIndex === 2 ? soundPage
+                    : placeholderPage
             }
 
             Component {
                 id: systemPage
                 SystemPage {}
+            }
+
+            Component {
+                id: soundPage
+                SoundPage {}
             }
 
             Component {

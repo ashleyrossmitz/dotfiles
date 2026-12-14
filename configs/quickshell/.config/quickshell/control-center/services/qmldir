@@ -1,2 +1,3 @@
 module ControlCenter.Services
+singleton AudioService 1.0 AudioService.qml
 singleton SystemService 1.0 SystemService.qml

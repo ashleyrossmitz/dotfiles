@@ -1,6 +1,6 @@
 # Архитектура
 
-Обновлено: 2026-12-13
+Обновлено: 2026-12-14
 
 ## Слои
 
@@ -77,6 +77,28 @@ hex-значения, а `palette-check` проверяет, что каждый
 Проверяются: Alacritty, Niri, Waybar, календарь Waybar, Fuzzel, nwg-bar,
 gtklock, Mako и тема `Ash` для VSCodium. Fish не проверяется: он использует
 имена ANSI-цветов терминала. Генерации конфигов из палитры пока нет.
+
+### Control Center
+
+```text
+Mod+Shift+S -> scripts/control-center
+            -> niri msg --json windows (focus existing)
+            -> qs -c control-center
+               -> shell.qml: FloatingWindow + Esc
+               -> ui/: Sidebar, 12 sections, pages
+               -> services/: QML singletons
+                  SystemService -> /etc/os-release, /proc, niri --version
+                  AudioService  -> Quickshell.Services.Pipewire
+```
+
+UI-слой только показывает состояние и вызывает методы сервисов. Страницы не
+запускают `nmcli`, `pactl`, `wpctl` или `niri msg` и не разбирают их вывод.
+`SystemService` читает файлы и версию niri; `AudioService` фильтрует
+`Pipewire.nodes` по аудиоузлам, держит текущие default sink/source в
+`PwObjectTracker` (иначе `volume`, `muted` и `ready` пусты), меняет громкость
+и mute через `audio` узла, а основной вывод/ввод — через
+`preferredDefaultAudioSink/Source`. Страницы «Система» и «Звук» рабочие;
+остальные разделы показывают `PlaceholderPage`.
 
 ### Календарь Waybar
 
@@ -160,6 +182,19 @@ scripts/check
 - Только конфиги приложений. Исходники, бинарники и скрипты здесь не лежат.
 - Новый пакет добавляется в обе stow-команды README (установка и удаление).
 - Приложение, у которого нет пакета, не добавляется «на будущее».
+
+### `configs/quickshell`
+
+- `control-center/ui/` — только представление: страницы, карточки, навигация.
+  Страница не вызывает системные команды и не разбирает их вывод.
+- `control-center/services/` — QML-синглтоны, которые знают о системе; новый
+  раздел получает сервис с публичными свойствами и методами.
+- `control-center/theme/` — цвета из `palette.toml` и общие размеры; hex не
+  дублируются по страницам.
+- Новый файл внутри `control-center` требует `stow --restow quickshell`:
+  stow создаёт ссылки на существующие файлы, а не на каталог целиком.
+- UI-подписи — на русском; технические имена, команды и комментарии — на
+  английском.
 
 ### `assets/`
 

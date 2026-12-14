@@ -1,6 +1,6 @@
 # Контекст проекта
 
-Обновлено: 2026-12-13
+Обновлено: 2026-12-14
 Репозиторий: `~/dotfiles` (`git@github.com:ashleyrossmitz/dotfiles.git`), ветка `main`.
 Память: `.ai/` версионируется в git и доступна после клонирования.
 
@@ -152,9 +152,15 @@ stow dry-run и `git diff --check`. `scripts/palette-check` можно запу�
   для них нужен `--with optional`; тема `Ash` ставится только при наличии
   `codium`.
 - Control Center на Quickshell + QML: окно с боковой навигацией по 12 разделам,
-  рабочая страница «Система» и заглушки остальных. UI не вызывает `nmcli`,
-  `pactl` или `niri msg`: системные данные читает `SystemService`
-  (`/etc/os-release`, `/proc`, `niri --version`).
+  рабочие страницы «Система» и «Звук», остальные — заглушки. UI не вызывает
+  `nmcli`, `pactl`, `wpctl` или `niri msg`: системные данные читает
+  `SystemService` (`/etc/os-release`, `/proc`, `niri --version`), звук —
+  `AudioService` (`Quickshell.Services.Pipewire`).
+- `AudioService` показывает устройства вывода/ввода, громкость, mute и выбор
+  основного устройства. Громкость и mute доступны только у привязанных узлов,
+  поэтому сервис держит `PwObjectTracker` для текущих default sink/source;
+  без него `ready`, `volume`, `muted` и `volumes` остаются пустыми. Выбор
+  устройства выполняется через `Pipewire.preferredDefaultAudioSink/Source`.
 - Тема Control Center берёт цвета из `palette.toml` через `Theme.qml`
   (проверяется `palette-check`); шрифт — Departure Mono.
 - `quickshell` добавлен в профиль `desktop` и снимок `packages.txt`; README,
