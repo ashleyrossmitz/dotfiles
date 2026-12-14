@@ -2,6 +2,46 @@
 
 Новые записи сверху. В каждой: цель, сделано, что не закончено, следующий шаг.
 
+## 2026-12-14 — Control Center: страница «Звук»
+
+**Цель:** сделать второй рабочий раздел Control Center на нативном PipeWire
+API Quickshell, не вызывая `wpctl`/`pactl` из UI.
+
+**Сделано:**
+- `services/AudioService.qml` (singleton): default sink/source, списки
+  устройств вывода/ввода, громкость, mute и выбор основного устройства через
+  `Pipewire.preferredDefaultAudioSink/Source`.
+- Текущие default-узлы удерживаются в `PwObjectTracker`: без привязки
+  `PwNode` остаётся `ready=false`, а `audio.volume/muted/volumes` пустыми.
+- `ui/SoundPage.qml`: карточки «Вывод звука», «Устройства вывода»,
+  «Ввод звука» и «Устройства ввода»; `ControlCenterContent` загружает её для
+  индекса 2.
+- Новые компоненты `VolumeControl`, `ToggleSwitch`, `DeviceRow`;
+  `services/qmldir` регистрирует `AudioService`.
+- Первая версия слайдера на `QtQuick.Controls.Slider` не перетаскивалась
+  внутри `Flickable`: клик менял громкость, а drag перехватывался прокруткой.
+  `VolumeControl` заменён на собственный слайдер с
+  `MouseArea.preventStealing: true`.
+- Проверено вживую на VM: оба ползунка плавно перетаскиваются после фикса,
+  mute, списки устройств и отметка «выбрано» работают; значения совпадают с
+  `wpctl` (вывод 60–61 %, микрофон 100 %).
+- `stow --restow quickshell` понадобился для новых файлов: stow создаёт
+  ссылки на файлы, а не на каталог целиком.
+- README, `.ai/ARCHITECTURE.md`, `CONTEXT.md`, `DECISIONS.md`,
+  `KNOWN_ISSUES.md` и `ROADMAP.md` обновлены.
+- `./scripts/check`, `niri validate` и `git diff --check` проходят.
+- Коммит `b79d893 feat(control-center): add sound page with PipeWire service`.
+
+**Не закончено / ограничения:**
+- На VM по одному sink/source: переключение default между несколькими
+  устройствами вживую не проверялось.
+- QML по-прежнему не проверяется в CI.
+- Bluetooth остаётся заглушкой: BlueZ не установлен.
+
+**Следующий шаг:**
+- `NetworkService` и страница «Сеть» на `Quickshell.Networking`, затем
+  Bluetooth (после установки BlueZ с разрешения) и Display поверх niri IPC.
+
 ## 2026-12-13 — Control Center: каркас и страница «Система»
 
 **Цель:** начать Control Center на Quickshell + QML: окно, навигация по всем
