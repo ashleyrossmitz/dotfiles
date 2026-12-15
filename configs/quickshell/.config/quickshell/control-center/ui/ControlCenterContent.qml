@@ -1,12 +1,15 @@
 import QtQuick
 import QtQuick.Layouts
 import "../theme"
+import "../services"
 
 Rectangle {
     id: root
 
     color: Theme.bg
     property int currentIndex: 0
+
+    Component.onCompleted: NetworkService.warmUp()
 
     readonly property var sections: [
         {
@@ -44,10 +47,10 @@ Rectangle {
         {
             key: "network",
             title: "Сеть",
-            subtitle: "Wi-Fi, Ethernet и VPN",
+            subtitle: "Wi-Fi, Ethernet и состояние подключения",
             icon: "network-wireless",
             service: "NetworkService",
-            features: ["Wi-Fi сети", "Ethernet", "VPN-подключения"]
+            features: ["Wi-Fi сети", "Ethernet", "Состояние подключения"]
         },
         {
             key: "personalization",
@@ -128,6 +131,7 @@ Rectangle {
                 anchors.fill: parent
                 sourceComponent: root.currentIndex === 0 ? systemPage
                     : root.currentIndex === 2 ? soundPage
+                    : root.currentIndex === 4 ? networkPage
                     : placeholderPage
             }
 
@@ -139,6 +143,11 @@ Rectangle {
             Component {
                 id: soundPage
                 SoundPage {}
+            }
+
+            Component {
+                id: networkPage
+                NetworkPage {}
             }
 
             Component {

@@ -130,7 +130,7 @@ sh/bash/fish/Python (включая `install.sh`), собирает оба мо�
 stow dry-run и `git diff --check`. `scripts/palette-check` можно запускать
 отдельно для быстрой проверки цветов.
 
-## Текущее состояние (2026-12-13)
+## Текущее состояние (2026-12-14)
 
 - `install.sh` реализован: профили `core`/`desktop`/`vm`/`laptop`,
   `optional`/`optional-aur`, `auto`, `--dry-run`, `--skip`, `--with optional`,
@@ -152,21 +152,35 @@ stow dry-run и `git diff --check`. `scripts/palette-check` можно запу�
   для них нужен `--with optional`; тема `Ash` ставится только при наличии
   `codium`.
 - Control Center на Quickshell + QML: окно с боковой навигацией по 12 разделам,
-  рабочие страницы «Система» и «Звук», остальные — заглушки. UI не вызывает
-  `nmcli`, `pactl`, `wpctl` или `niri msg`: системные данные читает
+  рабочие страницы «Система», «Звук» и «Сеть», остальные — заглушки. UI не
+  вызывает `nmcli`, `pactl`, `wpctl` или `niri msg`: системные данные читает
   `SystemService` (`/etc/os-release`, `/proc`, `niri --version`), звук —
-  `AudioService` (`Quickshell.Services.Pipewire`).
+  `AudioService` (`Quickshell.Services.Pipewire`), сеть — `NetworkService`
+  (`Quickshell.Networking`).
 - `AudioService` показывает устройства вывода/ввода, громкость, mute и выбор
   основного устройства. Громкость и mute доступны только у привязанных узлов,
   поэтому сервис держит `PwObjectTracker` для текущих default sink/source;
   без него `ready`, `volume`, `muted` и `volumes` остаются пустыми. Выбор
   устройства выполняется через `Pipewire.preferredDefaultAudioSink/Source`.
+- `NetworkService` показывает состояние подключения и интерфейс, выводит
+  профиль, скорость и MAC для Ethernet, управляет подключением/отключением,
+  включает Wi-Fi и сканирует сети только при открытой странице. Пароль Wi-Fi
+  запрашивается сразу для новых WPA-PSK/WPA2-PSK/SAE сетей, а для сохранённых —
+  после `connectionFailed` с `NoSecrets` или `WifiClientDisconnected`, и
+  передаётся через `WifiNetwork.connectWithPsk()`; открытые и сохранённые сети
+  подключаются через `connect()`. Бэкенд NetworkManager инициализируется
+  лениво, поэтому `ControlCenterContent` вызывает `NetworkService.warmUp()`
+  при старте.
+- Wi-Fi на текущей VM не проверен: адаптера нет. Проводная часть страницы
+  «Сеть» проверена вживую, включая отключение/подключение Ethernet и кнопку
+  «Проверить».
 - Тема Control Center берёт цвета из `palette.toml` через `Theme.qml`
   (проверяется `palette-check`); шрифт — Departure Mono.
 - `quickshell` добавлен в профиль `desktop` и снимок `packages.txt`; README,
   обе stow-команды и зависимости обновлены.
 - Проверено вживую: запуск `qs -c control-center`, окно и навигация, данные
-  страницы «Система», hover, закрытие по `Esc`, повторный `Mod+Shift+S` без
+  страницы «Система», громкость, mute и устройства на странице «Звук», Ethernet
+  на странице «Сеть», hover, закрытие по `Esc`, повторный `Mod+Shift+S` без
   второго окна. `scripts/check` и `niri validate` проходят.
 - Ограничение: `extra/quickshell` собран против Qt 6.12.0, система обновлена
   до 6.12.1, поэтому при запуске печатается предупреждение о возможных

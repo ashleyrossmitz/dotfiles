@@ -14,6 +14,7 @@ Rectangle {
     color: root.checked ? Theme.accent : Theme.bgRaised
     border.width: 1
     border.color: root.checked ? Theme.accent : Theme.border
+    opacity: root.enabled ? 1 : 0.45
 
     Rectangle {
         width: 16

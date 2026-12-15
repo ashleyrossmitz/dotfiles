@@ -87,8 +87,9 @@ Mod+Shift+S -> scripts/control-center
                -> shell.qml: FloatingWindow + Esc
                -> ui/: Sidebar, 12 sections, pages
                -> services/: QML singletons
-                  SystemService -> /etc/os-release, /proc, niri --version
-                  AudioService  -> Quickshell.Services.Pipewire
+                  SystemService  -> /etc/os-release, /proc, niri --version
+                  AudioService   -> Quickshell.Services.Pipewire
+                  NetworkService -> Quickshell.Networking
 ```
 
 UI-слой только показывает состояние и вызывает методы сервисов. Страницы не
@@ -97,7 +98,15 @@ UI-слой только показывает состояние и вызыва
 `Pipewire.nodes` по аудиоузлам, держит текущие default sink/source в
 `PwObjectTracker` (иначе `volume`, `muted` и `ready` пусты), меняет громкость
 и mute через `audio` узла, а основной вывод/ввод — через
-`preferredDefaultAudioSink/Source`. Страницы «Система» и «Звук» рабочие;
+`preferredDefaultAudioSink/Source`. `NetworkService` получает устройства и
+сети из `Networking`, включает и выключает Wi-Fi, подключает Ethernet через
+`Network.connect()/disconnect()` и запрашивает пароль Wi-Fi для новых
+WPA-PSK/WPA2-PSK/SAE сетей сразу, а для сохранённых — после
+`connectionFailed` с `NoSecrets` или `WifiClientDisconnected`. Бэкенд
+NetworkManager создаётся при первом
+обращении к `Networking`, поэтому `ControlCenterContent` вызывает
+`NetworkService.warmUp()` при старте окна. Сканирование Wi-Fi включается
+только пока открыта страница. Страницы «Система», «Звук» и «Сеть» рабочие;
 остальные разделы показывают `PlaceholderPage`.
 
 ### Календарь Waybar

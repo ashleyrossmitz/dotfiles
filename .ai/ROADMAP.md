@@ -28,6 +28,10 @@
 - [x] 2026-12-14: Control Center: страница «Звук» на `AudioService` поверх
   `Quickshell.Services.Pipewire` — устройства вывода/ввода, громкость, mute и
   выбор основного устройства.
+- [x] 2026-12-14: Control Center: страница «Сеть» на `NetworkService` поверх
+  `Quickshell.Networking` — состояние подключения, Ethernet, Wi-Fi-адаптер,
+  список сетей, ввод пароля и проверка связи. Проводная часть проверена
+  вживую; Wi-Fi ожидает машину с адаптером.
 
 ## В работе
 
@@ -35,7 +39,8 @@
 - [ ] Следить, чтобы `packages/*.txt` совпадали с `pacman -Qqen` / `pacman -Qqem`.
 - [ ] Проверить `install.sh` на чистой Arch VM: реальные пакеты, AUR,
   `chsh`, модуль gtklock и тему `Ash`.
-- [ ] Control Center: Network → Bluetooth → Display → остальные разделы.
+- [ ] Control Center: Bluetooth (после установки BlueZ) → Display → остальные
+  разделы. Bluetooth заблокирован: нет `bluez`/`bluez-utils` и `org.bluez`.
 
 ## Дальше
 
@@ -49,9 +54,10 @@
 3. **Развивать профили.** Добавить аппаратные пакеты для ноутбука, когда
    появится соответствующее железо; не смешивать их с `desktop`.
 
-4. **Развивать Control Center.** `AudioService` готов; далее
-   NetworkService, BluetoothService и DisplayService; добавить QML-проверки
-   в CI, когда появится контейнер с Quickshell.
+4. **Развивать Control Center.** `AudioService` и `NetworkService` готовы;
+   далее BluetoothService (нужен BlueZ) и DisplayService; добавить QML-проверки
+   в CI, когда появится контейнер с Quickshell. Wi-Fi страницы «Сеть» проверить
+   на машине с адаптером.
 
 5. **Менеджер тем.** Читать `palette.toml`, применять цвета к конфигам и теме
    `Ash` без ручного дублирования.
