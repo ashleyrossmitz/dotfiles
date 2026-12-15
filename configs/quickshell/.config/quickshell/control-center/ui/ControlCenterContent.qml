@@ -9,7 +9,10 @@ Rectangle {
     color: Theme.bg
     property int currentIndex: 0
 
-    Component.onCompleted: NetworkService.warmUp()
+    Component.onCompleted: {
+        NetworkService.warmUp();
+        DisplayService.refresh();
+    }
 
     readonly property var sections: [
         {
@@ -23,10 +26,10 @@ Rectangle {
         {
             key: "display",
             title: "Дисплей",
-            subtitle: "Мониторы, разрешение, частота и масштаб",
+            subtitle: "Мониторы, режимы, масштаб и ориентация",
             icon: "video-display",
             service: "DisplayService",
-            features: ["Список мониторов", "Разрешение и частота", "Масштабирование"]
+            features: ["Разрешение и частота", "Масштаб и ориентация", "Список мониторов"]
         },
         {
             key: "sound",
@@ -130,6 +133,7 @@ Rectangle {
             Loader {
                 anchors.fill: parent
                 sourceComponent: root.currentIndex === 0 ? systemPage
+                    : root.currentIndex === 1 ? displayPage
                     : root.currentIndex === 2 ? soundPage
                     : root.currentIndex === 4 ? networkPage
                     : placeholderPage
@@ -143,6 +147,11 @@ Rectangle {
             Component {
                 id: soundPage
                 SoundPage {}
+            }
+
+            Component {
+                id: displayPage
+                DisplayPage {}
             }
 
             Component {
