@@ -130,7 +130,7 @@ sh/bash/fish/Python (включая `install.sh`), собирает оба мо�
 stow dry-run и `git diff --check`. `scripts/palette-check` можно запускать
 отдельно для быстрой проверки цветов.
 
-## Текущее состояние (2026-12-14)
+## Текущее состояние (2026-12-15)
 
 - `install.sh` реализован: профили `core`/`desktop`/`vm`/`laptop`,
   `optional`/`optional-aur`, `auto`, `--dry-run`, `--skip`, `--with optional`,
@@ -152,11 +152,11 @@ stow dry-run и `git diff --check`. `scripts/palette-check` можно запу�
   для них нужен `--with optional`; тема `Ash` ставится только при наличии
   `codium`.
 - Control Center на Quickshell + QML: окно с боковой навигацией по 12 разделам,
-  рабочие страницы «Система», «Звук» и «Сеть», остальные — заглушки. UI не
-  вызывает `nmcli`, `pactl`, `wpctl` или `niri msg`: системные данные читает
-  `SystemService` (`/etc/os-release`, `/proc`, `niri --version`), звук —
+  рабочие страницы «Система», «Звук», «Дисплей» и «Сеть», остальные — заглушки.
+  UI не вызывает `nmcli`, `pactl`, `wpctl` или `niri msg`: системные данные
+  читает `SystemService` (`/etc/os-release`, `/proc`, `niri --version`), звук —
   `AudioService` (`Quickshell.Services.Pipewire`), сеть — `NetworkService`
-  (`Quickshell.Networking`).
+  (`Quickshell.Networking`), дисплей — `DisplayService` (JSON IPC niri).
 - `AudioService` показывает устройства вывода/ввода, громкость, mute и выбор
   основного устройства. Громкость и mute доступны только у привязанных узлов,
   поэтому сервис держит `PwObjectTracker` для текущих default sink/source;
@@ -174,14 +174,21 @@ stow dry-run и `git diff --check`. `scripts/palette-check` можно запу�
 - Wi-Fi на текущей VM не проверен: адаптера нет. Проводная часть страницы
   «Сеть» проверена вживую, включая отключение/подключение Ethernet и кнопку
   «Проверить».
+- `DisplayService` получает список мониторов и режимов через
+  `niri msg --json outputs`. Страница «Дисплей» показывает текущий режим,
+  разрешение, частоту, масштаб, ориентацию, VRR и сведения о мониторе;
+  изменения применяются через `niri msg output` и действуют до перезапуска
+  niri или перезагрузки конфигурации. Список разрешений прокручивается внутри
+  карточки; частота привязана к выбранному разрешению.
 - Тема Control Center берёт цвета из `palette.toml` через `Theme.qml`
   (проверяется `palette-check`); шрифт — Departure Mono.
 - `quickshell` добавлен в профиль `desktop` и снимок `packages.txt`; README,
   обе stow-команды и зависимости обновлены.
 - Проверено вживую: запуск `qs -c control-center`, окно и навигация, данные
   страницы «Система», громкость, mute и устройства на странице «Звук», Ethernet
-  на странице «Сеть», hover, закрытие по `Esc`, повторный `Mod+Shift+S` без
-  второго окна. `scripts/check` и `niri validate` проходят.
+  на странице «Сеть», смена разрешения/частоты/масштаба/ориентации на странице
+  «Дисплей», hover, закрытие по `Esc`, повторный `Mod+Shift+S` без второго
+  окна. `scripts/check` и `niri validate` проходят.
 - Ограничение: `extra/quickshell` собран против Qt 6.12.0, система обновлена
   до 6.12.1, поэтому при запуске печатается предупреждение о возможных
   падениях. Пакет нужно пересобрать после обновления Qt.

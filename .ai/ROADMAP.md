@@ -32,6 +32,9 @@
   `Quickshell.Networking` — состояние подключения, Ethernet, Wi-Fi-адаптер,
   список сетей, ввод пароля и проверка связи. Проводная часть проверена
   вживую; Wi-Fi ожидает машину с адаптером.
+- [x] 2026-12-15: Control Center: страница «Дисплей» на `DisplayService` через
+  JSON IPC niri — мониторы, разрешение и частота, масштаб, ориентация и VRR.
+  Проверено вживую на одном виртуальном мониторе; изменения временные.
 
 ## В работе
 
@@ -39,8 +42,8 @@
 - [ ] Следить, чтобы `packages/*.txt` совпадали с `pacman -Qqen` / `pacman -Qqem`.
 - [ ] Проверить `install.sh` на чистой Arch VM: реальные пакеты, AUR,
   `chsh`, модуль gtklock и тему `Ash`.
-- [ ] Control Center: Bluetooth (после установки BlueZ) → Display → остальные
-  разделы. Bluetooth заблокирован: нет `bluez`/`bluez-utils` и `org.bluez`.
+- [ ] Control Center: Bluetooth (после установки BlueZ) → остальные разделы.
+  Bluetooth заблокирован: нет `bluez`/`bluez-utils` и `org.bluez`.
 
 ## Дальше
 
@@ -54,10 +57,10 @@
 3. **Развивать профили.** Добавить аппаратные пакеты для ноутбука, когда
    появится соответствующее железо; не смешивать их с `desktop`.
 
-4. **Развивать Control Center.** `AudioService` и `NetworkService` готовы;
-   далее BluetoothService (нужен BlueZ) и DisplayService; добавить QML-проверки
-   в CI, когда появится контейнер с Quickshell. Wi-Fi страницы «Сеть» проверить
-   на машине с адаптером.
+4. **Развивать Control Center.** `AudioService`, `NetworkService` и
+   `DisplayService` готовы; далее BluetoothService (нужен BlueZ). Добавить
+   QML-проверки в CI, когда появится контейнер с Quickshell. Wi-Fi страницы
+   «Сеть» и многомониторные сценарии «Дисплея» проверить на подходящей машине.
 
 5. **Менеджер тем.** Читать `palette.toml`, применять цвета к конфигам и теме
    `Ash` без ручного дублирования.

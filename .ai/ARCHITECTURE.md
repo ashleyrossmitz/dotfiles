@@ -90,6 +90,7 @@ Mod+Shift+S -> scripts/control-center
                   SystemService  -> /etc/os-release, /proc, niri --version
                   AudioService   -> Quickshell.Services.Pipewire
                   NetworkService -> Quickshell.Networking
+                  DisplayService -> niri msg --json outputs / niri msg output
 ```
 
 UI-слой только показывает состояние и вызывает методы сервисов. Страницы не
@@ -106,8 +107,12 @@ WPA-PSK/WPA2-PSK/SAE сетей сразу, а для сохранённых —
 NetworkManager создаётся при первом
 обращении к `Networking`, поэтому `ControlCenterContent` вызывает
 `NetworkService.warmUp()` при старте окна. Сканирование Wi-Fi включается
-только пока открыта страница. Страницы «Система», «Звук» и «Сеть» рабочие;
-остальные разделы показывают `PlaceholderPage`.
+только пока открыта страница. `DisplayService` запускает
+`niri msg --json outputs`, разбирает мониторы и режимы, а изменения
+разрешения, частоты, масштаба и ориентации применяет через
+`niri msg output ...`; настройки niri при этом временные. Страницы
+«Система», «Звук», «Дисплей» и «Сеть» рабочие; остальные разделы показывают
+`PlaceholderPage`.
 
 ### Календарь Waybar
 
