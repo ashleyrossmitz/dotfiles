@@ -38,13 +38,13 @@ RowLayout {
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width
             height: 4
-            radius: 2
+            radius: 0
             color: Theme.bgRaised
 
             Rectangle {
                 width: parent.width * track.position
                 height: parent.height
-                radius: 2
+                radius: 0
                 color: root.muted ? Theme.fgSubtle : Theme.accent
             }
         }
@@ -52,7 +52,7 @@ RowLayout {
         Rectangle {
             width: track.handleSize
             height: track.handleSize
-            radius: track.handleSize / 2
+            radius: 0
             x: track.position * (track.width - width)
             anchors.verticalCenter: parent.verticalCenter
             color: root.muted ? Theme.fgSubtle : Theme.fg

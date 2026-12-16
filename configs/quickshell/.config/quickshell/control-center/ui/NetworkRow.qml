@@ -61,7 +61,7 @@ Item {
 
                         width: 4
                         height: 6 + index * 4
-                        radius: 1
+                        radius: 0
                         color: index < root.level
                             ? (root.connected ? Theme.accent : Theme.fgMuted)
                             : Theme.bgRaised

@@ -27,7 +27,7 @@ Item {
         Rectangle {
             implicitWidth: 14
             implicitHeight: 14
-            radius: 7
+            radius: 0
             color: "transparent"
             border.width: 1
             border.color: root.active ? Theme.accent : Theme.fgSubtle
@@ -37,7 +37,7 @@ Item {
                 anchors.centerIn: parent
                 width: 6
                 height: 6
-                radius: 3
+                radius: 0
                 color: Theme.accent
                 visible: root.active
             }

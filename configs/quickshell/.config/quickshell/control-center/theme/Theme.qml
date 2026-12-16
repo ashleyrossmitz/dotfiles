@@ -7,8 +7,9 @@ Singleton {
     id: root
 
     readonly property string fontFamily: "Departure Mono"
-    readonly property int radius: 12
-    readonly property int radiusSmall: 8
+    // The Ash theme is square: every control uses sharp corners.
+    readonly property int radius: 0
+    readonly property int radiusSmall: 0
     readonly property int pagePadding: 28
     readonly property int cardPadding: 18
     readonly property int rowHeight: 44

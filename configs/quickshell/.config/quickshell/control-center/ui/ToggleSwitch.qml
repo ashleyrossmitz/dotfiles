@@ -10,7 +10,7 @@ Rectangle {
 
     implicitWidth: 42
     implicitHeight: 22
-    radius: height / 2
+    radius: 0
     color: root.checked ? Theme.accent : Theme.bgRaised
     border.width: 1
     border.color: root.checked ? Theme.accent : Theme.border
@@ -19,7 +19,7 @@ Rectangle {
     Rectangle {
         width: 16
         height: 16
-        radius: 8
+        radius: 0
         y: 3
         x: root.checked ? root.width - width - 3 : 3
         color: root.checked ? Theme.bg : Theme.fgMuted

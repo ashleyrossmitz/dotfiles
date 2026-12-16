@@ -230,7 +230,7 @@ ColumnLayout {
                     y: root.canvasY(monitor.modelData.name)
                     width: Math.max(40, monitor.modelData.width * root.pixelScale)
                     height: Math.max(30, monitor.modelData.height * root.pixelScale)
-                    radius: 6
+                    radius: 0
                     color: Theme.bgRaised
                     border.width: monitor.selected ? 2 : 1
                     border.color: monitor.selected ? Theme.accent : Theme.border
@@ -257,7 +257,7 @@ ColumnLayout {
                         anchors.margins: 8
                         width: 22
                         height: 22
-                        radius: 11
+                        radius: 0
                         color: monitor.selected ? Theme.accent : Theme.bg
                         border.width: 1
                         border.color: monitor.selected ? Theme.accent : Theme.border
