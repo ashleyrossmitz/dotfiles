@@ -1,93 +1,95 @@
 # Roadmap
 
-Обновлено: 2026-12-14
+Updated: 2026-12-14
 
-## Сделано
+## Done
 
-- [x] 2026-12-07: базовый стек niri + waybar + fish + alacritty, конфиги через stow.
-- [x] 2026-12-08–09: панель Waybar, слайдер громкости, Departure Mono.
-- [x] 2026-12-09: gtklock с темой из палитры и модулем пользователя/раскладки.
-- [x] 2026-12-10: nwg-bar в палитре, календарь Waybar, обои и шрифт в `assets`.
-- [x] 2026-12-11: `palette-check`, тема VSCodium `Ash`, лицензия MIT, документация.
-- [x] 2026-12-12: структура `configs/` + `assets/` + `modules/` + `scripts/` +
-  `packages/`; списки пакетов; раздельная сборка/установка gtklock.
-- [x] 2026-12-12: календарь выровнен по центру часов; `palette.toml` как
-  машиночитаемый источник, `PALETTE.md` как документация.
-- [x] 2026-12-12: память `.ai/` версионируется в git.
-- [x] 2026-12-12: зависимости приведены к окружению: Firefox вместо Zen,
-  Adwaita вместо Papirus, удалены бинды яркости и модуль профиля питания.
-- [x] 2026-12-12: единый `scripts/check` (палитра, TOML/JSON, синтаксис,
-  сборка модулей) и GitHub Actions на Arch-контейнере без секретов.
-- [x] 2026-12-13: профили `core`/`desktop`/`vm`/`laptop` и
-  `optional`/`optional-aur`/`aur`; `install.sh` с dry-run, этапами, backup
-  конфликтов, uninstall и verify-only; README и память обновлены.
-- [x] 2026-12-13: `fish_variables` исключён из stow, локальная ссылка
-  заменена обычным файлом; `scripts/check` проверяет синтаксис установщика.
-- [x] 2026-12-13: Control Center на Quickshell + QML: каркас, 12 разделов,
-  страница «Система», тема Ash, Esc и launcher без дублей.
-- [x] 2026-12-14: Control Center: страница «Звук» на `AudioService` поверх
-  `Quickshell.Services.Pipewire` — устройства вывода/ввода, громкость, mute и
-  выбор основного устройства.
-- [x] 2026-12-14: Control Center: страница «Сеть» на `NetworkService` поверх
-  `Quickshell.Networking` — состояние подключения, Ethernet, Wi-Fi-адаптер,
-  список сетей, ввод пароля и проверка связи. Проводная часть проверена
-  вживую; Wi-Fi ожидает машину с адаптером.
-- [x] 2026-12-15: Control Center: страница «Дисплей» на `DisplayService` через
-  JSON IPC niri — интерактивная схема расположения с перетаскиванием и
-  «Применить», выбор монитора, номера и «Идентифицировать», разрешение и
-  частота, масштаб, ориентация и VRR. Проверено вживую на одном виртуальном
-  мониторе и на макете из двух; изменения временные.
+- [x] 2026-12-07: base stack niri + waybar + fish + alacritty, configs via stow.
+- [x] 2026-12-08–09: Waybar panel, volume slider, Departure Mono.
+- [x] 2026-12-09: gtklock with a palette-based theme and a user/layout module.
+- [x] 2026-12-10: nwg-bar in the palette, Waybar calendar, wallpapers and font in `assets`.
+- [x] 2026-12-11: `palette-check`, VSCodium theme `Ash`, MIT license, documentation.
+- [x] 2026-12-12: `configs/` + `assets/` + `modules/` + `scripts/` + `packages/`
+  structure; package lists; separate build/install for gtklock.
+- [x] 2026-12-12: calendar centered on the clock; `palette.toml` as the
+  machine-readable source, `PALETTE.md` as documentation.
+- [x] 2026-12-12: `.ai/` memory versioned in git.
+- [x] 2026-12-12: dependencies matched to the environment: Firefox instead of
+  Zen, Adwaita instead of Papirus, removed brightness binds and the power
+  profile module.
+- [x] 2026-12-12: single `scripts/check` (palette, TOML/JSON, syntax, module
+  builds) and GitHub Actions on an Arch container without secrets.
+- [x] 2026-12-13: `core`/`desktop`/`vm`/`laptop` and
+  `optional`/`optional-aur`/`aur` profiles; `install.sh` with dry-run, stages,
+  conflict backup, uninstall and verify-only; README and memory updated.
+- [x] 2026-12-13: `fish_variables` excluded from stow, the local link replaced
+  with a regular file; `scripts/check` validates the installer syntax.
+- [x] 2026-12-13: Control Center on Quickshell + QML: skeleton, 12 sections,
+  *System* page, Ash theme, Esc and launcher without duplicates.
+- [x] 2026-12-14: Control Center: *Sound* page on `AudioService` over
+  `Quickshell.Services.Pipewire` — output/input devices, volume, mute and
+  default device selection.
+- [x] 2026-12-14: Control Center: *Network* page on `NetworkService` over
+  `Quickshell.Networking` — connection state, Ethernet, Wi-Fi adapter,
+  network list, password entry and connectivity check. The wired part was
+  tested live; Wi-Fi awaits a machine with an adapter.
+- [x] 2026-12-15: Control Center: *Display* page on `DisplayService` via
+  niri JSON IPC — interactive layout diagram with dragging and *Apply*,
+  monitor selection, numbers and *Identify*, resolution and refresh rate,
+  scale, orientation and VRR. Tested live on one virtual monitor and on a
+  two-monitor mockup; changes are temporary.
 
-## В работе
+## In progress
 
-- [ ] Поддерживать `.ai/` в актуальном состоянии при каждой сессии.
-- [ ] Следить, чтобы `packages/*.txt` совпадали с `pacman -Qqen` / `pacman -Qqem`.
-- [ ] Проверить `install.sh` на чистой Arch VM: реальные пакеты, AUR,
-  `chsh`, модуль gtklock и тему `Ash`.
-- [ ] Control Center: Bluetooth (после установки BlueZ) → остальные разделы.
-  Bluetooth заблокирован: нет `bluez`/`bluez-utils` и `org.bluez`.
-- [ ] Control Center: проверить перетаскивание мониторов мышью, перекрытие
-  выходов и VRR на машине с несколькими реальными мониторами.
+- [ ] Keep `.ai/` up to date every session.
+- [ ] Keep `packages/*.txt` in sync with `pacman -Qqen` / `pacman -Qqem`.
+- [ ] Test `install.sh` on a clean Arch VM: real packages, AUR, `chsh`, the
+  gtklock module and the `Ash` theme.
+- [ ] Control Center: Bluetooth (after installing BlueZ) → the remaining
+  sections. Bluetooth is blocked: no `bluez`/`bluez-utils` and no `org.bluez`.
+- [ ] Control Center: test monitor dragging with the mouse, output overlap and
+  VRR on a machine with several real monitors.
 
-## Дальше
+## Next
 
-1. **Проверить установку с нуля.** Пройти `./install.sh` на чистой Arch VM или
-   отдельном пользователе, записать расхождения и поправить документацию.
+1. **Test a clean install.** Run `./install.sh` on a clean Arch VM or a
+   separate user, record discrepancies and fix the documentation.
 
-2. **Расширить проверки.** Добавить runtime-проверки (`niri validate`,
-   `fuzzel --check`, MIME), stow dry-run и smoke-тест `install.sh --dry-run`
-   в CI, когда появится стабильный способ запускать их без графической сессии.
+2. **Expand checks.** Add runtime checks (`niri validate`, `fuzzel --check`,
+   MIME), stow dry-run and an `install.sh --dry-run` smoke test to CI once
+   there is a stable way to run them without a graphical session.
 
-3. **Развивать профили.** Добавить аппаратные пакеты для ноутбука, когда
-   появится соответствующее железо; не смешивать их с `desktop`.
+3. **Grow the profiles.** Add laptop hardware packages when the hardware is
+   available; do not mix them into `desktop`.
 
-4. **Развивать Control Center.** `AudioService`, `NetworkService` и
-   `DisplayService` готовы; далее BluetoothService (нужен BlueZ). Добавить
-   QML-проверки в CI, когда появится контейнер с Quickshell. Wi-Fi страницы
-   «Сеть» и многомониторные сценарии «Дисплея» проверить на подходящей машине.
+4. **Grow the Control Center.** `AudioService`, `NetworkService` and
+   `DisplayService` are ready; next is BluetoothService (requires BlueZ). Add
+   QML checks to CI once a container with Quickshell exists. Test the Wi-Fi
+   part of *Network* and multi-monitor *Display* scenarios on suitable
+   hardware.
 
-5. **Менеджер тем.** Читать `palette.toml`, применять цвета к конфигам и теме
-   `Ash` без ручного дублирования.
+5. **Theme manager.** Read `palette.toml` and apply colors to configs and the
+   `Ash` theme without manual duplication.
 
-## Путь к ОС/дистрибутиву
+## Path to an OS/distribution
 
-Идеи на будущее; не реализовывать без прямой просьбы.
+Future ideas; do not implement without a direct request.
 
-- [x] Профили установки: база, рабочий стол, VM, ноутбук.
-- [x] Установщик на `pacman`/AUR и stow с выбором профиля.
-- [ ] Проверка установки на чистой VM и CI smoke-тест.
-- [ ] Отдельные аппаратные файлы (драйверы, разрешение, 3D, питание).
-- [ ] Менеджер тем: чтение `palette.toml`, применение к конфигам и темам.
-- [ ] Первичная настройка пользователя (имя, локаль, раскладка, обои).
-- [ ] Механизм обновления dotfiles и отката.
-- [ ] Сборка ISO и тестирование в VM.
-- [ ] Документация для пользователя дистрибутива, а не только для автора.
+- [x] Install profiles: base, desktop, VM, laptop.
+- [x] Installer on `pacman`/AUR and stow with profile selection.
+- [ ] Clean-VM install test and CI smoke test.
+- [ ] Separate hardware files (drivers, resolution, 3D, power).
+- [ ] Theme manager: read `palette.toml`, apply to configs and themes.
+- [ ] First-time user setup (name, locale, layout, wallpaper).
+- [ ] Dotfiles update and rollback mechanism.
+- [ ] ISO build and VM testing.
+- [ ] Documentation for distribution users, not just the author.
 
-## Идеи на будущее
+## Future ideas
 
-- [ ] Переключатель обоев и тем из палитры.
-- [ ] Экранные OSD для громкости и яркости.
-- [ ] Утилита скриншотов с сохранением в `~/Pictures/Screenshots`.
-- [ ] Bootstrap-скрипт для нового пользователя без `sudo`-операций.
-- [ ] Ревизия секретов: что можно хранить, что только в `~/.ssh`/keyring.
-- [ ] Резервные копии и восстановление пользовательских данных.
+- [ ] Wallpaper and theme switcher from the palette.
+- [ ] On-screen OSD for volume and brightness.
+- [ ] Screenshot utility that saves to `~/Pictures/Screenshots`.
+- [ ] Bootstrap script for a new user without `sudo` operations.
+- [ ] Secrets review: what may be stored, what only in `~/.ssh`/keyring.
+- [ ] Backups and restore of user data.

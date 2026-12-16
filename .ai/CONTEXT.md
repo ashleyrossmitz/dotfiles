@@ -1,80 +1,82 @@
-# Контекст проекта
+# Project context
 
-Обновлено: 2026-12-14
-Репозиторий: `~/dotfiles` (`git@github.com:ashleyrossmitz/dotfiles.git`), ветка `main`.
-Память: `.ai/` версионируется в git и доступна после клонирования.
+Updated: 2026-12-16
+Repository: `~/dotfiles` (`git@github.com:ashleyrossmitz/dotfiles.git`), branch `main`.
+Memory: `.ai/` is versioned in git and available after cloning.
 
-## Что это
+## What this is
 
-Личные dotfiles для Arch Linux с оконным менеджером niri (Wayland). Репозиторий
-служит и рабочим конфигом, и заготовкой будущего дистрибутива: конфиги
-разложены по слоям, зависимости вынесены в профили, цвета — в машиночитаемую
-палитру. `install.sh` ставит пакеты по профилю, разворачивает конфиги через
-stow и собирает локальные модули; ручной порядок остаётся в README.
+Personal dotfiles for Arch Linux with the niri window manager (Wayland). The
+repository serves both as a working config and as a foundation for a future
+distribution: configs are split into layers, dependencies into profiles,
+colors into a machine-readable palette. `install.sh` installs packages per
+profile, deploys configs via stow and builds local modules; the manual procedure
+remains in the README.
 
-## Стек
+## Stack
 
-- ОС: Arch Linux, ядро 7.3.7-arch1-1; текущая машина — VirtualBox guest
-  (`systemd-detect-virt` = `oracle`).
-- WM: niri 26.04; Wayland, без дисплейного менеджера.
-- Панель: waybar-git 0.16.0 (AUR), конфиг в `configs/waybar`.
-- Терминал: alacritty 0.17.0; shell: fish 4.9.3 (login shell).
-- Лаунчер: fuzzel 1.15.0; уведомления: mako 1.11.0; обои: swaybg.
-- Блокировка: gtklock 5.0.1 (бинарник сообщает 5.0.0) + локальный модуль.
-- Браузер: Firefox; меню питания: nwg-bar; редактор: VSCodium 1.143.17232
-  с темой `Ash`.
-- Control Center: Quickshell 0.3.2 + Qt 6.12.1, QML; открывается по `Mod+Shift+S`.
-- Шрифт: Departure Mono 1.500, глобально через Fontconfig.
-- Утилиты: Python 3.14.10 (`tomllib`), GNU Stow 2.4.1, git, make, gcc.
+- OS: Arch Linux, kernel 7.3.7-arch1-1; the current machine is a VirtualBox
+  guest (`systemd-detect-virt` = `oracle`).
+- WM: niri 26.04; Wayland, no display manager.
+- Panel: waybar-git 0.16.0 (AUR), config in `configs/waybar`.
+- Terminal: alacritty 0.17.0; shell: fish 4.9.3 (login shell).
+- Launcher: fuzzel 1.15.0; notifications: mako 1.11.0; wallpaper: swaybg.
+- Lock screen: gtklock 5.0.1 (the binary reports 5.0.0) + local module.
+- Browser: Firefox; power menu: nwg-bar; editor: VSCodium 1.143.17232 with the
+  `Ash` theme.
+- Control Center: Quickshell 0.3.2 + Qt 6.12.1, QML; opens with `Mod+Shift+S`.
+- Font: Departure Mono 1.500, global via Fontconfig.
+- Utilities: Python 3.14.10 (`tomllib`), GNU Stow 2.4.1, git, make, gcc.
 
-## Структура
+## Structure
 
 ```text
 .github/         GitHub Actions
-configs/<app>/   stow-пакеты, повторяют ~/.config и ~/.gitconfig
-configs/quickshell/ Control Center на Quickshell + QML (stow)
-assets/          stow-пакет: шрифт, лицензия OFL, обои
-modules/         исходники локальных расширений (не stow)
-  gtklock/       C-модуль для экрана блокировки
-  waybar/        C-календарь на GTK 3 / gtk-layer-shell
-  ash-theme/     тема VSCodium и сборщик VSIX
-scripts/         утилиты (не stow)
-  check          единая проверка репозитория
-  palette-check  проверка палитры и конфигов
-  calendar-popup запуск/сборка календаря
-  control-center запуск/фокус Control Center
+configs/<app>/   stow packages, mirroring ~/.config and ~/.gitconfig
+configs/quickshell/ Control Center on Quickshell + QML (stow)
+assets/          stow package: font, OFL license, wallpapers
+modules/         sources of local extensions (not stow)
+  gtklock/       C module for the lock screen
+  waybar/        C calendar on GTK 3 / gtk-layer-shell
+  ash-theme/     VSCodium theme and VSIX builder
+scripts/         utilities (not stow)
+  check          unified repository check
+  palette-check  palette and config check
+  calendar-popup launch/build the calendar
+  control-center launch/focus the Control Center
 packages/
-  packages.txt, aur-packages.txt  снимки pacman для аудита
-  optional-packages.txt           необязательные для ручной установки
-  profiles/                       профили install.sh
-install.sh       установка пакетов, конфигов, shell и модулей
-palette.toml     машиночитаемый источник цветов
-PALETTE.md       документация палитры
-README.md        установка, состав, проверки
+  packages.txt, aur-packages.txt  pacman snapshots for auditing
+  optional-packages.txt           optional packages for manual installation
+  profiles/                       install.sh profiles
+install.sh       install packages, configs, shell and modules
+palette.toml     machine-readable source of colors
+PALETTE.md       palette documentation
+README.md        installation, contents, checks
 ```
 
-Подробнее о слоях и правилах — `.ai/ARCHITECTURE.md`.
+More about layers and rules in `.ai/ARCHITECTURE.md`.
 
-## Как запускается
+## How it starts
 
-1. Вход на TTY1: fish как login shell.
-2. `configs/fish/.config/fish/config.fish` при `status is-login`, пустом
-   `WAYLAND_DISPLAY`, `XDG_VTNR=1` и пустом `NIRI_AUTOSTART` выполняет
-   `exec niri-session`.
-3. `niri-session` поднимает systemd user-сервис niri и D-Bus.
-4. niri из `configs/niri/.config/niri/config.kdl` запускает `waybar`, `swaybg`
-   с `$HOME/Pictures/Wallpapers/lain-wallpaper.png` и `mako`.
-5. Waybar по клику на часы вызывает `scripts/calendar-popup`; при изменении
-   исходника скрипт собирает бинарник в `$XDG_CACHE_HOME/waybar-calendar/`.
-6. nwg-bar по кнопке питания; Lock запускает gtklock, Logout — `niri msg
-   action quit`, Reboot/Shutdown — `systemctl`.
-7. `Mod+Shift+S` вызывает `scripts/control-center`: скрипт ищет окно
-   `Ash Control Center` через `niri msg --json windows`, фокусирует его или
-   запускает `qs -c control-center`; `Esc` закрывает окно.
+1. Login on TTY1: fish as the login shell.
+2. `configs/fish/.config/fish/config.fish`, when `status is-login`,
+   `WAYLAND_DISPLAY` is empty, `XDG_VTNR=1` and `NIRI_AUTOSTART` is empty,
+   executes `exec niri-session`.
+3. `niri-session` starts the niri systemd user service and D-Bus.
+4. niri from `configs/niri/.config/niri/config.kdl` starts `waybar`, `swaybg`
+   with `$HOME/Pictures/Wallpapers/lain-wallpaper.png` and `mako`.
+5. When the clock is clicked, Waybar runs `scripts/calendar-popup`; when the
+   source changes, the script builds the binary into
+   `$XDG_CACHE_HOME/waybar-calendar/`.
+6. The power button opens nwg-bar; Lock runs gtklock, Logout runs `niri msg
+   action quit`, Reboot/Shutdown use `systemctl`.
+7. `Mod+Shift+S` runs `scripts/control-center`: the script looks for the
+   `Ash Control Center` window via `niri msg --json windows`, focuses it or
+   launches `qs -c control-center`; `Esc` closes the window.
 
-## Развёртывание
+## Deployment
 
-Автоматически:
+Automatically:
 
 ```bash
 cd ~/dotfiles
@@ -82,21 +84,22 @@ cd ~/dotfiles
 ./install.sh
 ```
 
-`install.sh` читает профили `packages/profiles/`, ставит официальные и AUR-пакеты,
-разворачивает `configs/*` и `assets` через `stow --no-folding --restow`, меняет
-login shell на fish, обновляет кэш шрифтов, собирает и устанавливает модуль
-gtklock и ставит тему `Ash`, если найден `codium`. Профили складываются:
-`desktop` = `core` + `desktop`, `vm`/`laptop` = `desktop` + соответствующий
-профиль; `auto` выбирает `vm` в VirtualBox (`systemd-detect-virt` = `oracle`),
-иначе `desktop`. `--with optional` добавляет `optional`/`optional-aur`.
+`install.sh` reads profiles from `packages/profiles/`, installs official and AUR
+packages, deploys `configs/*` and `assets` via `stow --no-folding --restow`,
+changes the login shell to fish, updates the font cache, builds and installs the
+gtklock module and installs the `Ash` theme if `codium` is found. Profiles
+compose: `desktop` = `core` + `desktop`, `vm`/`laptop` = `desktop` + the
+corresponding profile; `auto` selects `vm` in VirtualBox
+(`systemd-detect-virt` = `oracle`), otherwise `desktop`. `--with optional` adds
+`optional`/`optional-aur`.
 
-Конфликты stow по умолчанию останавливают установку; `--backup-conflicts`
-переносит мешающие файлы в `~/.local/state/dotfiles/backups/`. `--uninstall`
-удаляет ссылки, модуль и тему, но не пакеты и не login shell. `--verify-only`
-запускает проверки без изменений. Логи и lock-файл лежат в
+Stow conflicts stop the installation by default; `--backup-conflicts` moves
+obstructing files to `~/.local/state/dotfiles/backups/`. `--uninstall` removes
+links, the module and the theme, but not packages or the login shell.
+`--verify-only` runs checks without changes. Logs and the lock file live in
 `~/.local/state/dotfiles/`.
 
-Вручную (если установщик не подходит):
+Manually (if the installer does not fit):
 
 ```bash
 cd ~/dotfiles
@@ -107,104 +110,106 @@ chsh -s /usr/bin/fish
 fc-cache -f
 ```
 
-`--no-folding` обязателен: иначе stow может заменить `~/.local` или
-`~/Pictures` симлинками на репозиторий. `modules/` и `scripts/` через stow не
-устанавливаются.
+`--no-folding` is required: otherwise stow may replace `~/.local` or
+`~/Pictures` with symlinks into the repository. `modules/` and `scripts/` are
+not installed via stow.
 
-## Проверки
+## Checks
 
-Единая проверка перед коммитом:
+Unified check before committing:
 
 ```bash
 ./scripts/check
 ```
 
-Скрипт проверяет палитру и `PALETTE.md`, TOML/JSON, синтаксис
-sh/bash/fish/Python (включая `install.sh`), собирает оба модуля и удаляет
-артефакты. Те же проверки запускаются в GitHub Actions
-(`.github/workflows/check.yml`) на Arch-контейнере. Для запуска нужны Python
-3.11+, fish, gcc, make, pkg-config, gtk3 и gtk-layer-shell. QML-файлы пока не
-проверяются автоматически: `quickshell` отсутствует в CI-контейнере.
+The script checks the palette and `PALETTE.md`, TOML/JSON, sh/bash/fish/Python
+syntax (including `install.sh`), builds both modules and removes artifacts. The
+same checks run in GitHub Actions (`.github/workflows/check.yml`) on an Arch
+container. Running them requires Python 3.11+, fish, gcc, make, pkg-config,
+gtk3 and gtk-layer-shell. QML files are not checked automatically yet:
+`quickshell` is absent from the CI container.
 
-Дополнительно вручную: `./install.sh --dry-run`, `./install.sh --verify-only`,
-stow dry-run и `git diff --check`. `scripts/palette-check` можно запускать
-отдельно для быстрой проверки цветов.
+Additionally, manually: `./install.sh --dry-run`, `./install.sh --verify-only`,
+stow dry-run and `git diff --check`. `scripts/palette-check` can be run
+separately for a quick color check.
 
-## Текущее состояние (2026-12-15)
+## Current state (2026-12-16)
 
-- `install.sh` реализован: профили `core`/`desktop`/`vm`/`laptop`,
+- The entire repository is in English: UI strings, documentation, config
+  comments and package lists. `grep` finds no Cyrillic in text files and no
+  non-ASCII file names.
+- `install.sh` is implemented: profiles `core`/`desktop`/`vm`/`laptop`,
   `optional`/`optional-aur`, `auto`, `--dry-run`, `--skip`, `--with optional`,
-  `--backup-conflicts`, `--uninstall`, `--verify-only`, логи и lock.
-- Все пользовательские сообщения установщика и проверок — на английском:
-  консольный шрифт по умолчанию не содержит кириллицы, и русский вывод в TTY
-  ломался.
-  `scripts/check` запрещает non-ASCII в `install.sh`, `scripts/check` и
+  `--backup-conflicts`, `--uninstall`, `--verify-only`, logs and lock.
+- All installer and check user messages are in English: the default console
+  font has no Cyrillic, and Russian output in the TTY was broken.
+  `scripts/check` forbids non-ASCII in `install.sh`, `scripts/check` and
   `modules/ash-theme/install-theme`.
-- README обновлён: структура, быстрый старт, профили, состав пакетов,
-  проверки; `packages/optional-packages.txt` синхронизирован с профилями.
-- `scripts/check` проверяет синтаксис `install.sh`; CI запускает те же
-  проверки в Arch-контейнере.
-- `fish_variables` исключён из stow через `configs/fish/.stow-local-ignore`;
-  локальная ссылка заменена обычным файлом с сохранением содержимого.
-- Установщик прошёл реальную установку на Arch VM с профилем `vm`: пакеты,
-  AUR, stow, `chsh`, модуль gtklock и проверки выполнены успешно.
-- Необязательные пакеты, включая VSCodium, по умолчанию не ставятся:
-  для них нужен `--with optional`; тема `Ash` ставится только при наличии
-  `codium`.
-- Control Center на Quickshell + QML: окно с боковой навигацией по 12 разделам,
-  рабочие страницы «Система», «Звук», «Дисплей» и «Сеть», остальные — заглушки.
-  UI не вызывает `nmcli`, `pactl`, `wpctl` или `niri msg`: системные данные
-  читает `SystemService` (`/etc/os-release`, `/proc`, `niri --version`), звук —
-  `AudioService` (`Quickshell.Services.Pipewire`), сеть — `NetworkService`
-  (`Quickshell.Networking`), дисплей — `DisplayService` (JSON IPC niri).
-- `AudioService` показывает устройства вывода/ввода, громкость, mute и выбор
-  основного устройства. Громкость и mute доступны только у привязанных узлов,
-  поэтому сервис держит `PwObjectTracker` для текущих default sink/source;
-  без него `ready`, `volume`, `muted` и `volumes` остаются пустыми. Выбор
-  устройства выполняется через `Pipewire.preferredDefaultAudioSink/Source`.
-- `NetworkService` показывает состояние подключения и интерфейс, выводит
-  профиль, скорость и MAC для Ethernet, управляет подключением/отключением,
-  включает Wi-Fi и сканирует сети только при открытой странице. Пароль Wi-Fi
-  запрашивается сразу для новых WPA-PSK/WPA2-PSK/SAE сетей, а для сохранённых —
-  после `connectionFailed` с `NoSecrets` или `WifiClientDisconnected`, и
-  передаётся через `WifiNetwork.connectWithPsk()`; открытые и сохранённые сети
-  подключаются через `connect()`. Бэкенд NetworkManager инициализируется
-  лениво, поэтому `ControlCenterContent` вызывает `NetworkService.warmUp()`
-  при старте.
-- Wi-Fi на текущей VM не проверен: адаптера нет. Проводная часть страницы
-  «Сеть» проверена вживую, включая отключение/подключение Ethernet и кнопку
-  «Проверить».
-- `DisplayService` получает список мониторов, режимов и логических позиций
-  через `niri msg --json outputs`. Страница «Дисплей» показывает текущий режим,
-  разрешение, частоту, масштаб, ориентацию, VRR и сведения о мониторе;
-  изменения применяются через `niri msg output` и действуют до перезапуска
-  niri или перезагрузки конфигурации. Сверху страницы — интерактивная схема
-  расположения: мониторы перетаскиваются мышью, выбранный монитор подсвечен и
-  его настройки показаны ниже, кнопка «Идентифицировать» показывает крупные
-  номера на каждом физическом мониторе, кнопка «Применить» отправляет новые
-  позиции. Список разрешений
-  прокручивается внутри карточки; частота привязана к выбранному разрешению.
-- Тема Control Center берёт цвета из `palette.toml` через `Theme.qml`
-  (проверяется `palette-check`); шрифт — Departure Mono.
-- `quickshell` добавлен в профиль `desktop` и снимок `packages.txt`; README,
-  обе stow-команды и зависимости обновлены.
-- Проверено вживую: запуск `qs -c control-center`, окно и навигация, данные
-  страницы «Система», громкость, mute и устройства на странице «Звук», Ethernet
-  на странице «Сеть», смена разрешения/частоты/масштаба/ориентации и
-  положения монитора на странице «Дисплей», hover, закрытие по `Esc`,
-  повторный `Mod+Shift+S` без второго окна. Схема из двух мониторов
-  проверена на макете. `scripts/check` и `niri validate` проходят.
-- Ограничение: `extra/quickshell` собран против Qt 6.12.0, система обновлена
-  до 6.12.1, поэтому при запуске печатается предупреждение о возможных
-  падениях. Пакет нужно пересобрать после обновления Qt.
-- `main` синхронизирован с `origin/main`; изменения установщика влиты и
-  запушены.
+- README updated: structure, quick start, profiles, package contents, checks;
+  `packages/optional-packages.txt` is synchronized with the profiles.
+- `scripts/check` validates `install.sh` syntax; CI runs the same checks in an
+  Arch container.
+- `fish_variables` is excluded from stow via `configs/fish/.stow-local-ignore`;
+  the local link was replaced with a regular file preserving its contents.
+- The installer completed a real install on an Arch VM with the `vm` profile:
+  packages, AUR, stow, `chsh`, the gtklock module and checks all succeeded.
+- Optional packages, including VSCodium, are not installed by default: they
+  require `--with optional`; the `Ash` theme is installed only when `codium`
+  is present.
+- Control Center on Quickshell + QML: a window with sidebar navigation across
+  12 sections, working *System*, *Sound*, *Display* and *Network* pages, the
+  rest are placeholders. The UI never calls `nmcli`, `pactl`, `wpctl` or
+  `niri msg`: system data is read by `SystemService` (`/etc/os-release`,
+  `/proc`, `niri --version`), audio by `AudioService`
+  (`Quickshell.Services.Pipewire`), network by `NetworkService`
+  (`Quickshell.Networking`), display by `DisplayService` (niri JSON IPC).
+- `AudioService` shows output/input devices, volume, mute and default device
+  selection. Volume and mute are only available on bound nodes, so the service
+  keeps a `PwObjectTracker` for the current default sink/source; without it,
+  `ready`, `volume`, `muted` and `volumes` remain empty. Device selection is
+  done via `Pipewire.preferredDefaultAudioSink/Source`.
+- `NetworkService` shows connectivity state and interface, outputs profile,
+  speed and MAC for Ethernet, manages connect/disconnect, enables Wi-Fi and
+  scans networks only while the page is open. The Wi-Fi password is requested
+  immediately for new WPA-PSK/WPA2-PSK/SAE networks, and for saved ones after
+  `connectionFailed` with `NoSecrets` or `WifiClientDisconnected`, and passed
+  via `WifiNetwork.connectWithPsk()`; open and saved networks connect via
+  `connect()`. The NetworkManager backend initializes lazily, so
+  `ControlCenterContent` calls `NetworkService.warmUp()` at startup.
+- Wi-Fi has not been tested on this VM: there is no adapter. The wired part of
+  *Network* was tested live, including Ethernet disconnect/connect and the
+  *Check* button.
+- `DisplayService` obtains the monitor list, modes and logical positions via
+  `niri msg --json outputs`. The *Display* page shows the current mode,
+  resolution, refresh rate, scale, orientation, VRR and monitor details;
+  changes are applied via `niri msg output` and last until niri restarts or the
+  configuration is reloaded. At the top of the page is an interactive layout
+  diagram: monitors are dragged with the mouse, the selected monitor is
+  highlighted and its settings are shown below, the *Identify* button shows
+  large numbers on each physical monitor, and the *Apply* button sends new
+  positions. The resolution list scrolls inside the card; the refresh rate is
+  tied to the selected resolution.
+- The Control Center theme takes colors from `palette.toml` through `Theme.qml`
+  (verified by `palette-check`); the font is Departure Mono.
+- `quickshell` was added to the `desktop` profile and the `packages.txt`
+  snapshot; README, both stow commands and dependencies were updated.
+- Verified live: launching `qs -c control-center`, the window and navigation,
+  *System* page data, volume, mute and devices on *Sound*, Ethernet on
+  *Network*, changing resolution/refresh rate/scale/orientation and monitor
+  position on *Display*, hover, closing with `Esc`, pressing `Mod+Shift+S`
+  again without a second window. The two-monitor layout was tested on a
+  mockup. `scripts/check` and `niri validate` pass.
+- Limitation: `extra/quickshell` is built against Qt 6.12.0 while the system
+  has been updated to 6.12.1, so a crash warning is printed at startup. The
+  package must be rebuilt after the Qt update.
+- `main` is synchronized with `origin/main`; installer changes are merged and
+  pushed.
 
-## Где искать детали
+## Where to find details
 
-- `.ai/ARCHITECTURE.md` — слои, модули, потоки, правила размещения.
-- `.ai/DECISIONS.md` — журнал решений и отвергнутые варианты.
-- `.ai/ROADMAP.md` — сделано, дальше, путь к дистрибутиву.
-- `.ai/SESSION_LOG.md` — журнал сессий и следующий шаг.
-- `.ai/KNOWN_ISSUES.md` — баги, техдолг, намеренные странности.
-- `README.md` — пользовательская документация; `PALETTE.md` — палитра.
+- `.ai/ARCHITECTURE.md` — layers, modules, flows, placement rules.
+- `.ai/DECISIONS.md` — decision log and rejected options.
+- `.ai/ROADMAP.md` — done, next, path to the distribution.
+- `.ai/SESSION_LOG.md` — session log and next step.
+- `.ai/KNOWN_ISSUES.md` — bugs, tech debt, intentional oddities.
+- `README.md` — user documentation; `PALETTE.md` — palette.

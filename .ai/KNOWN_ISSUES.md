@@ -1,264 +1,270 @@
-# Известные проблемы и техдолг
+# Known issues and tech debt
 
-Обновлено: 2026-12-14
-Статусы: `[открыто]`, `[решено]`, `[намеренно]`, `[низкий]`, `[?]`.
+Updated: 2026-12-14
+Statuses: `[open]`, `[resolved]`, `[intentional]`, `[low]`, `[?]`.
 
-## Окружение
+## Environment
 
-### [решено] В конфигах были ссылки на отсутствующие программы
+### [resolved] Configs referenced missing programs
 
-| Программа | Где была ссылка | Что было |
+| Program | Where the reference was | What happened |
 | --- | --- | --- |
-| `brightnessctl` | `configs/niri/.config/niri/config.kdl`, `XF86MonBrightnessUp/Down` | клавиши яркости не работали; на текущей VM нет `/sys/class/backlight` |
-| `power-profiles-daemon` | `configs/waybar/.config/waybar/config.jsonc` | модуль профиля питания был пуст |
-| `papirus-icon-theme` | `configs/fuzzel/.config/fuzzel/fuzzel.ini` | Fuzzel использовал fallback-иконки |
-| `zen-browser` | `configs/mimeapps/.config/mimeapps.list` | браузер по умолчанию не запускался |
+| `brightnessctl` | `configs/niri/.config/niri/config.kdl`, `XF86MonBrightnessUp/Down` | brightness keys did not work; the current VM has no `/sys/class/backlight` |
+| `power-profiles-daemon` | `configs/waybar/.config/waybar/config.jsonc` | the power profile module was empty |
+| `papirus-icon-theme` | `configs/fuzzel/.config/fuzzel/fuzzel.ini` | Fuzzel used fallback icons |
+| `zen-browser` | `configs/mimeapps/.config/mimeapps.list` | the default browser did not start |
 
-**Решение (2026-12-12):** новые пакеты не устанавливались. Браузер заменён на
-Firefox, Fuzzel переведён на `Adwaita`, бинды яркости и модуль профиля питания
-удалены. `gio mime` подтверждает Firefox для `https` и `text/html`;
-`niri validate`, `fuzzel --check` и `palette-check` проходят.
-См. `DECISIONS.md`.
+**Resolution (2026-12-12):** no new packages were installed. The browser was
+replaced with Firefox, Fuzzel switched to `Adwaita`, brightness binds and the
+power profile module were removed. `gio mime` confirms Firefox for `https` and
+`text/html`; `niri validate`, `fuzzel --check` and `palette-check` pass.
+See `DECISIONS.md`.
 
-### [решено] Не было CI и единой команды проверки
+### [resolved] There was no CI or single check command
 
-Раньше `palette-check`, проверка JSON/TOML, синтаксис shell и сборка модулей
-запускались вручную. С 2026-12-12 все они собраны в `scripts/check`; тот же
-скрипт выполняется в GitHub Actions (`.github/workflows/check.yml`) на
-`archlinux:latest`. Runtime-проверки (`niri validate`, `fuzzel --check`,
-`gio mime`) и stow dry-run пока остаются ручными — см. `ROADMAP.md`.
+Previously `palette-check`, JSON/TOML validation, shell syntax and module builds
+ran manually. Since 2026-12-12 all of them are collected in `scripts/check`;
+the same script runs in GitHub Actions (`.github/workflows/check.yml`) on
+`archlinux:latest`. Runtime checks (`niri validate`, `fuzzel --check`,
+`gio mime`) and the stow dry-run remain manual — see `ROADMAP.md`.
 
-### [решено] Нет `install.sh`
+### [resolved] No `install.sh`
 
-Установка описана в README и выполнялась вручную: stow, `chsh`, `fc-cache`,
-сборка модулей. С 2026-12-13 есть `install.sh` с профилями, dry-run, этапами,
-backup конфликтов, uninstall и verify-only. Ручной порядок остаётся в README
-как запасной вариант.
+Installation was described in the README and performed manually: stow, `chsh`,
+`fc-cache`, module builds. Since 2026-12-13 there is `install.sh` with
+profiles, dry-run, stages, conflict backup, uninstall and verify-only. The
+manual procedure remains in the README as a fallback.
 
-### [решено] Русский вывод установщика ломался в TTY
+### [resolved] Russian installer output was broken in the TTY
 
-Консольный шрифт по умолчанию (встроенный VGA) не содержит кириллицы, поэтому
-русские заголовки `install.sh` отображались повреждёнными. С 2026-12-13 все
-пользовательские сообщения установщика, `scripts/check`,
-`scripts/palette-check` и `modules/ash-theme/install-theme` — на английском.
-`scripts/check` дополнительно запрещает non-ASCII в `install.sh`,
-`scripts/check` и `install-theme`, чтобы регрессия не прошла CI.
+The default console font (the built-in VGA font) has no Cyrillic, so Russian
+`install.sh` headings were rendered corrupted. Since 2026-12-13 all user
+messages of the installer, `scripts/check`, `scripts/palette-check` and
+`modules/ash-theme/install-theme` are in English. `scripts/check` additionally
+forbids non-ASCII in `install.sh`, `scripts/check` and `install-theme` so the
+regression cannot pass CI.
 
-### [решено] `install.sh` прошёл реальную установку на Arch VM
+### [resolved] `install.sh` completed a real installation on an Arch VM
 
-Пользователь выполнил установку с профилем `vm`: официальные пакеты, AUR,
-stow, смена login shell, сборка и установка модуля gtklock и `scripts/check`
-прошли, установка завершилась успешно. Профиль `vm` не включает
-`vscodium-bin`: Codium и тема `Ash` появляются только при наличии `codium`
-или после `./install.sh --with optional`.
-**Остаток:** прогон на полностью чистой системе без заранее установленных
-зависимостей и автоматический smoke-тест dry-run в CI остаются ручными.
+The user performed an installation with the `vm` profile: official packages,
+AUR, stow, login shell change, building and installing the gtklock module and
+`scripts/check` all passed, and the installation completed successfully. The
+`vm` profile does not include `vscodium-bin`: Codium and the `Ash` theme appear
+only when `codium` is present or after `./install.sh --with optional`.
+**Remaining:** a run on a completely clean system without pre-installed
+dependencies and an automatic dry-run smoke test in CI remain manual.
 
-### [низкий] `quickshell` собран против другой версии Qt
+### [low] `quickshell` is built against a different Qt version
 
-`extra/quickshell` 0.3.2 собран против Qt 6.12.0, после обновления системы
-установлен Qt 6.12.1. При каждом запуске Quickshell печатает предупреждение,
-что пакет не пересобран и возможны падения. Окно, навигация и `SystemService`
-работают.
-**Риск:** возможны падения после обновления Qt.
-**Действие:** дождаться пересборки `quickshell` в Arch или временно
-использовать `quickshell-git`; это не ошибка конфигурации.
+`extra/quickshell` 0.3.2 is built against Qt 6.12.0; after the system update
+Qt 6.12.1 is installed. On every launch Quickshell prints a warning that the
+package has not been rebuilt and crashes are possible. The window, navigation
+and `SystemService` work.
+**Risk:** crashes are possible after the Qt update.
+**Action:** wait for the `quickshell` rebuild in Arch or temporarily use
+`quickshell-git`; this is not a configuration error.
 
-## Код и сборка
+## Code and build
 
-### [открыто] Модуль gtklock привязан к API 5.0
+### [open] The gtklock module is tied to API 5.0
 
-`modules/gtklock/info-module.c` объявляет `module_major_version = 5`,
-`module_minor_version = 0`. Пакет `gtklock` — 5.0.1, бинарник сообщает
-5.0.0. Модуль протестирован с 5.0.0; совместимость с другими версиями не
-заявлена.
-**Риск:** после обновления gtklock модуль может не загрузиться.
-**Действие:** сверять `gtklock-module.h` и версии при каждом обновлении,
-пересобирать и проверять загрузку.
+`modules/gtklock/info-module.c` declares `module_major_version = 5`,
+`module_minor_version = 0`. The `gtklock` package is 5.0.1 and the binary
+reports 5.0.0. The module has been tested with 5.0.0; compatibility with other
+versions is not claimed.
+**Risk:** after a gtklock update the module may fail to load.
+**Action:** compare `gtklock-module.h` and versions on every update, rebuild and
+verify loading.
 
-### [открыто] Модуль gtklock парсит текстовый вывод niri
+### [open] The gtklock module parses niri text output
 
-`get_keyboard_layout()` разбирает `niri msg keyboard-layouts` вручную; в
-коде есть TODO перейти на `niri msg --json keyboard-layouts`.
-**Риск:** изменение формата вывода niri сломает раскладку на экране
-блокировки.
-**Действие:** при случае переписать на JSON.
+`get_keyboard_layout()` parses `niri msg keyboard-layouts` manually; there is a
+TODO in the code to switch to `niri msg --json keyboard-layouts`.
+**Risk:** a change in niri's output format will break the layout on the lock
+screen.
+**Action:** rewrite it to JSON when possible.
 
-### [низкий] Проверка shell без shellcheck
+### [low] Shell checks without shellcheck
 
-`scripts/check` выполняет `sh -n`/`bash -n`, но не `shellcheck`: локально он
-не установлен, а добавлять пакет без необходимости не хотелось.
-**Риск:** синтаксис проверен, типичные ошибки quoting/локальных переменных —
-нет.
-**Действие:** при случае добавить `shellcheck` в проверки и CI.
+`scripts/check` runs `sh -n`/`bash -n` but not `shellcheck`: it is not installed
+locally, and adding a package without need was undesirable.
+**Risk:** syntax is checked, but typical quoting/local-variable mistakes are
+not.
+**Action:** add `shellcheck` to the checks and CI when possible.
 
-### [открыто] Тема VSCodium требует ручной переустановки
+### [open] The VSCodium theme requires manual reinstallation
 
-`modules/ash-theme/install-theme` собирает VSIX и ставит его через `codium`.
-После изменения `ash-color-theme.json` нужно повторно запустить скрипт;
-`palette-check` проверяет исходник, но не установленное расширение.
-**Действие:** помнить при правках темы; в будущем — проверка версии/хэша.
+`modules/ash-theme/install-theme` builds a VSIX and installs it via `codium`.
+After changing `ash-color-theme.json` the script must be run again;
+`palette-check` checks the source but not the installed extension.
+**Action:** remember this when editing the theme; in the future — check the
+version/hash.
 
 ## Control Center
 
-### [решено] `qs -n` блокировал повторный запуск после Esc
+### [resolved] `qs -n` blocked relaunching after Esc
 
-После завершения Quickshell оставлял stale-каталоги экземпляров в
-`/run/user/1000/quickshell`. Следующий `qs -n` видел их и завершался без окна
-(«An instance of this configuration is already running»), хотя процесс
-пользователя уже не работал. Launcher `scripts/control-center` больше не
-использует `-n`: он ищет окно через `niri msg --json windows`, фокусирует
-существующее или запускает новое. Защита от дублей — проверка окна, а не флаг
-Quickshell.
+After Quickshell exited it left stale instance directories in
+`/run/user/1000/quickshell`. The next `qs -n` saw them and exited without a
+window ("An instance of this configuration is already running"), even though
+the user process was no longer running. The `scripts/control-center` launcher
+no longer uses `-n`: it looks for the window via `niri msg --json windows`,
+focuses an existing one or launches a new one. Duplicate protection is the
+window check, not the Quickshell flag.
 
-### [низкий] Выбор аудиоустройства проверен только на одном устройстве
+### [low] Audio device selection was tested on only one device
 
-На текущей VM один вывод и один вход (`Built-in Audio`). `AudioService`
-проверен на запись громкости, переключение mute и установку
-`preferredDefaultAudioSink/Source` для текущего узла; смена default между
-несколькими устройствами вживую не воспроизводилась.
-**Действие:** при появлении второго sink/source проверить, что выбранное
-устройство становится основным и список обновляет отметку «выбрано».
+The current VM has one output and one input (`Built-in Audio`). `AudioService`
+was tested for writing volume, toggling mute and setting
+`preferredDefaultAudioSink/Source` for the current node; switching the default
+between several devices has not been reproduced live.
+**Action:** when a second sink/source appears, verify that the selected device
+becomes the default and the list updates the "selected" mark.
 
-### [низкий] Wi-Fi в Control Center не проверен вживую
+### [low] Wi-Fi in the Control Center has not been tested live
 
-На текущей VM нет Wi-Fi адаптера (`nmcli` показывает `WIFI-HW missing`).
-Проводная часть `NetworkService` проверена: статус, профиль, скорость, MAC,
-отключение и подключение Ethernet, кнопка «Проверить» и заблокированный
-переключатель Wi-Fi при отсутствии адаптера. Код Wi-Fi — сканирование,
-список сетей, `connect()`, `connectWithPsk()` и обработка `NoSecrets` /
-`WifiClientDisconnected` — написан по API Quickshell, но вживую не
-запускался.
-Ввод пароля реализован для WPA-PSK/WPA2-PSK/SAE; WEP и Enterprise требуют
-профиля NetworkManager и пока не поддерживаются.
-**Действие:** проверить на машине с Wi-Fi или USB-адаптером; до этого считать
-Wi-Fi частью страницы экспериментальной.
+The current VM has no Wi-Fi adapter (`nmcli` shows `WIFI-HW missing`). The wired
+part of `NetworkService` was tested: status, profile, speed, MAC, Ethernet
+disconnect and connect, the *Check* button and the disabled Wi-Fi toggle when no
+adapter is present. The Wi-Fi code — scanning, network list, `connect()`,
+`connectWithPsk()` and handling of `NoSecrets` / `WifiClientDisconnected` — was
+written against the Quickshell API but has not run live.
+Password entry is implemented for WPA-PSK/WPA2-PSK/SAE; WEP and Enterprise
+require a NetworkManager profile and are not supported yet.
+**Action:** test on a machine with Wi-Fi or a USB adapter; until then consider
+the Wi-Fi part of the page experimental.
 
-### [низкий] В странице «Сеть» нет IP, DNS и VPN
+### [low] The *Network* page has no IP, DNS or VPN
 
-`Quickshell.Networking` 0.3.2 отдаёт устройства, сети, состояние, профиль,
-скорость и MAC, но не адреса, DNS и VPN-подключения. Страница показывает
-только то, что есть в API.
-**Действие:** при необходимости добавить адреса через NetworkManager D-Bus
-или отдельный сервис; не вызывать `nmcli` из QML-страницы.
+`Quickshell.Networking` 0.3.2 exposes devices, networks, state, profile, speed
+and MAC, but not addresses, DNS or VPN connections. The page shows only what the
+API provides.
+**Action:** if needed, add addresses via NetworkManager D-Bus or a separate
+service; do not call `nmcli` from a QML page.
 
-### [средний] Настройки дисплея в Control Center не сохраняются
+### [medium] Display settings in the Control Center are not saved
 
-`DisplayService` меняет положение, режим, масштаб и ориентацию через
-`niri msg output`; niri применяет их временно. После перезапуска niri или
-перезагрузки конфигурации значения возвращаются к `config.kdl`.
-**Действие:** при необходимости сохранять настройки в конфиг (отдельный
-сгенерированный include или аккуратная правка `config.kdl`), не из UI.
+`DisplayService` changes position, mode, scale and orientation via
+`niri msg output`; niri applies them temporarily. After niri restarts or the
+configuration is reloaded, the values return to `config.kdl`.
+**Action:** if needed, save settings to the config (a separate generated
+include or a careful edit of `config.kdl`), not from the UI.
 
-### [низкий] Расположение дисплеев проверено на одном реальном выходе
+### [low] Display arrangement was tested on one real output
 
-На VM один выход `Virtual-1` без VRR и физического размера. Смена режима,
-масштаба, ориентации и позиции проверена вживую; схема из двух мониторов и
-подсветка выбора проверены на макете, полноэкранные номера — на реальном
-`Virtual-1`. Перетаскивание мышью и мультимониторный сценарий на реальном
-железе не проверены. Кнопки выключения выхода нет намеренно, чтобы не потерять
-единственный экран.
-**Действие:** проверить перетаскивание, перекрытие и VRR на машине с
-несколькими выходами.
+The VM has one output, `Virtual-1`, without VRR and physical size. Mode, scale,
+orientation and position changes were tested live; the two-monitor diagram and
+selection highlighting were tested on a mockup, and full-screen numbers on the
+real `Virtual-1`. Dragging with the mouse and the multi-monitor scenario on real
+hardware have not been tested. There is intentionally no output-disable button,
+so the only screen cannot be lost.
+**Action:** test dragging, overlap and VRR on a machine with several outputs.
 
-### [открыто] BlueZ не установлен
+### [open] BlueZ is not installed
 
-Пакеты `bluez` и `bluez-utils` отсутствуют, system D-Bus не показывает
-`org.bluez`. Раздел Bluetooth в Control Center — заглушка.
-**Действие:** перед реализацией раздела установить пакеты (с разрешения
-пользователя) и включить `bluetooth.service`, либо оставить раздел
-отключённым.
+The `bluez` and `bluez-utils` packages are absent, and the system D-Bus does not
+expose `org.bluez`. The Bluetooth section in the Control Center is a
+placeholder.
+**Action:** before implementing the section, install the packages (with the
+user's permission) and enable `bluetooth.service`, or leave the section
+disabled.
 
-### [низкий] QML не проверяется в CI
+### [low] QML is not checked in CI
 
-`scripts/check` проверяет палитру, TOML/JSON, синтаксис shell/Python и сборку
-модулей, но не QML: `quickshell` отсутствует в Arch-контейнере CI. Ошибки QML
-ловятся только ручным запуском `qs -c control-center` после изменений.
-**Действие:** добавить контейнер с Quickshell или отдельный smoke-тест на
-машине с Wayland-сессией.
+`scripts/check` checks the palette, TOML/JSON, shell/Python syntax and module
+builds, but not QML: `quickshell` is absent from the CI Arch container. QML
+errors are caught only by manually running `qs -c control-center` after
+changes.
+**Action:** add a container with Quickshell or a separate smoke test on a
+machine with a Wayland session.
 
-## Намеренные странности
+## Intentional oddities
 
-### [намеренно] Fontconfig переопределяет явно запрошенные шрифты
+### [intentional] Fontconfig overrides explicitly requested fonts
 
-Правило `prepend` + `binding="strong"` ставит Departure Mono выше семейства,
-которое запросило приложение. Это сделано для единого оформления; исходные
-семейства остаются в fallback для иконок и эмодзи. Не «чинить» без
-пересмотра решения.
+The `prepend` + `binding="strong"` rule puts Departure Mono above the family
+requested by the application. This is done for a consistent look; original
+families remain in the fallback for icons and emoji. Do not "fix" without
+revisiting the decision.
 
-### [намеренно] Цвета в конфигах продублированы, синхронизация — через checker
+### [intentional] Colors are duplicated in configs, synchronization via the checker
 
-Конфиги остаются нативными: в них обычные hex-значения, а не шаблоны.
-`palette-check` ловит расхождения. Генерация конфигов из палитры отложена.
+Configs remain native: they contain plain hex values, not templates.
+`palette-check` catches discrepancies. Config generation from the palette is
+deferred.
 
-### [намеренно] Смещение календаря на 4px
+### [intentional] Calendar offset by 4px
 
-У `#clock` в Waybar только `margin-left: 8px`, поэтому визуальный центр
-смещён. `CLOCK_OFFSET 8` в `modules/waybar/calendar-popup.c` сдвигает
-центрированный блок на половину значения; `TOP_MARGIN 4` задаёт зазор.
-Не менять одно без другого.
+`#clock` in Waybar only has `margin-left: 8px`, so the visual center is shifted.
+`CLOCK_OFFSET 8` in `modules/waybar/calendar-popup.c` moves the centered block
+by half that value; `TOP_MARGIN 4` sets the gap. Do not change one without the
+other.
 
-### [намеренно] Нет дисплейного менеджера
+### [intentional] No display manager
 
-fish на TTY1 делает `exec niri-session`. Это осознанный минимализм;
-логин и автозапуск завязаны на `XDG_VTNR=1` и `NIRI_AUTOSTART`.
+fish on TTY1 runs `exec niri-session`. This is deliberate minimalism; login and
+autostart depend on `XDG_VTNR=1` and `NIRI_AUTOSTART`.
 
-### [решено] `.ai/` был локальным
+### [resolved] `.ai/` used to be local
 
-Раньше память агента лежала в `.gitignore` и не переносилась на другую
-машину. С 2026-12-12 `.ai/` версионируется в git; источник правды для кода
-по-прежнему репозиторий и git log.
+Previously the agent's memory was in `.gitignore` and did not transfer to
+another machine. Since 2026-12-12 `.ai/` is versioned in git; the source of
+truth for code remains the repository and git log.
 
-### [намеренно] `install.sh` не управляет загрузкой и сервисами
+### [intentional] `install.sh` does not manage boot or services
 
-Скрипт ставит пакеты и конфиги, но не трогает ядро, загрузчик, firmware и
-systemd-сервисы: предполагается уже работающая Arch. Это снижает риск сломать
-загрузку; восстановление снимка пакетов требует отдельной проверки.
+The script installs packages and configs, but does not touch the kernel,
+bootloader, firmware or systemd services: a working Arch is assumed. This
+reduces the risk of breaking boot; restoring a package snapshot requires a
+separate check.
 
-### [намеренно] `--uninstall` не удаляет пакеты и не меняет shell
+### [intentional] `--uninstall` does not remove packages or change the shell
 
-Удаляются stow-ссылки, модуль gtklock и тема `Ash`. Пакеты, login shell, логи
-и резервные копии в `~/.local/state/dotfiles/` остаются; вернуть bash можно
-вручную. Так uninstall не ломает систему и не удаляет данные.
+Stow links, the gtklock module and the `Ash` theme are removed. Packages, the
+login shell, logs and backups in `~/.local/state/dotfiles/` remain; bash can be
+restored manually. This way uninstall does not break the system or delete data.
 
-### [намеренно] `auto` выбирает `vm` только в VirtualBox
+### [intentional] `auto` selects `vm` only in VirtualBox
 
-`vm.txt` содержит `virtualbox-guest-utils`. Для KVM/QEMU нужны другие
-guest-пакеты, поэтому автоматически профиль `vm` не применяется; на другой VM
-его выбирают явно или добавляют свой профиль.
+`vm.txt` contains `virtualbox-guest-utils`. KVM/QEMU needs other guest packages,
+so the `vm` profile is not applied automatically; on another VM it is selected
+explicitly or a custom profile is added.
 
-## Низкий приоритет
+## Low priority
 
-### [решено] `fish_variables` подключался симлинком
+### [resolved] `fish_variables` was linked as a symlink
 
-Раньше файл генерировался fish, игнорировался git, но stow создавал на него
-ссылку, и состояние попадало в рабочее дерево. С 2026-12-13 он исключён через
-`configs/fish/.stow-local-ignore`; на текущей машине ссылка заменена обычным
-файлом. На старых установках, где ссылка ещё осталась, stow её больше не
-удалит — замените вручную, сохранив содержимое.
+Previously the file was generated by fish and ignored by git, but stow created a
+link to it, and state leaked into the working tree. Since 2026-12-13 it is
+excluded via `configs/fish/.stow-local-ignore`; on the current machine the link
+was replaced with a regular file. On older installations where the link still
+exists, stow will no longer remove it — replace it manually, preserving the
+contents.
 
-### [решено] `vscodium-bin` дублировался в списках
+### [resolved] `vscodium-bin` was duplicated in the lists
 
-В профилях установщика разделено: `waybar-git` — в `aur.txt`, `vscodium-bin` —
-в `optional-aur.txt`. Снимок `aur-packages.txt` тоже содержит `vscodium-bin`,
-но установщик его не читает; для ручной установки это безвредно.
+In the installer profiles it is split: `waybar-git` — in `aur.txt`,
+`vscodium-bin` — in `optional-aur.txt`. The `aur-packages.txt` snapshot also
+contains `vscodium-bin`, but the installer does not read it; this is harmless for
+manual installation.
 
-### [низкий] Снимки пакетов отражают текущую VM
+### [low] Package snapshots reflect the current VM
 
-`packages.txt` и `aur-packages.txt` содержат `linux`, `linux-firmware`, `grub`,
-`efibootmgr`, `btrfs-progs`, `virtualbox-guest-utils`. Установщик использует
-профили и их не читает, но при ручном восстановлении снимка проверьте
-аппаратно-зависимые пакеты.
+`packages.txt` and `aur-packages.txt` contain `linux`, `linux-firmware`, `grub`,
+`efibootmgr`, `btrfs-progs`, `virtualbox-guest-utils`. The installer uses
+profiles and does not read them, but when restoring a snapshot manually, check
+hardware-dependent packages.
 
-### [низкий] Абсолютные пути к иконкам nwg-bar
+### [low] Absolute icon paths in nwg-bar
 
-`configs/nwg-bar/.config/nwg-bar/bar.json` ссылается на
-`/usr/share/nwg-bar/images/*.svg`. Путь системный, не домашний, но зависит от
-пакета nwg-bar. При переносе на другую версию проверить наличие файлов.
+`configs/nwg-bar/.config/nwg-bar/bar.json` references
+`/usr/share/nwg-bar/images/*.svg`. The path is system-wide, not a home path, but
+it depends on the nwg-bar package. When moving to another version, verify that
+the files exist.
 
-## Открытые вопросы
+## Open questions
 
-- [?] Нужен ли CI smoke-тест `install.sh --dry-run` от непривилегированного
-  пользователя, или достаточно `bash -n` в `scripts/check`?
-- [?] Нужен ли отдельный модуль профиля питания, если проект вернётся на
-  ноутбук с поддержкой `power-profiles-daemon`?
+- [?] Is a CI smoke test of `install.sh --dry-run` from an unprivileged user
+  needed, or is `bash -n` in `scripts/check` enough?
+- [?] Is a separate power profile module needed if the project returns to a
+  laptop with `power-profiles-daemon` support?

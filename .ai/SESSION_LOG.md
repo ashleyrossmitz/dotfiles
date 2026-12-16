@@ -1,6 +1,29 @@
-# Журнал сессий
+# Session log
 
-Новые записи сверху. В каждой: цель, сделано, что не закончено, следующий шаг.
+New entries on top. Each entry: goal, done, unfinished, next step.
+
+## 2026-12-16 — repository fully translated to English
+
+**Goal:** remove all Russian from `~/dotfiles` outside the OpenCode chat.
+
+**Done:**
+- Translated six `.ai` documents: `ARCHITECTURE.md`, `CONTEXT.md`,
+  `DECISIONS.md`, `KNOWN_ISSUES.md`, `ROADMAP.md` and `SESSION_LOG.md`.
+- Translated `PALETTE.md` and the section headings in `scripts/palette-check`
+  together, so the checker still parses the tables.
+- Translated comments in the Alacritty, Fontconfig, Fuzzel, gtklock, nwg-bar,
+  Waybar and niri configs and in the Waybar calendar, plus the gtklock module
+  comment.
+- Translated the package profile comments under `packages/` and the
+  `palette.toml` comments.
+- `grep` finds no Cyrillic in text files and no non-ASCII file names;
+  `./scripts/check`, `niri validate` and `git diff --check` pass.
+
+**Remaining:**
+- No known Russian text remains in the repository.
+
+**Next step:**
+- Continue with Personalization or Bluetooth (after installing BlueZ).
 
 ## 2026-12-16 — Control Center: square controls
 
@@ -48,417 +71,421 @@ new project work to English.
 **Next step:**
 - Continue with Personalization or Bluetooth (after installing BlueZ).
 
-## 2026-12-16 — Control Center: номера дисплеев на физических мониторах
+## 2026-12-16 — Control Center: display numbers on physical monitors
 
-**Цель:** довести «Идентифицировать» до поведения Windows: крупные номера
-на самих мониторах, а не только на схеме.
+**Goal:** bring *Identify* to Windows behavior: large numbers on the monitors
+themselves, not just on the diagram.
 
-**Сделано:**
-- `DisplayService` хранит состояние `identifying` и сбрасывает его через
-  2,2 секунды; кнопка на странице и подсветка схемы используют его.
-- Новый `ui/DisplayIdentifyOverlay.qml` создаёт на каждом физическом
-  мониторе полноэкранный `PanelWindow` с крупным номером и именем выхода.
-- Оверлей не забирает фокус, игнорирует исключения раскладки и исчезает
-  вместе с флагом сервиса.
-- Проверено на реальном `Virtual-1`: номер и подпись отрисовались по центру
-  монитора, конфигурация загружается без ошибок.
-- README, `.ai/ARCHITECTURE.md`, `CONTEXT.md` и `KNOWN_ISSUES.md` обновлены.
+**Done:**
+- `DisplayService` keeps an `identifying` state and resets it after
+  2.2 seconds; the page button and the diagram highlight use it.
+- New `ui/DisplayIdentifyOverlay.qml` creates a full-screen `PanelWindow`
+  with a large number and output name on each physical monitor.
+- The overlay does not take focus, ignores layout exceptions and disappears
+  with the service flag.
+- Tested on the real `Virtual-1`: the number and label rendered in the center
+  of the monitor, and the configuration loads without errors.
+- README, `.ai/ARCHITECTURE.md`, `CONTEXT.md` and `KNOWN_ISSUES.md` updated.
 
-**Не закончено / ограничения:**
-- Одновременный оверлей на нескольких мониторах не проверен на реальном
-  железе: на VM один выход.
+**Unfinished / limitations:**
+- A simultaneous overlay on several monitors has not been tested on real
+  hardware: the VM has one output.
 
-**Следующий шаг:**
-- Проверить оверлей на машине с несколькими мониторами, затем перейти к
-  «Персонализации» или Bluetooth после установки BlueZ.
+**Next step:**
+- Test the overlay on a machine with several monitors, then move on to
+  *Personalization* or Bluetooth after installing BlueZ.
 
-## 2026-12-15 — Control Center: интерактивное расположение экранов
+## 2026-12-15 — Control Center: interactive screen arrangement
 
-**Цель:** добавить на страницу «Дисплей» схему мониторов как в Windows:
-перетаскивание, выбор, номера, идентификация и явное применение позиций.
+**Goal:** add a Windows-like monitor diagram to the *Display* page: dragging,
+selection, numbers, identification and explicit application of positions.
 
-**Сделано:**
-- `DisplayService` теперь отдаёт логические `x`, `y`, `width`, `height`
-  каждого выхода и применяет позиции через `niri msg output <OUTPUT>
+**Done:**
+- `DisplayService` now exposes the logical `x`, `y`, `width`, `height` of
+  each output and applies positions via `niri msg output <OUTPUT>
   position set <X> <Y>`.
-- Позиции применяются пакетно: сервис держит очередь команд, отправляет их
-  последовательно и перечитывает выходы только после последней. Ошибка niri
-  останавливает очередь, сохраняется после обновления и показывается на
-  странице.
-- Новый `ui/DisplayLayoutCard.qml`: схема всегда видна сверху. Мониторы
-  рисуются в едином масштабе, перетаскиваются зажатой кнопкой, прилипают к
-  краям других выходов. Кнопки «Идентифицировать» и «Применить»; вторая
-  активируется только при изменениях.
-- Выбор монитора кликом: акцентная рамка на схеме, подсветка при наведении,
-  номер и настройки выбранного монитора ниже. Раньше все карточки выводились
-  подряд.
-- Новый `ui/PushButton.qml` для обычных и основных кнопок.
-- Проверено вживую: `applyPositions` меняет позицию `Virtual-1` (`0,0` →
-  `160,120` → `0,0`), очередь не ломает смену масштаба, ошибка niri остаётся
-  видимой после refresh. Схема из двух мониторов, выбор, перетаскивание через
-  `setDraft` и идентификация проверены на макете; `setDraft` + `apply`
-  применены к реальному выходу и восстановлены.
+- Positions are applied in a batch: the service keeps a command queue, sends
+  them sequentially and re-reads outputs only after the last one. A niri error
+  stops the queue, persists after refresh and is shown on the page.
+- New `ui/DisplayLayoutCard.qml`: the diagram is always visible on top.
+  Monitors are drawn at a shared scale, dragged with the button held and snap
+  to the edges of other outputs. *Identify* and *Apply* buttons; the latter is
+  enabled only when there are changes.
+- Monitor selection by click: accent border on the diagram, hover highlight,
+  number and settings of the selected monitor below. Previously all cards were
+  output in a row.
+- New `ui/PushButton.qml` for regular and primary buttons.
+- Tested live: `applyPositions` changes the position of `Virtual-1` (`0,0` →
+  `160,120` → `0,0`), the queue does not break scale changes, and a niri error
+  remains visible after refresh. The two-monitor diagram, selection, dragging
+  via `setDraft` and identification were tested on a mockup; `setDraft` +
+  `apply` were applied to the real output and restored.
 - README, `.ai/ARCHITECTURE.md`, `CONTEXT.md`, `DECISIONS.md`,
-  `KNOWN_ISSUES.md` и `ROADMAP.md` обновлены.
-- `./scripts/check`, `niri validate` и `git diff --check` проходят.
+  `KNOWN_ISSUES.md` and `ROADMAP.md` updated.
+- `./scripts/check`, `niri validate` and `git diff --check` pass.
 
-**Не закончено / ограничения:**
-- На VM один реальный выход: перетаскивание мышью и мультимониторный сценарий
-  проверены только программно/на макете.
-- Изменения положения, как и режима, временные и не сохраняются в `config.kdl`.
-- QML по-прежнему не проверяется в CI.
-- Bluetooth остаётся заглушкой: BlueZ не установлен.
+**Unfinished / limitations:**
+- The VM has one real output: mouse dragging and the multi-monitor scenario
+  were tested only programmatically/on a mockup.
+- Position changes, like mode changes, are temporary and are not saved to
+  `config.kdl`.
+- QML is still not checked in CI.
+- Bluetooth remains a placeholder: BlueZ is not installed.
 
-**Следующий шаг:**
-- Проверить схему на машине с несколькими мониторами, затем перейти к
-  «Персонализации» или Bluetooth после установки BlueZ.
+**Next step:**
+- Test the diagram on a machine with several monitors, then move on to
+  *Personalization* or Bluetooth after installing BlueZ.
 
-## 2026-12-15 — Control Center: страница «Дисплей»
+## 2026-12-15 — Control Center: *Display* page
 
-**Цель:** сделать четвёртый рабочий раздел Control Center поверх JSON IPC
-niri, не вызывая `niri msg` из UI.
+**Goal:** make the fourth working Control Center section on top of niri JSON
+IPC without calling `niri msg` from the UI.
 
-**Сделано:**
-- `services/DisplayService.qml` (singleton): получает выходы через
-  `niri msg --json outputs`, разбирает режимы, текущий режим, логический
-  размер, масштаб, ориентацию и VRR; применяет изменения через
-  `niri msg output`.
-- Разрешения сгруппированы по `width × height`; частота выбирается из
-  режимов текущего разрешения, при смене разрешения сохраняется текущая
-  частота, если она доступна.
-- `ui/DisplayPage.qml`, `ui/DisplayOutputCard.qml` и `ui/ChoiceList.qml`:
-  карточка на каждый монитор, раскрывающиеся списки разрешения, частоты,
-  масштаба и ориентации, переключатель VRR и сведения о мониторе. Список
-  разрешений прокручивается внутри карточки.
-- `DisplayService.refresh()` вызывается при старте окна и после каждого
-  применения настройки; ошибки niri показываются на странице.
-- Подключена страница для индекса 1; подзаголовок и возможности раздела
-  обновлены.
-- Проверено вживую: смена масштаба `1 → 1.25 → 1`, ориентации
-  `normal → 90 → normal` и разрешения `1920x955 → 1920x1080 → 1920x955`,
-  исходное состояние восстановлено. Проверены сообщение об ошибке niri и
-  загрузка страницы в реальном окне.
+**Done:**
+- `services/DisplayService.qml` (singleton): obtains outputs via
+  `niri msg --json outputs`, parses modes, the current mode, logical size,
+  scale, orientation and VRR; applies changes via `niri msg output`.
+- Resolutions are grouped by `width × height`; the refresh rate is selected
+  from the modes of the current resolution; when the resolution changes, the
+  current refresh rate is kept if available.
+- `ui/DisplayPage.qml`, `ui/DisplayOutputCard.qml` and `ui/ChoiceList.qml`:
+  a card per monitor, expandable lists of resolution, refresh rate, scale and
+  orientation, a VRR toggle and monitor details. The resolution list scrolls
+  inside the card.
+- `DisplayService.refresh()` is called at window startup and after each
+  settings application; niri errors are shown on the page.
+- The page is wired for index 1; the section subtitle and features were
+  updated.
+- Tested live: scale `1 → 1.25 → 1`, orientation `normal → 90 → normal` and
+  resolution `1920x955 → 1920x1080 → 1920x955`, the original state restored.
+  The niri error message and page loading in the real window were checked.
 - README, `.ai/ARCHITECTURE.md`, `CONTEXT.md`, `DECISIONS.md`,
-  `KNOWN_ISSUES.md` и `ROADMAP.md` обновлены.
-- `./scripts/check`, `niri validate` и `git diff --check` проходят.
+  `KNOWN_ISSUES.md` and `ROADMAP.md` updated.
+- `./scripts/check`, `niri validate` and `git diff --check` pass.
 
-**Не закончено / ограничения:**
-- На VM один выход `Virtual-1` без VRR и физического размера; несколько
-  мониторов и VRR не проверены.
-- Изменения дисплея временные: niri не сохраняет их в `config.kdl`.
-- QML по-прежнему не проверяется в CI.
-- Bluetooth остаётся заглушкой: BlueZ не установлен.
+**Unfinished / limitations:**
+- The VM has one output, `Virtual-1`, without VRR and physical size; several
+  monitors and VRR have not been tested.
+- Display changes are temporary: niri does not save them to `config.kdl`.
+- QML is still not checked in CI.
+- Bluetooth remains a placeholder: BlueZ is not installed.
 
-**Следующий шаг:**
-- Персонализация или Bluetooth после установки BlueZ с разрешения
-  пользователя.
+**Next step:**
+- Personalization or Bluetooth after installing BlueZ with the user's
+  permission.
 
-## 2026-12-14 — Control Center: страница «Сеть»
+## 2026-12-14 — Control Center: *Network* page
 
-**Цель:** сделать третий рабочий раздел Control Center на нативном
-NetworkManager API Quickshell, не вызывая `nmcli` из UI.
+**Goal:** make the third working Control Center section on Quickshell's native
+NetworkManager API without calling `nmcli` from the UI.
 
-**Сделано:**
-- `services/NetworkService.qml` (singleton): состояние подключения и проверка
-  связи, Ethernet-устройства, профиль, скорость и MAC, включение Wi-Fi, список
-  сетей с сортировкой, подключение/отключение и ввод PSK.
-- `NetworkService.warmUp()` вызывается из `ControlCenterContent`: бэкенд
-  NetworkManager создаётся лениво, без прогрева страница первые секунды пуста.
-- Wi-Fi сканируется только при открытой странице (`scanRequested`).
-- `ui/NetworkPage.qml`: карточки «Состояние сети», «Проводная сеть» и
-  «Wi-Fi-сети»; новые компоненты `NetworkRow`, `ActionRow`, `TextButton` и
+**Done:**
+- `services/NetworkService.qml` (singleton): connection state and connectivity
+  check, Ethernet devices, profile, speed and MAC, Wi-Fi enable, sorted network
+  list, connect/disconnect and PSK entry.
+- `NetworkService.warmUp()` is called from `ControlCenterContent`: the
+  NetworkManager backend is created lazily; without warm-up the page is empty
+  for the first seconds.
+- Wi-Fi scans only while the page is open (`scanRequested`).
+- `ui/NetworkPage.qml`: *Network status*, *Wired network* and *Wi-Fi networks*
+  cards; new components `NetworkRow`, `ActionRow`, `TextButton` and
   `PasswordPrompt`.
-- Пароль для новых WPA-PSK/WPA2-PSK/SAE сетей запрашивается сразу, для
-  сохранённых — после `NoSecrets` или `WifiClientDisconnected` (так
-  NetworkManager сообщает о неверном PSK); форма появляется под выбранной
-  строкой. Открытые сети подключаются без пароля, WEP и Enterprise требуют
-  готового профиля.
-- Кнопка «Проверить» показывает «Проверка…» на время запроса: результат может
-  не измениться, и без индикатора клик выглядел как no-op.
-- Исправлена ошибка делегата: `required property var modelData` внутри
-  `NetworkRow` не инициализировался; теперь используется `modelData` делегата.
-- Подключена страница для индекса 4; подзаголовок и возможности раздела
-  обновлены (VPN убран — `Quickshell.Networking` его не предоставляет).
-- Проверено вживую: статус, Ethernet-профиль, скорость, MAC, отключение и
-  подключение `enp0s3`, «Проверить», заблокированный Wi-Fi при отсутствии
-  адаптера. Wi-Fi-строки и форма пароля проверены на тестовых данных:
-  сортировка, подписи безопасности, уровень сигнала, «сохранено»,
-  «нужен профиль» и inline-пароль.
+- The password for new WPA-PSK/WPA2-PSK/SAE networks is requested immediately,
+  and for saved ones after `NoSecrets` or `WifiClientDisconnected` (that is how
+  NetworkManager reports a wrong PSK); the form appears under the selected row.
+  Open networks connect without a password; WEP and Enterprise require a ready
+  profile.
+- The *Check* button shows "Checking…" during the request: the result may not
+  change, and without an indicator the click looked like a no-op.
+- Fixed a delegate bug: `required property var modelData` inside `NetworkRow`
+  was not initialized; the delegate's `modelData` is now used.
+- The page is wired for index 4; the subtitle and features were updated (VPN
+  removed — `Quickshell.Networking` does not provide it).
+- Tested live: status, Ethernet profile, speed, MAC, disconnect and connect of
+  `enp0s3`, *Check*, disabled Wi-Fi when no adapter is present. Wi-Fi rows and
+  the password form were tested with test data: sorting, security labels,
+  signal level, "saved", "profile required" and the inline password.
 - README, `.ai/ARCHITECTURE.md`, `CONTEXT.md`, `DECISIONS.md`,
-  `KNOWN_ISSUES.md` и `ROADMAP.md` обновлены.
-- `./scripts/check`, `niri validate` и `git diff --check` проходят.
-- Коммит `4f459db feat(control-center): add network page with NetworkManager
+  `KNOWN_ISSUES.md` and `ROADMAP.md` updated.
+- `./scripts/check`, `niri validate` and `git diff --check` pass.
+- Commit `4f459db feat(control-center): add network page with NetworkManager
   service`.
 
-**Не закончено / ограничения:**
-- Wi-Fi не проверен на реальном адаптере: на VM его нет.
-- `Quickshell.Networking` не отдаёт IP, DNS и VPN; страница показывает только
-  доступные API поля.
-- QML по-прежнему не проверяется в CI.
-- Bluetooth остаётся заглушкой: BlueZ не установлен.
+**Unfinished / limitations:**
+- Wi-Fi has not been tested on a real adapter: the VM does not have one.
+- `Quickshell.Networking` does not expose IP, DNS or VPN; the page shows only
+  the available API fields.
+- QML is still not checked in CI.
+- Bluetooth remains a placeholder: BlueZ is not installed.
 
-**Следующий шаг:**
-- Bluetooth после установки BlueZ с разрешения пользователя, затем Display
-  поверх niri IPC.
+**Next step:**
+- Bluetooth after installing BlueZ with the user's permission, then Display on
+  top of niri IPC.
 
-## 2026-12-14 — Control Center: страница «Звук»
+## 2026-12-14 — Control Center: *Sound* page
 
-**Цель:** сделать второй рабочий раздел Control Center на нативном PipeWire
-API Quickshell, не вызывая `wpctl`/`pactl` из UI.
+**Goal:** make the second working Control Center section on Quickshell's native
+PipeWire API without calling `wpctl`/`pactl` from the UI.
 
-**Сделано:**
-- `services/AudioService.qml` (singleton): default sink/source, списки
-  устройств вывода/ввода, громкость, mute и выбор основного устройства через
+**Done:**
+- `services/AudioService.qml` (singleton): default sink/source, output/input
+  device lists, volume, mute and default device selection via
   `Pipewire.preferredDefaultAudioSink/Source`.
-- Текущие default-узлы удерживаются в `PwObjectTracker`: без привязки
-  `PwNode` остаётся `ready=false`, а `audio.volume/muted/volumes` пустыми.
-- `ui/SoundPage.qml`: карточки «Вывод звука», «Устройства вывода»,
-  «Ввод звука» и «Устройства ввода»; `ControlCenterContent` загружает её для
-  индекса 2.
-- Новые компоненты `VolumeControl`, `ToggleSwitch`, `DeviceRow`;
-  `services/qmldir` регистрирует `AudioService`.
-- Первая версия слайдера на `QtQuick.Controls.Slider` не перетаскивалась
-  внутри `Flickable`: клик менял громкость, а drag перехватывался прокруткой.
-  `VolumeControl` заменён на собственный слайдер с
+- Current default nodes are held in `PwObjectTracker`: without binding,
+  `PwNode` stays `ready=false` and `audio.volume/muted/volumes` are empty.
+- `ui/SoundPage.qml`: *Audio output*, *Output devices*, *Audio input* and
+  *Input devices* cards; `ControlCenterContent` loads it for index 2.
+- New components `VolumeControl`, `ToggleSwitch`, `DeviceRow`;
+  `services/qmldir` registers `AudioService`.
+- The first slider version on `QtQuick.Controls.Slider` did not drag inside a
+  `Flickable`: a click changed volume, but drag was intercepted by scrolling.
+  `VolumeControl` was replaced with a custom slider with
   `MouseArea.preventStealing: true`.
-- Проверено вживую на VM: оба ползунка плавно перетаскиваются после фикса,
-  mute, списки устройств и отметка «выбрано» работают; значения совпадают с
-  `wpctl` (вывод 60–61 %, микрофон 100 %).
-- `stow --restow quickshell` понадобился для новых файлов: stow создаёт
-  ссылки на файлы, а не на каталог целиком.
+- Tested live on the VM: both sliders drag smoothly after the fix, mute,
+  device lists and the "selected" mark work; values match `wpctl` (output
+  60–61%, microphone 100%).
+- `stow --restow quickshell` was needed for new files: stow creates links to
+  files, not to the directory as a whole.
 - README, `.ai/ARCHITECTURE.md`, `CONTEXT.md`, `DECISIONS.md`,
-  `KNOWN_ISSUES.md` и `ROADMAP.md` обновлены.
-- `./scripts/check`, `niri validate` и `git diff --check` проходят.
-- Коммит `b79d893 feat(control-center): add sound page with PipeWire service`.
+  `KNOWN_ISSUES.md` and `ROADMAP.md` updated.
+- `./scripts/check`, `niri validate` and `git diff --check` pass.
+- Commit `b79d893 feat(control-center): add sound page with PipeWire service`.
 
-**Не закончено / ограничения:**
-- На VM по одному sink/source: переключение default между несколькими
-  устройствами вживую не проверялось.
-- QML по-прежнему не проверяется в CI.
-- Bluetooth остаётся заглушкой: BlueZ не установлен.
+**Unfinished / limitations:**
+- The VM has one sink/source each: switching the default between several
+  devices has not been tested live.
+- QML is still not checked in CI.
+- Bluetooth remains a placeholder: BlueZ is not installed.
 
-**Следующий шаг:**
-- `NetworkService` и страница «Сеть» на `Quickshell.Networking`, затем
-  Bluetooth (после установки BlueZ с разрешения) и Display поверх niri IPC.
+**Next step:**
+- `NetworkService` and the *Network* page on `Quickshell.Networking`, then
+  Bluetooth (after installing BlueZ with permission) and Display on top of
+  niri IPC.
 
-## 2026-12-13 — Control Center: каркас и страница «Система»
+## 2026-12-13 — Control Center: skeleton and *System* page
 
-**Цель:** начать Control Center на Quickshell + QML: окно, навигация по всем
-разделам, тема Ash и первый вертикальный срез без рискованных системных
-изменений.
+**Goal:** start the Control Center on Quickshell + QML: window, navigation
+across all sections, Ash theme and the first vertical slice without risky
+system changes.
 
-**Сделано:**
-- `packages/profiles/desktop.txt`: добавлен `quickshell`; пакет также внесён в
-  снимок `packages/packages.txt`, README (состав, stow, зависимости).
+**Done:**
+- `packages/profiles/desktop.txt`: added `quickshell`; the package is also in
+  the `packages/packages.txt` snapshot and the README (contents, stow,
+  dependencies).
 - `configs/quickshell/.config/quickshell/control-center/`: `shell.qml`,
-  `theme/Theme.qml` (цвета из `palette.toml`, Departure Mono), `ui/` (Sidebar,
-  NavItem, PageHeader, SettingsCard, InfoRow, Divider, SystemPage,
+  `theme/Theme.qml` (colors from `palette.toml`, Departure Mono), `ui/`
+  (Sidebar, NavItem, PageHeader, SettingsCard, InfoRow, Divider, SystemPage,
   PlaceholderPage, ControlCenterContent), `services/SystemService.qml`.
-- `SystemService` читает `/etc/os-release`, `/proc` и `niri --version`, считает
-  uptime. Страница «Система» показывает устройство, ОС и сеанс; остальные
-  11 разделов — заглушки с планируемыми сервисами и возможностями.
-- Sidebar: 12 разделов с иконками, активный пункт и hover-подсветка.
-- `configs/niri/.../config.kdl`: `Mod+Shift+S` вызывает
-  `scripts/control-center`; `Esc` закрывает окно.
-- `scripts/control-center`: ищет окно `Ash Control Center` через
-  `niri msg --json windows`, фокусирует существующее или запускает
+- `SystemService` reads `/etc/os-release`, `/proc` and `niri --version`,
+  calculates uptime. The *System* page shows device, OS and session; the other
+  11 sections are placeholders with planned services and features.
+- Sidebar: 12 sections with icons, active item and hover highlight.
+- `configs/niri/.../config.kdl`: `Mod+Shift+S` runs `scripts/control-center`;
+  `Esc` closes the window.
+- `scripts/control-center`: looks for the `Ash Control Center` window via
+  `niri msg --json windows`, focuses an existing one or launches
   `qs -c control-center`.
-- `scripts/check`: добавлен `sh -n scripts/control-center`;
-  `scripts/palette-check`: `Theme.qml` включён в проверяемые файлы.
-- README: раздел «Control Center» с архитектурой UI/Service/System, запуском,
-  Esc и фокусом существующего окна.
-- Проверено вживую на VM: окно, навигация, данные, hover, «Версия ОС» =
-  `rolling`, Esc, повторный `Mod+Shift+S` без дублей; `./scripts/check`,
-  `niri validate` и `git diff --check` проходят.
-- `quickshell` 0.3.2 установлен из `extra` с разрешения пользователя;
-  подтянут Qt 6.12.1.
-- Коммиты: `7ea1b9a feat(control-center): add Quickshell settings shell with
-  system page`; запись в памяти — отдельным коммитом.
+- `scripts/check`: added `sh -n scripts/control-center`;
+  `scripts/palette-check`: `Theme.qml` added to the checked files.
+- README: "Control Center" section with UI/Service/System architecture,
+  launch, Esc and focusing the existing window.
+- Tested live on the VM: window, navigation, data, hover, "OS version" =
+  `rolling`, Esc, pressing `Mod+Shift+S` again without duplicates;
+  `./scripts/check`, `niri validate` and `git diff --check` pass.
+- `quickshell` 0.3.2 installed from `extra` with the user's permission;
+  Qt 6.12.1 pulled in.
+- Commits: `7ea1b9a feat(control-center): add Quickshell settings shell with
+  system page`; the memory entry as a separate commit.
 
-**Не закончено / ограничения:**
-- `extra/quickshell` собран против Qt 6.12.0, система на Qt 6.12.1: при запуске
-  печатается предупреждение о возможных падениях. Нужна пересборка пакета или
-  `quickshell-git`.
-- QML не проверяется в CI: Quickshell отсутствует в Arch-контейнере.
-- BlueZ/`bluez-utils` не установлены, раздел Bluetooth остаётся заглушкой.
-- Реализована только страница «Система».
+**Unfinished / limitations:**
+- `extra/quickshell` is built against Qt 6.12.0 while the system is on
+  Qt 6.12.1: a crash warning is printed at launch. A package rebuild or
+  `quickshell-git` is needed.
+- QML is not checked in CI: Quickshell is absent from the Arch container.
+- BlueZ/`bluez-utils` are not installed, the Bluetooth section remains a
+  placeholder.
+- Only the *System* page is implemented.
 
-**Следующий шаг:**
-- `AudioService` на `Quickshell.Services.Pipewire`: устройства вывода,
-  громкость, mute и микрофон. Затем NetworkService, BluetoothService и
-  DisplayService поверх niri IPC.
+**Next step:**
+- `AudioService` on `Quickshell.Services.Pipewire`: output devices, volume,
+  mute and microphone. Then NetworkService, BluetoothService and
+  DisplayService on top of niri IPC.
 
-## 2026-12-13 — вывод установщика переведён на английский
+## 2026-12-13 — installer output translated to English
 
-**Цель:** убрать битые глифы в TTY: консольный шрифт по умолчанию не содержит
-кириллицы, поэтому русские заголовки установщика отображались повреждёнными.
+**Goal:** remove broken glyphs in the TTY: the default console font has no
+Cyrillic, so Russian installer headings were rendered corrupted.
 
-**Сделано:**
-- `install.sh`, `scripts/check`, `scripts/palette-check` и
-  `modules/ash-theme/install-theme`: все пользовательские сообщения и справка
-  переведены на английский; комментарии в установщике тоже.
-- `scripts/check`: шаг «Installer output» запрещает non-ASCII в `install.sh`,
-  `scripts/check` и `install-theme`, чтобы регрессия не прошла CI.
-- `show_plan` явно пишет, что необязательные пакеты (включая VSCodium) не
-  включены, и подсказывает `--with optional`.
-- При отсутствии `codium` сообщение подсказывает optional; для VirtualBox
-  добавлены подсказка про View → Auto-resize Guest Display и предупреждение,
-  если `vboxservice` не активен.
-- README: отмечено, почему вывод установщика на английском.
-- Проверены `bash -n install.sh`, `./scripts/check`, dry-run `vm`, `--help` и
-  сообщения об ошибках; `git diff --check` чист.
-- Коммит `2faed65 fix(install): output English and clarify VM setup`.
+**Done:**
+- `install.sh`, `scripts/check`, `scripts/palette-check` and
+  `modules/ash-theme/install-theme`: all user messages and help translated to
+  English; comments in the installer too.
+- `scripts/check`: the "Installer output" step forbids non-ASCII in
+  `install.sh`, `scripts/check` and `install-theme` so the regression cannot
+  pass CI.
+- `show_plan` explicitly states that optional packages (including VSCodium)
+  are not included and suggests `--with optional`.
+- When `codium` is absent, the message suggests optional; for VirtualBox, a
+  hint about View → Auto-resize Guest Display and a warning if `vboxservice`
+  is not active were added.
+- README: notes why installer output is English.
+- Tested `bash -n install.sh`, `./scripts/check`, dry-run `vm`, `--help` and
+  error messages; `git diff --check` clean.
+- Commit `2faed65 fix(install): output English and clarify VM setup`.
 
-**Не закончено:**
-- Реальная установка после перевода не повторялась; логика не менялась,
-  кроме новых подсказок.
+**Unfinished:**
+- A real installation after the translation has not been repeated; the logic
+  is unchanged except for the new hints.
 
-**Следующий шаг:**
-- При следующем запуске на VM убедиться, что в TTY нет битых символов, и
-  проверить авторазмер экрана при включённом Auto-resize Guest Display.
+**Next step:**
+- On the next VM run, verify there are no broken characters in the TTY and
+  check auto-resize with Auto-resize Guest Display enabled.
 
-## 2026-12-13 — установщик и профили пакетов
+## 2026-12-13 — installer and package profiles
 
-**Цель:** автоматизировать установку dotfiles и разложить зависимости по
-профилям, не привязывая установщик к снимку текущей машины.
+**Goal:** automate dotfiles installation and split dependencies into profiles
+without tying the installer to the current machine snapshot.
 
-**Сделано:**
+**Done:**
 - `packages/profiles/`: `core`, `desktop`, `vm`, `laptop`, `optional`,
-  `optional-aur`, `aur`; `desktop`/`vm`/`laptop` складываются из `core`;
-  `auto` выбирает `vm` только в VirtualBox (`oracle`), иначе `desktop`.
-- `install.sh`: идемпотентные этапы `packages`/`aur`/`stow`/`shell`/`fonts`/
-  `modules`/`theme`/`verify`, `--dry-run`, `--skip`, `--with optional`,
-  `--backup-conflicts`, `--uninstall`, `--verify-only`, `--yes`, логи и lock
-  в `~/.local/state/dotfiles/`.
-- stow: `--no-folding --restow`, конфликты по умолчанию останавливают
-  установку; backup сохраняет файлы в state-каталог. `--adopt` не используется.
-- `--uninstall` удаляет ссылки, модуль gtklock и тему `Ash`, но не пакеты и
-  не login shell. Модуль ставится только при совместимой версии gtklock;
-  тема — только если найден `codium`.
-- README: структура, быстрый старт, профили, состав пакетов, проверки,
-  обновление; `packages/optional-packages.txt` синхронизирован с профилями.
-- `scripts/check` проверяет `bash -n install.sh`.
-- `fish_variables` исключён из stow через `configs/fish/.stow-local-ignore`;
-  существующая ссылка на текущей машине заменена обычным файлом.
-- Проверены `bash -n`, `--help`, dry-run `core`/`vm`/`laptop`/`optional`,
-  dry-run без `stow` и без AUR-помощника, повторная установка в temp-HOME,
-  `--uninstall`, конфликт без backup и с `--backup-conflicts`, `--verify-only`,
-  некорректные аргументы, `scripts/check`, `niri validate`, stow dry-run и
-  `git diff --check`. Пакеты, `sudo`, `chsh`, модуль и тема в тестах не
-  устанавливались.
-- Коммиты `e54a0ed feat: add installer with package profiles` и
-  `3018c2b feat(niri): bind Mod+B to Firefox`; документация обновлена
-  отдельным коммитом.
+  `optional-aur`, `aur`; `desktop`/`vm`/`laptop` compose from `core`; `auto`
+  selects `vm` only in VirtualBox (`oracle`), otherwise `desktop`.
+- `install.sh`: idempotent stages
+  `packages`/`aur`/`stow`/`shell`/`fonts`/`modules`/`theme`/`verify`,
+  `--dry-run`, `--skip`, `--with optional`, `--backup-conflicts`,
+  `--uninstall`, `--verify-only`, `--yes`, logs and lock in
+  `~/.local/state/dotfiles/`.
+- stow: `--no-folding --restow`, conflicts stop the installation by default;
+  backup saves files to the state directory. `--adopt` is not used.
+- `--uninstall` removes links, the gtklock module and the `Ash` theme, but not
+  packages or the login shell. The module is installed only with a compatible
+  gtklock version; the theme only if `codium` is found.
+- README: structure, quick start, profiles, package contents, checks, update;
+  `packages/optional-packages.txt` synchronized with the profiles.
+- `scripts/check` validates `bash -n install.sh`.
+- `fish_variables` excluded from stow via
+  `configs/fish/.stow-local-ignore`; the existing link on the current machine
+  was replaced with a regular file.
+- Tested `bash -n`, `--help`, dry-run `core`/`vm`/`laptop`/`optional`, dry-run
+  without `stow` and without the AUR helper, repeat installation in a temp
+  HOME, `--uninstall`, a conflict without backup and with
+  `--backup-conflicts`, `--verify-only`, invalid arguments, `scripts/check`,
+  `niri validate`, stow dry-run and `git diff --check`. Packages, `sudo`,
+  `chsh`, the module and the theme were not installed in the tests.
+- Commits `e54a0ed feat: add installer with package profiles` and
+  `3018c2b feat(niri): bind Mod+B to Firefox`; documentation updated in a
+  separate commit.
 
-**Не закончено:**
-- Нет прогона на чистой Arch VM с реальными `pacman`/AUR, `chsh`, установкой
-  модуля gtklock и темы `Ash`.
-- CI пока проверяет только синтаксис установщика, без smoke-теста dry-run.
+**Unfinished:**
+- No run on a clean Arch VM with real `pacman`/AUR, `chsh`, gtklock module and
+  `Ash` theme installation.
+- CI still validates only installer syntax, without a dry-run smoke test.
 
-**Следующий шаг:**
-- Пройти `./install.sh` на чистой VM или отдельном пользователе, записать
-  расхождения и поправить README/скрипт.
+**Next step:**
+- Run `./install.sh` on a clean VM or a separate user, record discrepancies
+  and fix the README/script.
 
-## 2026-12-12 — единая проверка и CI
+## 2026-12-12 — unified check and CI
 
-**Цель:** автоматизировать проверки и не пускать расхождения в `main`.
+**Goal:** automate checks and keep discrepancies out of `main`.
 
-**Сделано:**
-- `scripts/check`: палитра, TOML/JSON, синтаксис sh/bash/fish/Python,
-  сборка `modules/gtklock` и `modules/waybar` с очисткой артефактов.
-- `.github/workflows/check.yml`: те же проверки в `archlinux:latest` на push
-  в `main`, pull request и ручной запуск; без секретов.
-- README: разделы «Структура» и «Проверки», состав зависимостей для скрипта.
-- Проверены успешный прогон, повторный запуск и негативные сценарии
-  (битые палитра, JSON, shell); артефакты после проверки не остаются.
-- Коммит `6af4737 feat: add unified check script and CI` влит в `main` и
-  запушен.
+**Done:**
+- `scripts/check`: palette, TOML/JSON, sh/bash/fish/Python syntax, building
+  `modules/gtklock` and `modules/waybar` with artifact cleanup.
+- `.github/workflows/check.yml`: the same checks in `archlinux:latest` on push
+  to `main`, pull request and manual run; no secrets.
+- README: "Structure" and "Checks" sections, dependency list for the script.
+- Tested a successful run, a repeat run and negative scenarios (broken
+  palette, JSON, shell); no artifacts remain after the check.
+- Commit `6af4737 feat: add unified check script and CI` merged into `main`
+  and pushed.
 
-**Не закончено:**
-- Runtime-проверки (`niri validate`, `fuzzel --check`, MIME) и stow dry-run
-  в CI не входят — нужна графическая сессия или отдельный подход.
+**Unfinished:**
+- Runtime checks (`niri validate`, `fuzzel --check`, MIME) and the stow
+  dry-run are not part of CI — a graphical session or a separate approach is
+  needed.
 
-**Следующий шаг:**
-- Спроектировать `install.sh` либо расширить проверки на runtime/stow.
+**Next step:**
+- Design `install.sh` or extend checks to runtime/stow.
 
-## 2026-12-12 — память перенесена в git
+## 2026-12-12 — memory moved to git
 
-**Цель:** сделать `.ai/` частью репозитория.
+**Goal:** make `.ai/` part of the repository.
 
-**Сделано:**
-- `.ai/` убрана из `.gitignore`; файлы памяти добавлены в git.
-- Решение зафиксировано в `DECISIONS.md`; `CONTEXT.md`, `ROADMAP.md` и
-  `KNOWN_ISSUES.md` обновлены.
+**Done:**
+- `.ai/` removed from `.gitignore`; memory files added to git.
+- The decision is recorded in `DECISIONS.md`; `CONTEXT.md`, `ROADMAP.md` and
+  `KNOWN_ISSUES.md` updated.
 
-**Следующий шаг:**
-- Добавить `scripts/check` и GitHub Actions.
+**Next step:**
+- Add `scripts/check` and GitHub Actions.
 
-## 2026-12-12 — зависимости приведены к окружению
+## 2026-12-12 — dependencies aligned with the environment
 
-**Цель:** убрать из конфигов ссылки на отсутствующие программы без установки
-новых пакетов.
+**Goal:** remove references to missing programs from the configs without
+installing new packages.
 
-**Сделано:**
+**Done:**
 - `configs/mimeapps/.config/mimeapps.list`: `zen.desktop` → `firefox.desktop`;
-  `gio mime` подтверждает Firefox для `https` и `text/html`.
+  `gio mime` confirms Firefox for `https` and `text/html`.
 - `configs/fuzzel/.config/fuzzel/fuzzel.ini`: `Papirus-Dark` → `Adwaita`
-  (тема наследует `hicolor`, `fuzzel --check` проходит).
-- `configs/niri/.config/niri/config.kdl`: удалены бинды
-  `XF86MonBrightnessUp/Down`; на текущей VM нет `/sys/class/backlight` и
-  `brightnessctl`.
-- `configs/waybar/.config/waybar/config.jsonc` и `style.css`: удалён модуль
-  `power-profiles-daemon` и его CSS-селектор.
-- `README.md`: обновлены список зависимостей и раздел «Что не хранится».
-- Проверены `niri validate`, JSON, `fuzzel --check`, `palette-check` и stow
-  dry-run; Waybar перезагружен через `SIGUSR2` и остался запущен.
-- Коммит `5ea1b38 fix: align configs with installed dependencies` влит в
-  `main` и запушен.
+  (the theme inherits `hicolor`, `fuzzel --check` passes).
+- `configs/niri/.config/niri/config.kdl`: removed the
+  `XF86MonBrightnessUp/Down` binds; the current VM has no
+  `/sys/class/backlight` and no `brightnessctl`.
+- `configs/waybar/.config/waybar/config.jsonc` and `style.css`: removed the
+  `power-profiles-daemon` module and its CSS selector.
+- `README.md`: dependency list and the "What is not stored" section updated.
+- Tested `niri validate`, JSON, `fuzzel --check`, `palette-check` and stow
+  dry-run; Waybar reloaded via `SIGUSR2` and remained running.
+- Commit `5ea1b38 fix: align configs with installed dependencies` merged into
+  `main` and pushed.
 
-**Не закончено:**
-- Нет единого скрипта проверок и CI; проверки по-прежнему запускаются вручную.
+**Unfinished:**
+- No unified check script or CI; checks are still run manually.
 
-**Следующий шаг:**
-- Добавить `scripts/check` (палитра, JSON/TOML, shell, сборка модулей) или
-  сразу GitHub Actions, затем переходить к проектированию `install.sh`.
+**Next step:**
+- Add `scripts/check` (palette, JSON/TOML, shell, module builds) or GitHub
+  Actions right away, then move on to designing `install.sh`.
 
-## 2026-12-12 — инициализация памяти проекта
+## 2026-12-12 — project memory initialization
 
-**Цель:** восстановить контекст после перерыва и завести `.ai/`.
+**Goal:** restore context after a break and create `.ai/`.
 
-**Сделано:**
-- Проведён аудит репозитория: структура, конфиги, скрипты, модули, списки
-  пакетов, git log, запущенные процессы, stow-ссылки, версии программ.
-- Созданы `.ai/CONTEXT.md`, `ARCHITECTURE.md`, `DECISIONS.md`, `ROADMAP.md`,
+**Done:**
+- Audited the repository: structure, configs, scripts, modules, package lists,
+  git log, running processes, stow links, program versions.
+- Created `.ai/CONTEXT.md`, `ARCHITECTURE.md`, `DECISIONS.md`, `ROADMAP.md`,
   `SESSION_LOG.md`, `KNOWN_ISSUES.md`.
-- `.ai/` добавлена в `.gitignore`; файлы памяти остаются локальными и в git
-  не попадают (выбор пользователя). Коммит `f7ff395 chore: ignore local .ai
-  memory` влит в `main` и запушен.
-- Сверены записи с кодом: `palette-check` проходит, модули собираются,
-  установленный модуль gtklock совпадает со сборкой, тема `Ash` установлена.
-- Зафиксированы расхождения: отсутствуют `brightnessctl`,
-  `power-profiles-daemon`, `papirus-icon-theme`, `zen-browser`; нет CI и
-  `install.sh`.
+- `.ai/` added to `.gitignore`; memory files remain local and do not enter git
+  (the user's choice). Commit `f7ff395 chore: ignore local .ai memory` merged
+  into `main` and pushed.
+- Cross-checked records against the code: `palette-check` passes, modules
+  build, the installed gtklock module matches the build, the `Ash` theme is
+  installed.
+- Recorded discrepancies: missing `brightnessctl`, `power-profiles-daemon`,
+  `papirus-icon-theme`, `zen-browser`; no CI and no `install.sh`.
 
-**Не закончено:**
-- Не решено, что делать с отсутствующими зависимостями: устанавливать или
-  менять конфиги.
-- Нет автоматической проверки, объединяющей палитру, JSON/TOML и сборку.
+**Unfinished:**
+- Not decided what to do with the missing dependencies: install them or
+  change the configs.
+- No automated check combining the palette, JSON/TOML and the build.
 
-**Следующий шаг:**
-- Согласовать с пользователем план из `.ai/ROADMAP.md`; первым делом —
-  привести зависимости и конфиги в соответствие (установить недостающее или
-  заменить ссылки), затем автоматизировать проверки.
+**Next step:**
+- Agree on the plan from `.ai/ROADMAP.md` with the user; first align
+  dependencies and configs (install what is missing or replace references),
+  then automate checks.
 
-## История до появления памяти (восстановлено по git log)
+## History before memory (reconstructed from git log)
 
-- **2026-12-07:** первый коммит; niri, waybar, fish, alacritty; единая
-  палитра, ANSI-цвета, рамка фокуса.
-- **2026-12-08:** переработка Waybar, слайдер громкости, Departure Mono.
-- **2026-12-09:** шрифт во всех приложениях; переход с swaylock на gtklock;
-  тема gtklock; модуль с пользователем и раскладкой; nwg-bar через niri IPC.
-- **2026-12-10:** nwg-bar в палитре; календарь Waybar; обои и шрифт в
-  `assets`; `--no-folding`; чистка niri.
-- **2026-12-11:** `PALETTE.md` и `palette-check`; тема VSCodium `Ash`;
-  удаление bash-конфига; MIT; документация fish/niri; категории зависимостей.
-- **2026-12-12:** реструктуризация репозитория; списки пакетов; раздельная
-  сборка gtklock; фикс центрирования календаря; `palette.toml` как источник.
+- **2026-12-07:** first commit; niri, waybar, fish, alacritty; shared palette,
+  ANSI colors, focus ring.
+- **2026-12-08:** Waybar rework, volume slider, Departure Mono.
+- **2026-12-09:** font in all applications; switch from swaylock to gtklock;
+  gtklock theme; user/layout module; nwg-bar via niri IPC.
+- **2026-12-10:** nwg-bar in the palette; Waybar calendar; wallpapers and font
+  in `assets`; `--no-folding`; niri cleanup.
+- **2026-12-11:** `PALETTE.md` and `palette-check`; VSCodium theme `Ash`;
+  removed bash config; MIT; fish/niri documentation; dependency categories.
+- **2026-12-12:** repository restructuring; package lists; separate gtklock
+  build; calendar centering fix; `palette.toml` as the source.

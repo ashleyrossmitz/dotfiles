@@ -1,24 +1,23 @@
-# Архитектура
+# Architecture
 
-Обновлено: 2026-12-14
+Updated: 2026-12-14
 
-## Слои
+## Layers
 
-Репозиторий разделён на пять слоёв. Верхние слои используют нижние, но не
-наоборот: конфиги не содержат исходников, а модули не разворачиваются через
-stow.
+The repository is split into five layers. Upper layers use lower ones, not the
+reverse: configs contain no sources, and modules are not deployed via stow.
 
-| Слой | Где | Назначение |
+| Layer | Where | Purpose |
 | --- | --- | --- |
-| 1. Зависимости | `packages/profiles/`, `packages/*.txt` | профили установщика и снимки пакетов |
-| 2. Конфиги | `configs/<app>/` | dotfiles, повторяющие структуру `~` для stow |
-| 3. Внешний вид | `palette.toml`, `PALETTE.md`, `assets/`, `configs/fontconfig`, `modules/ash-theme` | цвета, шрифт, обои, тема VSCodium |
-| 4. Локальный код | `modules/gtklock`, `modules/waybar`, `scripts/` | расширения и утилиты, собираемые отдельно |
-| 5. Развёртывание | `install.sh`, `README.md`, `.github/workflows/check.yml` | установка, проверки, восстановление окружения |
+| 1. Dependencies | `packages/profiles/`, `packages/*.txt` | installer profiles and package snapshots |
+| 2. Configs | `configs/<app>/` | dotfiles mirroring the `~` structure for stow |
+| 3. Appearance | `palette.toml`, `PALETTE.md`, `assets/`, `configs/fontconfig`, `modules/ash-theme` | colors, font, wallpapers, VSCodium theme |
+| 4. Local code | `modules/gtklock`, `modules/waybar`, `scripts/` | extensions and utilities built separately |
+| 5. Deployment | `install.sh`, `README.md`, `.github/workflows/check.yml` | installation, checks, environment recovery |
 
-## Потоки
+## Flows
 
-### Запуск сессии
+### Session start
 
 ```text
 TTY1 -> fish (login)
@@ -30,53 +29,52 @@ TTY1 -> fish (login)
         -> mako
 ```
 
-Дисплейного менеджера нет. Условия автозапуска: `status is-login`, пустой
-`WAYLAND_DISPLAY`, `XDG_VTNR=1`, пустой `NIRI_AUTOSTART`. На других TTY и
-внутри уже запущенной сессии niri не стартует.
+There is no display manager. Autostart conditions: `status is-login`, empty
+`WAYLAND_DISPLAY`, `XDG_VTNR=1`, empty `NIRI_AUTOSTART`. On other TTYs and
+inside an already running session niri does not start.
 
-### Установка
+### Installation
 
 ```text
 install.sh
-  -> разбор аргументов; auto: VirtualBox -> vm, иначе desktop
-  -> preflight: Arch Linux, не root, нужные команды
-  -> профили: core + desktop + (vm|laptop); optional при --with
-  -> проверка AUR-помощника (yay/paru)
-  -> план и подтверждение (--yes для неинтерактивного запуска)
-  -> sudo pacman -S --needed; AUR-помощник -S --needed
-  -> stow -n -> конфликты: остановка или backup
-  -> stow --no-folding --restow для configs/* и assets
+  -> argument parsing; auto: VirtualBox -> vm, otherwise desktop
+  -> preflight: Arch Linux, not root, required commands
+  -> profiles: core + desktop + (vm|laptop); optional with --with
+  -> check the AUR helper (yay/paru)
+  -> plan and confirmation (--yes for non-interactive runs)
+  -> sudo pacman -S --needed; AUR helper -S --needed
+  -> stow -n -> conflicts: stop or backup
+  -> stow --no-folding --restow for configs/* and assets
   -> chsh -s /usr/bin/fish; fc-cache -f
-  -> make/install gtklock; тема Ash, если найден codium
-  -> scripts/check, niri validate, проверка stow
+  -> make/install gtklock; Ash theme if codium is found
+  -> scripts/check, niri validate, stow check
 ```
 
-`install.sh` идемпотентен: повторный запуск переприменяет stow и пропускает уже
-установленный модуль/тему. `--dry-run` печатает команды и не меняет систему;
-при отсутствии `stow` или AUR-помощника dry-run продолжает план с
-предупреждением, реальный запуск завершается ошибкой. `--skip` отключает
-отдельные этапы, `--uninstall` удаляет stow-ссылки, модуль и тему, но не
-пакеты и не login shell, `--verify-only` запускает только проверки. Логи,
-lock-файл и резервные копии конфликтов лежат в `~/.local/state/dotfiles/`.
+`install.sh` is idempotent: a repeated run reapplies stow and skips an already
+installed module/theme. `--dry-run` prints commands and does not change the
+system; if `stow` or the AUR helper is missing, dry-run continues the plan with
+a warning while a real run fails. `--skip` disables individual stages,
+`--uninstall` removes stow links, the module and the theme, but not packages or
+the login shell, `--verify-only` runs checks only. Logs, the lock file and
+conflict backups live in `~/.local/state/dotfiles/`.
 
-### Палитра
+### Palette
 
 ```text
-palette.toml  --(ручное использование)-->  configs/*, modules/ash-theme
+palette.toml  --(manual use)-->  configs/*, modules/ash-theme
       |                                            |
       |                                            v
-      +-----> scripts/palette-check <---- PALETTE.md (документация)
+      +-----> scripts/palette-check <---- PALETTE.md (documentation)
 ```
 
-`palette.toml` — единственный источник значений. Конфиги содержат обычные
-hex-значения, а `palette-check` проверяет, что каждый цвет в проверяемых
-файлах есть в палитре, а ключевые роли совпадают с токенами. `PALETTE.md`
-разбирается только для проверки синхронности таблиц; программы не обязаны
-читать Markdown.
+`palette.toml` is the only source of values. Configs contain plain hex values,
+and `palette-check` verifies that every color in the checked files exists in
+the palette and that key roles match tokens. `PALETTE.md` is parsed only to
+check that the tables are in sync; programs are not required to read Markdown.
 
-Проверяются: Alacritty, Niri, Waybar, календарь Waybar, Fuzzel, nwg-bar,
-gtklock, Mako и тема `Ash` для VSCodium. Fish не проверяется: он использует
-имена ANSI-цветов терминала. Генерации конфигов из палитры пока нет.
+Checked: Alacritty, Niri, Waybar, the Waybar calendar, Fuzzel, nwg-bar, gtklock,
+Mako and the `Ash` theme for VSCodium. Fish is not checked: it uses terminal
+ANSI color names. There is no config generation from the palette yet.
 
 ### Control Center
 
@@ -93,46 +91,45 @@ Mod+Shift+S -> scripts/control-center
                   DisplayService -> niri msg --json outputs / niri msg output
 ```
 
-UI-слой только показывает состояние и вызывает методы сервисов. Страницы не
-запускают `nmcli`, `pactl`, `wpctl` или `niri msg` и не разбирают их вывод.
-`SystemService` читает файлы и версию niri; `AudioService` фильтрует
-`Pipewire.nodes` по аудиоузлам, держит текущие default sink/source в
-`PwObjectTracker` (иначе `volume`, `muted` и `ready` пусты), меняет громкость
-и mute через `audio` узла, а основной вывод/ввод — через
-`preferredDefaultAudioSink/Source`. `NetworkService` получает устройства и
-сети из `Networking`, включает и выключает Wi-Fi, подключает Ethernet через
-`Network.connect()/disconnect()` и запрашивает пароль Wi-Fi для новых
-WPA-PSK/WPA2-PSK/SAE сетей сразу, а для сохранённых — после
-`connectionFailed` с `NoSecrets` или `WifiClientDisconnected`. Бэкенд
-NetworkManager создаётся при первом
-обращении к `Networking`, поэтому `ControlCenterContent` вызывает
-`NetworkService.warmUp()` при старте окна. Сканирование Wi-Fi включается
-только пока открыта страница. `DisplayService` запускает
-`niri msg --json outputs`, разбирает мониторы, режимы и логические позиции,
-а изменения разрешения, частоты, масштаба, ориентации и положения применяет
-через `niri msg output ...`; настройки niri при этом временные. Положение
-меняется в интерактивной схеме: перетаскивание обновляет только черновик,
-кнопка «Применить» отправляет позиции одним последовательным пакетом, после
-чего сервис перечитывает выходы. Страница «Дисплей» показывает настройки
-только выбранного монитора; выбор, номер и подсветка синхронизированы со
-схемой, а кнопка «Идентифицировать» на 2,2 секунды показывает полноэкранные
-номера на каждом мониторе через `DisplayIdentifyOverlay`. Страницы «Система», «Звук», «Дисплей» и «Сеть» рабочие; остальные
-разделы показывают `PlaceholderPage`.
+The UI layer only displays state and calls service methods. Pages do not run
+`nmcli`, `pactl`, `wpctl` or `niri msg` and do not parse their output.
+`SystemService` reads files and the niri version; `AudioService` filters
+`Pipewire.nodes` by audio nodes, keeps the current default sink/source in
+`PwObjectTracker` (otherwise `volume`, `muted` and `ready` are empty), changes
+volume and mute via the node's `audio`, and the default output/input via
+`preferredDefaultAudioSink/Source`. `NetworkService` gets devices and networks
+from `Networking`, enables and disables Wi-Fi, connects Ethernet via
+`Network.connect()/disconnect()` and requests the Wi-Fi password for new
+WPA-PSK/WPA2-PSK/SAE networks immediately, and for saved ones after
+`connectionFailed` with `NoSecrets` or `WifiClientDisconnected`. The
+NetworkManager backend is created on the first access to `Networking`, so
+`ControlCenterContent` calls `NetworkService.warmUp()` when the window starts.
+Wi-Fi scanning is enabled only while the page is open. `DisplayService` runs
+`niri msg --json outputs`, parses monitors, modes and logical positions, and
+applies resolution, refresh rate, scale, orientation and position changes via
+`niri msg output ...`; niri settings remain temporary. Position changes happen
+in the interactive diagram: dragging updates only the draft, the *Apply* button
+sends positions as one sequential batch, after which the service re-reads the
+outputs. The *Display* page shows settings only for the selected monitor;
+selection, number and highlighting are synchronized with the diagram, and the
+*Identify* button shows full-screen numbers on each monitor for 2.2 seconds via
+`DisplayIdentifyOverlay`. The *System*, *Sound*, *Display* and *Network* pages
+are working; the remaining sections show `PlaceholderPage`.
 
-### Календарь Waybar
+### Waybar calendar
 
 ```text
-клик по #clock
+click on #clock
   -> scripts/calendar-popup
-     -> при необходимости make -C modules/waybar
+     -> make -C modules/waybar if needed
      -> $XDG_CACHE_HOME/waybar-calendar/waybar-calendar
         -> GTK 3 / gtk-layer-shell popup
 ```
 
-Бинарник собирается по требованию, если исходник, Makefile или скрипт новее
-кэша; в репозиторий он не попадает. `TOP_MARGIN 4` задаёт зазор сверху,
-`CLOCK_OFFSET 8` компенсирует `margin-left: 8px` у `#clock` в Waybar, чтобы
-центр календаря совпадал с центром часов.
+The binary is built on demand if the source, Makefile or script is newer than
+the cache; it never enters the repository. `TOP_MARGIN 4` sets the top gap,
+`CLOCK_OFFSET 8` compensates for `margin-left: 8px` on `#clock` in Waybar so
+the calendar center matches the clock center.
 
 ### gtklock
 
@@ -143,40 +140,41 @@ modules/gtklock/info-module.c
   -> sudo make install -> /usr/lib/gtklock/gtklock-info.so
 ```
 
-Модуль показывает имя пользователя и активную раскладку niri. Он собирается
-от пользователя, устанавливается отдельной целью `make install` от root.
-Версия API модуля — 5.0; совместимость с другими версиями gtklock не
-заявлена. Конфиг загружает модуль по имени, без абсолютного пути.
+The module shows the user name and the active niri layout. It is built as a
+user and installed with a separate root `make install` target. The module API
+version is 5.0; compatibility with other gtklock versions is not claimed. The
+config loads the module by name, without an absolute path.
 
-### Тема VSCodium
+### VSCodium theme
 
 ```text
 modules/ash-theme/theme/package.json
 modules/ash-theme/theme/themes/ash-color-theme.json
-  -> install-theme -> временный VSIX
+  -> install-theme -> temporary VSIX
   -> codium --install-extension --force
   -> local.ash-theme
 ```
 
-Тема называется `Ash`, publisher — `local`. Цвета темы проверяются
-`palette-check`. После изменения темы установку нужно повторить вручную.
+The theme is called `Ash`, the publisher is `local`. Theme colors are checked
+by `palette-check`. After changing the theme, the installation must be repeated
+manually.
 
-### Шрифт
+### Font
 
 ```text
 assets/.local/share/fonts/DepartureMono-Regular.otf
   -> stow -> ~/.local/share/fonts/
   -> fc-cache -f
   -> configs/fontconfig/fonts.conf
-     (prepend + strong для Departure Mono)
+     (prepend + strong for Departure Mono)
 ```
 
-Fontconfig добавляет Departure Mono в начало списка для всех шаблонов, даже
-если приложение запросило другое семейство. Исходные семейства остаются в
-fallback для глифов, которых нет в Departure Mono. Отдельных настроек шрифта
-GTK нет: семейство приходит из Fontconfig, размер — из системных настроек.
+Fontconfig adds Departure Mono to the start of the list for all patterns, even
+if the application requested another family. Original families remain in the
+fallback for glyphs missing from Departure Mono. There are no separate GTK font
+settings: the family comes from Fontconfig and the size from system settings.
 
-### Проверки
+### Checks
 
 ```text
 scripts/check
@@ -188,113 +186,118 @@ scripts/check
   -> make clean (trap EXIT)
 ```
 
-`.github/workflows/check.yml` запускает тот же скрипт в контейнере
-`archlinux:latest` на push в `main` и pull request. CI ставит только
-сборочные зависимости и не использует секреты. Runtime-проверки
-(`niri validate`, `fuzzel --check`, `gio mime`) остаются ручными.
+`.github/workflows/check.yml` runs the same script in an `archlinux:latest`
+container on pushes to `main` and pull requests. CI installs only build
+dependencies and uses no secrets. Runtime checks (`niri validate`,
+`fuzzel --check`, `gio mime`) remain manual.
 
-## Границы и правила
+## Boundaries and rules
 
 ### `configs/`
 
-- Один подкаталог — один stow-пакет; путь внутри повторяет путь в `~`.
-- Только конфиги приложений. Исходники, бинарники и скрипты здесь не лежат.
-- Новый пакет добавляется в обе stow-команды README (установка и удаление).
-- Приложение, у которого нет пакета, не добавляется «на будущее».
+- One subdirectory — one stow package; the path inside mirrors the path in `~`.
+- Application configs only. Sources, binaries and scripts do not belong here.
+- A new package is added to both stow commands in the README (install and
+  remove).
+- An application without a package is not added "for the future".
 
 ### `configs/quickshell`
 
-- `control-center/ui/` — только представление: страницы, карточки, навигация.
-  Страница не вызывает системные команды и не разбирает их вывод.
-- `control-center/services/` — QML-синглтоны, которые знают о системе; новый
-  раздел получает сервис с публичными свойствами и методами.
+- `control-center/ui/` — presentation only: pages, cards, navigation. A page
+  does not run system commands or parse their output.
+- `control-center/services/` — QML singletons that know about the system; a new
+  section gets a service with public properties and methods.
 - `control-center/theme/` — colors from `palette.toml` and shared sizes; hex
   values are not duplicated in pages. `radius` and `radiusSmall` are 0
   because the Ash theme is square.
-- Новый файл внутри `control-center` требует `stow --restow quickshell`:
-  stow создаёт ссылки на существующие файлы, а не на каталог целиком.
+- A new file inside `control-center` requires `stow --restow quickshell`:
+  stow creates links to existing files, not to the directory as a whole.
 - UI labels are English; technical names, commands and comments are also
   English.
 
 ### `assets/`
 
-- Отдельный stow-пакет для шрифта, лицензии и обоев.
-- Сторонние материалы сохраняют свои лицензии; MIT репозитория их не покрывает.
-- Пути к обоям не должны быть абсолютными: используется `$HOME`.
+- Separate stow package for the font, license and wallpapers.
+- Third-party materials keep their licenses; the repository MIT does not cover
+  them.
+- Wallpaper paths must not be absolute: use `$HOME`.
 
 ### `modules/`
 
-- Один модуль — одна папка с исходниками, `Makefile` и `.gitignore` для
-  артефактов.
-- Сборка не требует root; установка — отдельная цель/скрипт.
-- Никаких `/home/<user>` и имени хоста: только `$HOME`, `$XDG_*` или
-  системные пути.
-- Модули не разворачиваются через stow и не попадают в `configs/`.
+- One module — one folder with sources, a `Makefile` and a `.gitignore` for
+  artifacts.
+- Building requires no root; installation is a separate target/script.
+- No `/home/<user>` or host name: only `$HOME`, `$XDG_*` or system paths.
+- Modules are not deployed via stow and do not go into `configs/`.
 
 ### `scripts/`
 
-- Shebang, комментарий о назначении, `set -eu` (для POSIX sh) или
-  `set -euo pipefail` (для bash).
-- Скрипты идемпотентны, не ставят пакеты и не вызывают `sudo` без явной
-  необходимости.
-- Через stow не устанавливаются; вызываются из репозитория или по пути
+- Shebang, a comment about purpose, `set -eu` (for POSIX sh) or
+  `set -euo pipefail` (for bash).
+- Scripts are idempotent, do not install packages and do not call `sudo`
+  without an explicit need.
+- They are not installed via stow; they are called from the repository or via
   `$HOME/dotfiles/...`.
-- `scripts/check` — единая точка входа для проверок; новые проверки
-  добавляются в него, а не дублируются в CI.
-- Новые утилиты сначала появляются здесь, а не в `configs/`.
+- `scripts/check` is the single entry point for checks; new checks are added
+  there rather than duplicated in CI.
+- New utilities appear here first, not in `configs/`.
 
 ### `packages/`
 
-- Источник для установщика — `packages/profiles/*.txt`:
-  `core`, `desktop`, `vm`, `laptop`, `optional`, `optional-aur`, `aur`.
-- `desktop` = `core` + `desktop`; `vm` и `laptop` = `desktop` + свой профиль.
-  `optional` подключается только через `--with optional`.
-- `packages.txt` — снимок `pacman -Qqen`, `aur-packages.txt` — `pacman -Qqem`;
-  установщик их не читает. `optional-packages.txt` синхронизируется с
-  `profiles/optional*.txt` для ручной установки.
-- Новый пакет добавляется в профиль, README и, если он установлен, в снимок.
-- Ядро, загрузчик, firmware и systemd-сервисы не управляются установщиком:
-  предполагается рабочая установка Arch.
-- `yay` или `paru` — предпосылка для AUR; установщик не собирает помощник.
-- `auto` выбирает `vm` только для VirtualBox: профиль `vm` содержит
-  `virtualbox-guest-utils`, а другим гипервизорам нужны свои пакеты.
+- Installer source — `packages/profiles/*.txt`: `core`, `desktop`, `vm`,
+  `laptop`, `optional`, `optional-aur`, `aur`.
+- `desktop` = `core` + `desktop`; `vm` and `laptop` = `desktop` + their own
+  profile. `optional` is enabled only via `--with optional`.
+- `packages.txt` — a snapshot of `pacman -Qqen`, `aur-packages.txt` —
+  `pacman -Qqem`; the installer does not read them. `optional-packages.txt` is
+  synchronized with `profiles/optional*.txt` for manual installation.
+- A new package is added to the profile, README and, if installed, the
+  snapshot.
+- The kernel, bootloader, firmware and systemd services are not managed by the
+  installer: a working Arch installation is assumed.
+- `yay` or `paru` is a prerequisite for AUR; the installer does not build the
+  helper.
+- `auto` selects `vm` only for VirtualBox: the `vm` profile contains
+  `virtualbox-guest-utils`, and other hypervisors need their own packages.
 
-### `palette.toml` и `PALETTE.md`
+### `palette.toml` and `PALETTE.md`
 
-- Новый цвет сначала добавляется в `palette.toml`, затем в таблицы
-  `PALETTE.md`, затем используется в конфиге.
-- Hex — в нижнем регистре, `#rrggbb`. Альфа-суффиксы допустимы только там,
-  где этого требует формат (например, Fuzzel), но базовый цвет должен быть
-  из палитры.
-- Для ключевых мест `palette-check` проверяет не только наличие цвета, но и
-  соответствие токену; при добавлении нового конфига проверка дополняется.
-- Палитра — данные, а не шаблон: конфиги остаются нативными и читаемыми без
-  генератора.
+- A new color is first added to `palette.toml`, then to the `PALETTE.md`
+  tables, then used in a config.
+- Hex is lowercase, `#rrggbb`. Alpha suffixes are allowed only where the format
+  requires it (for example Fuzzel), but the base color must come from the
+  palette.
+- For key places `palette-check` checks not only the presence of the color but
+  also the token match; when a new config is added, the check is extended.
+- The palette is data, not a template: configs remain native and readable
+  without a generator.
 
-## Что не делать
+## What not to do
 
-- Не запускать `install.sh` от root: `sudo` вызывается только для отдельных
-  команд, пакеты и модуль ставятся от имени пользователя.
-- Не использовать `stow --adopt`: конфликты решаются вручную или через
+- Do not run `install.sh` as root: `sudo` is called only for individual
+  commands; packages and the module are installed as the user.
+- Do not use `stow --adopt`: resolve conflicts manually or with
   `--backup-conflicts`.
-- Не добавлять в `install.sh` управление ядром, загрузчиком, firmware и
-  systemd-сервисами.
-- Не читать `packages.txt`/`aur-packages.txt` в установщике: это снимки, а не
-  профили.
-- Не складывать исходники и бинарники в `configs/`.
-- Не добавлять зависимости, не обновив профили, снимки и README.
-- Не коммитить секреты, ключи, токены и машинное состояние, включая
+- Do not add kernel, bootloader, firmware or systemd service management to
+  `install.sh`.
+- Do not read `packages.txt`/`aur-packages.txt` in the installer: they are
+  snapshots, not profiles.
+- Do not put sources and binaries in `configs/`.
+- Do not add dependencies without updating profiles, snapshots and README.
+- Do not commit secrets, keys, tokens or machine state, including
   `fish_variables`.
-- Не хардкодить имя пользователя, хост и абсолютные домашние пути.
+- Do not hard-code the user name, host or absolute home paths.
 
-## Задел на дистрибутив
+## Foundation for a distribution
 
-Установщик и профили уже есть; следующие шаги не переписывают конфиги:
+The installer and profiles already exist; the next steps do not rewrite the
+configs:
 
-- проверка установки с нуля на чистой Arch VM, включая AUR, `chsh` и модуль;
-- менеджер тем, читающий `palette.toml`;
-- отдельные файлы для аппаратной специфики (драйверы, питание, яркость);
-- расширение проверок (runtime, stow, установка) и CI smoke-тест;
-- первичная настройка пользователя и документация для дистрибутива.
+- a clean-install test on a clean Arch VM, including AUR, `chsh` and the
+  module;
+- a theme manager that reads `palette.toml`;
+- separate files for hardware specifics (drivers, power, brightness);
+- expanded checks (runtime, stow, installation) and a CI smoke test;
+- first-time user setup and distribution documentation.
 
-Это идеи на будущее; реализовывать их без отдельной задачи не нужно.
+These are future ideas; do not implement them without a separate task.
