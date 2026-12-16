@@ -9,6 +9,7 @@ ColumnLayout {
     required property var output
 
     property string expanded: ""
+    property int number: 0
 
     Layout.fillWidth: true
     spacing: 18
@@ -22,7 +23,9 @@ ColumnLayout {
     }
 
     SettingsCard {
-        title: "Монитор «" + root.output.name + "»"
+        title: root.number > 0
+            ? "Монитор " + root.number + " · " + root.output.name
+            : "Монитор «" + root.output.name + "»"
         description: "Текущие параметры и управление режимом"
 
         ActionRow {

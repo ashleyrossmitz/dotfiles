@@ -10,8 +10,13 @@ Singleton {
     property var outputs: []
     property bool loading: true
     property bool applying: false
-    property string lastError: ""
+    property string loadError: ""
+    property string actionError: ""
+    property bool refreshPending: false
+    property var commandQueue: []
 
+    readonly property string lastError: root.actionError !== ""
+        ? root.actionError : root.loadError
     readonly property bool ready: root.outputs.length > 0
 
     Component.onCompleted: root.refresh()
@@ -37,9 +42,13 @@ Singleton {
             if (exitCode !== 0) {
                 const message = root.cleanError(outputsStderr.text);
                 root.loading = false;
-                root.lastError = message !== ""
+                root.loadError = message !== ""
                     ? "Не удалось получить данные niri: " + message
                     : "Не удалось получить данные niri";
+            }
+            if (root.refreshPending) {
+                root.refreshPending = false;
+                root.refresh();
             }
         }
     }
@@ -54,21 +63,32 @@ Singleton {
         }
 
         onExited: function(exitCode) {
-            root.applying = false;
             if (exitCode !== 0) {
                 const message = root.cleanError(applyStderr.text);
-                root.lastError = message !== ""
+                root.actionError = message !== ""
                     ? "niri отклонил настройку: " + message
                     : "Не удалось применить настройку";
+                root.commandQueue = [];
+                root.applying = false;
+                root.refresh();
                 return;
             }
+
+            if (root.commandQueue.length > 0) {
+                root.runNextCommand();
+                return;
+            }
+
+            root.applying = false;
             root.refresh();
         }
     }
 
     function refresh() {
-        if (outputsProcess.running)
+        if (outputsProcess.running) {
+            root.refreshPending = true;
             return;
+        }
         outputsProcess.running = true;
     }
 
@@ -78,7 +98,7 @@ Singleton {
             data = JSON.parse(text);
         } catch (error) {
             root.loading = false;
-            root.lastError = "Не удалось разобрать ответ niri";
+            root.loadError = "Не удалось разобрать ответ niri";
             return;
         }
 
@@ -210,6 +230,10 @@ Singleton {
                 modelText: root.modelText(source),
                 physicalSizeText: physicalSize && physicalSize.length >= 2
                     ? physicalSize[0] + " × " + physicalSize[1] + " мм" : "—",
+                x: logical.x !== undefined ? logical.x : 0,
+                y: logical.y !== undefined ? logical.y : 0,
+                width: logical.width !== undefined ? logical.width : 0,
+                height: logical.height !== undefined ? logical.height : 0,
                 positionText: logical.x !== undefined ? logical.x + ", " + logical.y : "—",
                 logicalSizeText: logical.width !== undefined
                     ? logical.width + " × " + logical.height : "—",
@@ -238,7 +262,7 @@ Singleton {
 
         root.outputs = parsed;
         root.loading = false;
-        root.lastError = "";
+        root.loadError = "";
     }
 
     function setResolution(output, key) {
@@ -296,13 +320,58 @@ Singleton {
         root.runOutputAction(output, ["vrr", enabled ? "on" : "off"]);
     }
 
-    function runOutputAction(output, args) {
-        if (!output || applyProcess.running)
+    function applyPositions(entries) {
+        if (root.applying)
             return;
-        root.lastError = "";
+
+        const commands = [];
+        for (const entry of entries) {
+            const output = root.outputByName(entry.name);
+            if (!output)
+                continue;
+            if (output.x === entry.x && output.y === entry.y)
+                continue;
+            commands.push(["niri", "msg", "output", entry.name,
+                "position", "set", String(entry.x), String(entry.y)]);
+        }
+
+        if (commands.length === 0)
+            return;
+
+        root.actionError = "";
+        root.commandQueue = commands;
         root.applying = true;
-        applyProcess.command = ["niri", "msg", "output", output.name].concat(args);
+        root.runNextCommand();
+    }
+
+    function runOutputAction(output, args) {
+        if (!output || root.applying)
+            return;
+        root.actionError = "";
+        root.commandQueue = [["niri", "msg", "output", output.name].concat(args)];
+        root.applying = true;
+        root.runNextCommand();
+    }
+
+    function runNextCommand() {
+        if (root.commandQueue.length === 0) {
+            root.applying = false;
+            root.refresh();
+            return;
+        }
+
+        const command = root.commandQueue[0];
+        root.commandQueue = root.commandQueue.slice(1);
+        applyProcess.command = command;
         applyProcess.running = true;
+    }
+
+    function outputByName(name) {
+        for (const output of root.outputs) {
+            if (output.name === name)
+                return output;
+        }
+        return null;
     }
 
     function cleanError(text) {

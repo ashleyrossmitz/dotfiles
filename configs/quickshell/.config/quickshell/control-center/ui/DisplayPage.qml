@@ -11,6 +11,32 @@ Flickable {
     contentHeight: content.implicitHeight + Theme.pagePadding * 2
     boundsBehavior: Flickable.StopAtBounds
 
+    property string selectedName: ""
+
+    readonly property string effectiveSelectedName: {
+        for (const output of DisplayService.outputs) {
+            if (output.name === root.selectedName)
+                return output.name;
+        }
+        return DisplayService.outputs.length > 0 ? DisplayService.outputs[0].name : "";
+    }
+
+    readonly property var selectedOutput: {
+        for (const output of DisplayService.outputs) {
+            if (output.name === root.effectiveSelectedName)
+                return output;
+        }
+        return null;
+    }
+
+    readonly property int selectedNumber: {
+        for (let index = 0; index < DisplayService.outputs.length; index++) {
+            if (DisplayService.outputs[index].name === root.effectiveSelectedName)
+                return index + 1;
+        }
+        return 0;
+    }
+
     function emptyText() {
         if (DisplayService.loading)
             return "Загрузка…";
@@ -31,7 +57,7 @@ Flickable {
 
         PageHeader {
             title: "Дисплей"
-            subtitle: "Мониторы, режимы, масштаб и ориентация"
+            subtitle: "Расположение, режимы, масштаб и ориентация"
         }
 
         Text {
@@ -44,14 +70,24 @@ Flickable {
             wrapMode: Text.WordWrap
         }
 
+        DisplayLayoutCard {
+            visible: DisplayService.outputs.length > 0
+            outputs: DisplayService.outputs
+            selectedName: root.effectiveSelectedName
+            onOutputSelected: function(name) {
+                root.selectedName = name;
+            }
+        }
+
         Repeater {
-            model: DisplayService.outputs
+            model: root.selectedOutput ? [root.selectedOutput] : []
 
             delegate: DisplayOutputCard {
                 required property var modelData
 
                 Layout.fillWidth: true
                 output: modelData
+                number: root.selectedNumber
             }
         }
 
@@ -67,7 +103,7 @@ Flickable {
         }
 
         Text {
-            text: "Изменения применяются сразу и действуют до перезапуска niri или перезагрузки конфигурации."
+            text: "Параметры монитора применяются сразу, положение — по кнопке «Применить». Настройки действуют до перезапуска niri или перезагрузки конфигурации."
             visible: DisplayService.ready
             color: Theme.fgSubtle
             font.family: Theme.fontFamily
