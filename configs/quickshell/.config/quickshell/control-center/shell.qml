@@ -19,6 +19,8 @@ ShellRoot {
         }
     }
 
+    DisplayIdentifyOverlay {}
+
     Shortcut {
         sequence: "Escape"
         context: Qt.ApplicationShortcut

@@ -10,6 +10,7 @@ Singleton {
     property var outputs: []
     property bool loading: true
     property bool applying: false
+    property bool identifying: false
     property string loadError: ""
     property string actionError: ""
     property bool refreshPending: false
@@ -20,6 +21,13 @@ Singleton {
     readonly property bool ready: root.outputs.length > 0
 
     Component.onCompleted: root.refresh()
+
+    Timer {
+        id: identifyTimer
+
+        interval: 2200
+        onTriggered: root.identifying = false
+    }
 
     Process {
         id: outputsProcess
@@ -90,6 +98,11 @@ Singleton {
             return;
         }
         outputsProcess.running = true;
+    }
+
+    function identify() {
+        root.identifying = true;
+        identifyTimer.restart();
     }
 
     function parseOutputs(text) {

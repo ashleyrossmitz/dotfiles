@@ -10,7 +10,6 @@ ColumnLayout {
     property string selectedName: ""
     property var drafts: ({})
     property bool hasChanges: false
-    property bool identifying: false
 
     signal outputSelected(string name)
 
@@ -199,18 +198,6 @@ ColumnLayout {
         DisplayService.applyPositions(entries);
     }
 
-    function identify() {
-        root.identifying = true;
-        identifyTimer.restart();
-    }
-
-    Timer {
-        id: identifyTimer
-
-        interval: 2200
-        onTriggered: root.identifying = false
-    }
-
     SettingsCard {
         title: "Расположение экранов"
         description: "Перетащите мониторы, чтобы изменить их взаимное положение"
@@ -264,7 +251,7 @@ ColumnLayout {
                     Rectangle {
                         id: numberBadge
 
-                        visible: !root.identifying
+                        visible: !DisplayService.identifying
                         anchors.left: parent.left
                         anchors.top: parent.top
                         anchors.margins: 8
@@ -293,7 +280,7 @@ ColumnLayout {
                         anchors.rightMargin: 9
                         anchors.bottomMargin: 7
                         spacing: 1
-                        visible: monitor.height >= 46 && !root.identifying
+                        visible: monitor.height >= 46 && !DisplayService.identifying
 
                         Text {
                             width: parent.width
@@ -319,7 +306,7 @@ ColumnLayout {
                         anchors.fill: parent
                         radius: monitor.radius
                         color: Theme.bg
-                        opacity: root.identifying ? 0.9 : 0
+                        opacity: DisplayService.identifying ? 0.9 : 0
                         visible: opacity > 0
 
                         Behavior on opacity {
@@ -334,7 +321,7 @@ ColumnLayout {
                         font.family: Theme.fontFamily
                         font.pixelSize: Math.max(22, Math.min(monitor.width, monitor.height) * 0.5)
                         font.weight: Font.Bold
-                        opacity: root.identifying ? 1 : 0
+                        opacity: DisplayService.identifying ? 1 : 0
                         visible: opacity > 0
 
                         Behavior on opacity {
@@ -391,7 +378,7 @@ ColumnLayout {
 
             Text {
                 Layout.fillWidth: true
-                text: root.identifying ? "Номера показаны на схеме"
+                text: DisplayService.identifying ? "Номера показаны на мониторах"
                     : root.hasChanges ? "Положение изменено — нажмите «Применить»"
                     : "Перетащите монитор зажатой кнопкой мыши"
                 color: root.hasChanges ? Theme.warning : Theme.fgSubtle
@@ -402,7 +389,7 @@ ColumnLayout {
 
             PushButton {
                 text: "Идентифицировать"
-                onClicked: root.identify()
+                onClicked: DisplayService.identify()
             }
 
             PushButton {
