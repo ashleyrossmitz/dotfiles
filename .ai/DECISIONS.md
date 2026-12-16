@@ -396,3 +396,23 @@ terminology and makes the UI consistent with the README and installer output.
 **Rejected:** keeping Russian UI labels with English technical terms — the
 result was inconsistent and hard to scan; translating only part of the
 service strings — error and empty states would remain Russian.
+
+## 2026-12-16 — Repository language: English everywhere except chat
+
+**Decision:** every repository artifact — UI strings, code comments, commit
+messages, README, `.ai` documentation, palette documentation and other files —
+is written in English. Conversation in the OpenCode chat stays Russian.
+**Why:** the user clarified that English applies everywhere outside this chat;
+a single repository language keeps the docs, UI and history consistent.
+**Rejected:** English only in the Control Center while historical docs stayed
+Russian — mixed-language records are harder to search and maintain.
+
+## 2026-12-16 — Control Center: square controls
+
+**Decision:** all Control Center corners are sharp: `Theme.radius` and
+`Theme.radiusSmall` are 0, and components do not hard-code non-zero radii.
+**Why:** the Ash system theme is square (`fuzzel`, `gtklock`, `nwg-bar` use
+`border-radius: 0`); matching it makes the Control Center feel native.
+**Rejected:** keeping 12/8 px card and button radii or rounding only large
+surfaces — the interface would still look different from the rest of the
+system.

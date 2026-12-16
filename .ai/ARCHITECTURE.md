@@ -208,8 +208,9 @@ scripts/check
   Страница не вызывает системные команды и не разбирает их вывод.
 - `control-center/services/` — QML-синглтоны, которые знают о системе; новый
   раздел получает сервис с публичными свойствами и методами.
-- `control-center/theme/` — цвета из `palette.toml` и общие размеры; hex не
-  дублируются по страницам.
+- `control-center/theme/` — colors from `palette.toml` and shared sizes; hex
+  values are not duplicated in pages. `radius` and `radiusSmall` are 0
+  because the Ash theme is square.
 - Новый файл внутри `control-center` требует `stow --restow quickshell`:
   stow создаёт ссылки на существующие файлы, а не на каталог целиком.
 - UI labels are English; technical names, commands and comments are also

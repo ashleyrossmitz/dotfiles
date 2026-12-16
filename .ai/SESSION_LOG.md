@@ -2,6 +2,28 @@
 
 Новые записи сверху. В каждой: цель, сделано, что не закончено, следующий шаг.
 
+## 2026-12-16 — Control Center: square controls
+
+**Goal:** make the Control Center match the system theme, where windows,
+menus and bars have sharp corners.
+
+**Done:**
+- Set `Theme.radius` and `Theme.radiusSmall` to 0 and removed every
+  hard-coded non-zero radius from toggle switches, radio buttons, volume
+  sliders, monitor tiles, network badges, the sidebar and the password
+  prompt.
+- Kept sizes, colors, spacing and behavior unchanged; only the corner
+  geometry changed.
+- Verified System, Display, Sound, Network and a placeholder page at
+  1120×760.
+
+**Remaining:**
+- Multi-monitor dragging and the identify overlay cannot be re-tested on
+  this VM because it exposes only `Virtual-1`.
+
+**Next step:**
+- Continue with Personalization or Bluetooth (after installing BlueZ).
+
 ## 2026-12-16 — Control Center: English-only UI
 
 **Goal:** remove every Russian string from the Control Center and switch all
