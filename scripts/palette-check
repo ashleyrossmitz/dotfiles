@@ -150,11 +150,11 @@ def load_palette_doc(errors):
             continue
         token = token_match.group(1)
 
-        if section == "Основные цвета":
+        if section == "Main colors":
             hex_match = re.fullmatch(r"`(#[0-9a-fA-F]{6})`", cells[1])
             if hex_match is not None:
                 palette[token] = hex_match.group(1).lower()
-        elif section == "ANSI-палитра" and len(cells) >= 3:
+        elif section == "ANSI palette" and len(cells) >= 3:
             for cell, mode in ((cells[1], "normal"), (cells[2], "bright")):
                 parts = re.findall(r"`([^`]+)`", cell)
                 if not parts:

@@ -1,2 +1,2 @@
-# Необязательные AUR-пакеты. Ставятся с --with optional.
+# Optional AUR packages. Installed with --with optional.
 vscodium-bin

@@ -1,10 +1,10 @@
-// Палитра: palette.toml
+// Palette: palette.toml
 
 // ====================
 // INPUT
 // ====================
 
-// Раскладки US/RU; переключение — Win+Space, Compose — правый Alt, Caps Lock — Ctrl.
+// US/RU layouts; switch with Win+Space, Compose with right Alt, Caps Lock as Ctrl.
 input {
     keyboard {
         xkb {
@@ -25,7 +25,7 @@ input {
 // LAYOUT
 // ====================
 
-// Клиентские декорации отключены, чтобы рамка фокуса рисовалась вокруг окна.
+// Client-side decorations are disabled so the focus ring is drawn around the window.
 prefer-no-csd
 
 layout {
@@ -59,13 +59,13 @@ hotkey-overlay {
 // WINDOW RULES
 // ====================
 
-// WezTerm присылает некорректный initial configure; пустая ширина это обходит.
+// WezTerm sends an incorrect initial configure; an empty width works around it.
 window-rule {
     match app-id=r#"^org\.wezfurlong\.wezterm$"#
     default-column-width {}
 }
 
-// Picture-in-Picture открывается плавающим.
+// Picture-in-Picture opens as a floating window.
 window-rule {
     match app-id=r#"firefox$"# title="^Picture-in-Picture$"
     open-floating true

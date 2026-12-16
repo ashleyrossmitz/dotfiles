@@ -3,13 +3,13 @@
 #include <gtk/gtk.h>
 
 #define TOP_MARGIN 4
-/* У #clock в Waybar есть только margin-left: 8px, поэтому видимая рамка
- * смещена на 4px вправо от центра экрана. Стартовый отступ сдвигает
- * центрированный блок на половину значения и выравнивает календарь по часам. */
+/* #clock in Waybar only has margin-left: 8px, so the visible frame is
+ * shifted 4px to the right of the screen center. The initial margin moves
+ * the centered block by half that value and aligns the calendar with the clock. */
 #define CLOCK_OFFSET 8
 
 static const char *css =
-    "/* Палитра: palette.toml. */"
+    "/* Palette: palette.toml. */"
     "@define-color cal_bg #1c171d;"
     "@define-color cal_bg_alt #2a1d33;"
     "@define-color cal_card #241a2b;"

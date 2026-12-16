@@ -1,5 +1,5 @@
-# Базовые инструменты. Пакеты из base не дублируются.
-# sudo и pacman считаются предпосылками установщика.
+# Base tools. Packages from base are not duplicated.
+# sudo and pacman are treated as installer prerequisites.
 base-devel
 fish
 fontconfig

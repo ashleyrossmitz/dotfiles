@@ -1,5 +1,5 @@
-/* gtklock — оформление в системной палитре dotfiles.
-   Источник цветов: palette.toml. */
+/* gtklock — styled with the dotfiles system palette.
+   Color source: palette.toml. */
 
 @define-color lock_bg #1c171d;
 @define-color lock_bg_alt #2a1d33;
@@ -12,7 +12,7 @@
 @define-color lock_warning #b79a6a;
 @define-color lock_error #b5628f;
 
-/* Острые углы, единый шрифт, без теней и рамок фокуса. */
+/* Sharp corners, one font, no shadows or focus outlines. */
 * {
     font-family: "Departure Mono", monospace;
     border-radius: 0;
@@ -65,7 +65,7 @@ window {
     animation-fill-mode: both;
 }
 
-/* Карточка ввода: grid внутри body-revealer. */
+/* Input card: grid inside body-revealer. */
 #window-box > revealer > grid {
     background-color: @lock_card;
     border: 2px solid @lock_border;
@@ -120,7 +120,7 @@ window {
     animation-fill-mode: both;
 }
 
-/* Кнопка в акцентном цвете вместо синего suggested-action. */
+/* Accent-colored button instead of the blue suggested-action. */
 #unlock-button {
     background-color: @lock_accent;
     background-image: none;

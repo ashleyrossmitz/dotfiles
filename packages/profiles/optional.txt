@@ -1,4 +1,4 @@
-# Необязательные официальные пакеты. Ставятся с --with optional.
+# Optional official packages. Installed with --with optional.
 cava
 fastfetch
 github-cli

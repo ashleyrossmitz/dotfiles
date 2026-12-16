@@ -1,6 +1,6 @@
-# Единая палитра dotfiles.
-# Источник истины для цветов; документация — PALETTE.md.
-# Основные токены: [colors], ANSI-слоты: [ansi.<slot>].
+# Shared dotfiles palette.
+# Source of truth for colors; documentation lives in PALETTE.md.
+# Main tokens: [colors], ANSI slots: [ansi.<slot>].
 
 [colors]
 bg = "#1c171d"

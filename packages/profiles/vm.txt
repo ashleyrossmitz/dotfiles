@@ -1,2 +1,2 @@
-# Дополнения для VirtualBox guest.
+# Additions for a VirtualBox guest.
 virtualbox-guest-utils

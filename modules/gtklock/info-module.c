@@ -110,7 +110,7 @@ void on_window_create(struct GtkLock *gtklock, struct Window *ctx) {
     gtk_widget_set_name(inf->layout_label, "info-layout");
     gtk_widget_set_halign(inf->layout_label, GTK_ALIGN_START);
     gtk_label_set_xalign(GTK_LABEL(inf->layout_label), 0.0);
-    /* Строка под полем пароля, выровнена по его левому краю. */
+    /* Row below the password field, aligned with its left edge. */
     gtk_grid_attach(GTK_GRID(ctx->body_grid), inf->layout_label, 1, 3, 2, 1);
 
     gchar *layout = get_keyboard_layout();

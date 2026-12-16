@@ -1,2 +1,2 @@
-# AUR-пакеты рабочего стола.
+# AUR packages for the desktop.
 waybar-git

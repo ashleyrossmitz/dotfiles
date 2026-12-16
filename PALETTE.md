@@ -1,12 +1,12 @@
-# Палитра
+# Palette
 
-Единая палитра для конфигураций. Машиночитаемый источник истины —
-[`palette.toml`](palette.toml), а этот файл — документация к нему: описание
-токенов, ANSI-слотов и мест использования. Значения в таблицах ниже должны
-совпадать с `palette.toml`, это проверяет `scripts/palette-check`.
+The shared palette for all configurations. The machine-readable source of
+truth is [`palette.toml`](palette.toml), and this file is its documentation:
+token descriptions, ANSI slots and usage. The values in the tables below must
+match `palette.toml`; `scripts/palette-check` verifies this.
 
-Программы могут читать палитру напрямую из TOML, например через `tomllib` в
-Python. Структура файла:
+Programs can read the palette directly from TOML, for example with `tomllib`
+in Python. File structure:
 
 ```toml
 [colors]
@@ -17,34 +17,34 @@ normal = "#2a1d33"
 bright = "#6b5a52"
 ```
 
-Проверка синхронизации:
+Check synchronization:
 
 ```bash
 ./scripts/palette-check
 ```
 
-## Основные цвета
+## Main colors
 
-| Токен | HEX | Назначение |
+| Token | HEX | Purpose |
 | --- | --- | --- |
-| `bg` | `#1c171d` | Основной фон окон, панелей и терминала |
-| `bg-alt` | `#2a1d33` | Выделение, неактивная рамка, трек слайдера |
-| `bg-card` | `#241a2b` | Карточки, заголовки календаря, меню |
-| `bg-raised` | `#2a2330` | Приподнятые поверхности, трек громкости |
-| `bg-gradient` | `#211725` | Средняя точка градиента экрана блокировки |
-| `fg` | `#e6dcb4` | Основной текст и иконки |
-| `fg-muted` | `#a3ad95` | Вторичный текст |
-| `fg-subtle` | `#8a7a8f` | Неактивные дни календаря |
-| `accent` | `#d4857a` | Фокус, курсор, активные элементы |
-| `accent-dim` | `#8a5a6b` | Приглушённый акцент и неактивные элементы |
-| `border` | `#5c3d6b` | Рамки, разделители и фон выделения |
-| `match` | `#8f3f6c` | Совпадающий текст в поиске |
-| `warning` | `#b79a6a` | Предупреждения |
-| `error` | `#b5628f` | Ошибки |
+| `bg` | `#1c171d` | Main background of windows, panels and the terminal |
+| `bg-alt` | `#2a1d33` | Selection, inactive border, slider track |
+| `bg-card` | `#241a2b` | Cards, calendar header, menus |
+| `bg-raised` | `#2a2330` | Raised surfaces, volume track |
+| `bg-gradient` | `#211725` | Middle point of the lock screen gradient |
+| `fg` | `#e6dcb4` | Primary text and icons |
+| `fg-muted` | `#a3ad95` | Secondary text |
+| `fg-subtle` | `#8a7a8f` | Inactive calendar days |
+| `accent` | `#d4857a` | Focus, cursor, active elements |
+| `accent-dim` | `#8a5a6b` | Dimmed accent and inactive elements |
+| `border` | `#5c3d6b` | Borders, separators and selection background |
+| `match` | `#8f3f6c` | Matching text in search |
+| `warning` | `#b79a6a` | Warnings |
+| `error` | `#b5628f` | Errors |
 
-## ANSI-палитра
+## ANSI palette
 
-| Слот | Обычный | Яркий |
+| Slot | Normal | Bright |
 | --- | --- | --- |
 | `black` | `#2a1d33` (`bg-alt`) | `#6b5a52` |
 | `red` | `#d4857a` (`accent`) | `#e8a095` |
@@ -55,29 +55,30 @@ bright = "#6b5a52"
 | `cyan` | `#6f8f8c` | `#9fbcb6` |
 | `white` | `#c9c3a3` | `#e6dcb4` (`fg`) |
 
-## Где используются
+## Usage
 
-| Файл | Токены |
+| File | Tokens |
 | --- | --- |
-| Alacritty | `bg`, `fg`, `accent`, `border`; обычные и яркие ANSI-слоты |
-| Niri | `accent` для активной рамки, `bg-alt` для неактивной |
+| Alacritty | `bg`, `fg`, `accent`, `border`; normal and bright ANSI slots |
+| Niri | `accent` for the active border, `bg-alt` for the inactive one |
 | Waybar | `@pal_bg`, `@pal_bg_alt`, `@pal_bg_raised`, `@pal_fg`, `@pal_accent`, `@pal_accent_dim`, `@pal_border` |
-| Fuzzel | `bg`, `bg-alt`, `fg`, `fg-muted`, `accent`, `border`, `match`; альфа `ff` |
+| Fuzzel | `bg`, `bg-alt`, `fg`, `fg-muted`, `accent`, `border`, `match`; alpha `ff` |
 | nwg-bar | `@bar_bg`, `@bar_card`, `@bar_fg`, `@bar_accent`, `@bar_border` |
 | gtklock | `@lock_bg`, `@lock_bg_alt`, `@lock_card`, `@lock_fg`, `@lock_muted`, `@lock_accent`, `@lock_accent_dim`, `@lock_border`, `@lock_warning`, `@lock_error`, `bg-gradient` |
-| Календарь Waybar | `@cal_bg`, `@cal_bg_alt`, `@cal_card`, `@cal_fg`, `@cal_fg_subtle`, `@cal_accent`, `@cal_border` |
+| Waybar calendar | `@cal_bg`, `@cal_bg_alt`, `@cal_card`, `@cal_fg`, `@cal_fg_subtle`, `@cal_accent`, `@cal_border` |
 | Mako | `bg`, `bg-card`, `fg`, `fg-muted`, `accent`, `accent-dim`, `border`, `error` |
-| VSCodium | `bg`, `bg-alt`, `bg-card`, `bg-raised`, `fg`, `fg-muted`, `fg-subtle`, `accent`, `accent-dim`, `border`, `match`, `warning`, `error`; ANSI-слоты |
-| Fish | Имена ANSI-цветов (`brblack`, `green`, `red`, `yellow`, `cyan`, `white`) из терминала |
+| VSCodium | `bg`, `bg-alt`, `bg-card`, `bg-raised`, `fg`, `fg-muted`, `fg-subtle`, `accent`, `accent-dim`, `border`, `match`, `warning`, `error`; ANSI slots |
+| Fish | ANSI color names (`brblack`, `green`, `red`, `yellow`, `cyan`, `white`) from the terminal |
 
-## Синхронизация
+## Synchronization
 
-- Новый цвет сначала добавляется в `palette.toml` и в таблицы этого файла,
-  затем используется в конфигах.
-- `./scripts/palette-check` проверяет, что все hex-значения в Alacritty, Niri,
-  Waybar, Fuzzel, nwg-bar, gtklock, календаре, Mako и теме `Ash` для VSCodium
-  есть в палитре, а таблицы `PALETTE.md` совпадают с `palette.toml`.
-- Для ключевых мест проверяется не только значение, но и токен: основная пара
-  Alacritty, ANSI-слоты, рамка Niri, цвета Fuzzel, Mako, тема `Ash` и
-  `@define-color` в GTK CSS.
-- Для запуска проверки нужен `python3` с модулем `tomllib` (Python 3.11+).
+- A new color is first added to `palette.toml` and to the tables in this
+  file, then used in the configs.
+- `./scripts/palette-check` verifies that every hex value in Alacritty, Niri,
+  Waybar, Fuzzel, nwg-bar, gtklock, the calendar, Mako and the `Ash` theme for
+  VSCodium exists in the palette, and that the `PALETTE.md` tables match
+  `palette.toml`.
+- For key places it checks not only the value but also the token: the main
+  Alacritty pair, ANSI slots, the Niri border, Fuzzel colors, Mako, the `Ash`
+  theme and `@define-color` in GTK CSS.
+- The check requires `python3` with the `tomllib` module (Python 3.11+).

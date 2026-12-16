@@ -1,5 +1,5 @@
-/* nwg-bar — оформление в системной палитре dotfiles.
-   Источник цветов: palette.toml. */
+/* nwg-bar — styled with the dotfiles system palette.
+   Color source: palette.toml. */
 
 @define-color bar_bg #1c171d;
 @define-color bar_card #241a2b;
@@ -7,7 +7,7 @@
 @define-color bar_accent #d4857a;
 @define-color bar_border #5c3d6b;
 
-/* Острые углы, единый шрифт, без теней и рамок фокуса. */
+/* Sharp corners, one font, no shadows or focus outlines. */
 * {
     font-family: "Departure Mono", monospace;
     border-radius: 0;

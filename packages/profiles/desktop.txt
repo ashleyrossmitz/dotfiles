@@ -1,4 +1,4 @@
-# Рабочий стол niri. waybar-git ставится отдельно из AUR.
+# niri desktop. waybar-git is installed separately from the AUR.
 alacritty
 firefox
 fuzzel

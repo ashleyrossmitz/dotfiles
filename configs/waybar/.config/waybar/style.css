@@ -1,4 +1,4 @@
-/* Палитра: palette.toml. */
+/* Palette: palette.toml. */
 @define-color pal_bg #1c171d;
 @define-color pal_bg_alt #2a1d33;
 @define-color pal_bg_raised #2a2330;
@@ -107,13 +107,13 @@ tooltip label {
     min-height: 5px;
 }
 #volume #pulseaudio-slider trough {
-    /* тонкий трек: острые углы, цвет из системной палитры */
+    /* thin track: sharp corners, color from the system palette */
     min-height: 5px;
     border-radius: 0;
     background: @pal_bg_alt;
 }
 #volume #pulseaudio-slider highlight {
-    /* GTK добавляет 2px к фону highlight, поэтому 3px дают видимые 5px */
+    /* GTK adds 2px to the highlight background, so 3px yields a visible 5px */
     min-height: 3px;
     padding: 0;
     margin: 0;
@@ -125,7 +125,7 @@ tooltip label {
 #volume #pulseaudio-slider.muted highlight {
     background: @pal_accent_dim;
 }
-/* Пока drawer свёрнут, слайдер не должен заставлять бар быть выше */
+/* While the drawer is collapsed, the slider must not make the bar taller */
 #volume:not(.expanded) #pulseaudio-slider {
 	padding: 0;
 	margin: 0;
@@ -157,12 +157,12 @@ tooltip label {
 	padding: 0;
 	background: transparent;
 	border: none;
-	/* top+bottom всегда дают в сумме 0, поэтому бар не меняет высоту */
+	/* top+bottom always add up to 0, so the bar does not change height */
 	transition: margin-top 180ms ease-out 120ms, margin-bottom 180ms ease-out 120ms;
 }
 #volume.expanded #wireplumber {
 	margin-top: 0;
 	margin-bottom: 0;
-	/* при открытии текст успевает уехать вверх до появления слайдера */
+	/* on open, the text moves up before the slider appears */
 	transition: margin-top 120ms ease-out, margin-bottom 120ms ease-out;
 }

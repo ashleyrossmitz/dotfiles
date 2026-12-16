@@ -1,6 +1,6 @@
-# Необязательные пакеты для ручной установки.
-# Источник для install.sh --with optional:
-# packages/profiles/optional.txt и packages/profiles/optional-aur.txt.
+# Optional packages for manual installation.
+# Source for install.sh --with optional:
+# packages/profiles/optional.txt and packages/profiles/optional-aur.txt.
 cava
 fastfetch
 github-cli
