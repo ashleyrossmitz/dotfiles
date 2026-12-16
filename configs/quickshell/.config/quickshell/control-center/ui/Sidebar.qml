@@ -70,7 +70,7 @@ Rectangle {
         Item { Layout.preferredHeight: 6 }
 
         Text {
-            text: "НАСТРОЙКИ"
+            text: "SETTINGS"
             color: Theme.fgSubtle
             font.family: Theme.fontFamily
             font.pixelSize: 9

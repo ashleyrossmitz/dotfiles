@@ -78,10 +78,10 @@ Singleton {
         const hours = Math.floor((total % 86400) / 3600);
         const minutes = Math.floor((total % 3600) / 60);
         if (days > 0)
-            return days + " д " + hours + " ч " + minutes + " мин";
+            return days + " d " + hours + " h " + minutes + " min";
         if (hours > 0)
-            return hours + " ч " + minutes + " мин";
-        return minutes + " мин";
+            return hours + " h " + minutes + " min";
+        return minutes + " min";
     }
 
     function refreshUptime() {

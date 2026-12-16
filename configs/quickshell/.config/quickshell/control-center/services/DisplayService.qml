@@ -51,8 +51,8 @@ Singleton {
                 const message = root.cleanError(outputsStderr.text);
                 root.loading = false;
                 root.loadError = message !== ""
-                    ? "Не удалось получить данные niri: " + message
-                    : "Не удалось получить данные niri";
+                    ? "Failed to read niri output: " + message
+                    : "Failed to read niri output";
             }
             if (root.refreshPending) {
                 root.refreshPending = false;
@@ -74,8 +74,8 @@ Singleton {
             if (exitCode !== 0) {
                 const message = root.cleanError(applyStderr.text);
                 root.actionError = message !== ""
-                    ? "niri отклонил настройку: " + message
-                    : "Не удалось применить настройку";
+                    ? "niri rejected the setting: " + message
+                    : "Failed to apply setting";
                 root.commandQueue = [];
                 root.applying = false;
                 root.refresh();
@@ -111,7 +111,7 @@ Singleton {
             data = JSON.parse(text);
         } catch (error) {
             root.loading = false;
-            root.loadError = "Не удалось разобрать ответ niri";
+            root.loadError = "Failed to parse niri output";
             return;
         }
 
@@ -190,7 +190,7 @@ Singleton {
                 resolutionOptions.push({
                     label: group.label,
                     value: group.key,
-                    hint: group.preferred ? "рекомендуется" : ""
+                    hint: group.preferred ? "recommended" : ""
                 });
             }
 
@@ -199,7 +199,7 @@ Singleton {
                 refreshOptions.push({
                     label: root.formatRefresh(current.refreshRate),
                     value: current.value,
-                    hint: current.preferred ? "рекомендуется" : ""
+                    hint: current.preferred ? "recommended" : ""
                 });
                 for (const mode of currentGroup.modes) {
                     if (mode.value === current.value)
@@ -207,7 +207,7 @@ Singleton {
                     refreshOptions.push({
                         label: root.formatRefresh(mode.refreshRate),
                         value: mode.value,
-                        hint: mode.preferred ? "рекомендуется" : ""
+                        hint: mode.preferred ? "recommended" : ""
                     });
                 }
             }
@@ -242,7 +242,7 @@ Singleton {
                 name: name,
                 modelText: root.modelText(source),
                 physicalSizeText: physicalSize && physicalSize.length >= 2
-                    ? physicalSize[0] + " × " + physicalSize[1] + " мм" : "—",
+                    ? physicalSize[0] + " × " + physicalSize[1] + " mm" : "—",
                 x: logical.x !== undefined ? logical.x : 0,
                 y: logical.y !== undefined ? logical.y : 0,
                 width: logical.width !== undefined ? logical.width : 0,
@@ -392,7 +392,7 @@ Singleton {
     }
 
     function formatRefresh(rate) {
-        return (rate / 1000).toFixed(3).replace(/\.?0+$/, "") + " Гц";
+        return (rate / 1000).toFixed(3).replace(/\.?0+$/, "") + " Hz";
     }
 
     function formatScale(scale) {
@@ -419,21 +419,21 @@ Singleton {
     function transformLabel(value) {
         switch (value) {
         case "normal":
-            return "Обычная";
+            return "Normal";
         case "90":
-            return "Поворот 90°";
+            return "Rotate 90°";
         case "180":
-            return "Поворот 180°";
+            return "Rotate 180°";
         case "270":
-            return "Поворот 270°";
+            return "Rotate 270°";
         case "flipped":
-            return "Отражение";
+            return "Flipped";
         case "flipped-90":
-            return "Отражение + 90°";
+            return "Flipped + 90°";
         case "flipped-180":
-            return "Отражение + 180°";
+            return "Flipped + 180°";
         case "flipped-270":
-            return "Отражение + 270°";
+            return "Flipped + 270°";
         default:
             return value;
         }
@@ -441,14 +441,14 @@ Singleton {
 
     function transformOptions() {
         return [
-            { label: "Обычная", value: "normal" },
-            { label: "Поворот 90°", value: "90" },
-            { label: "Поворот 180°", value: "180" },
-            { label: "Поворот 270°", value: "270" },
-            { label: "Отражение", value: "flipped" },
-            { label: "Отражение + 90°", value: "flipped-90" },
-            { label: "Отражение + 180°", value: "flipped-180" },
-            { label: "Отражение + 270°", value: "flipped-270" }
+            { label: "Normal", value: "normal" },
+            { label: "Rotate 90°", value: "90" },
+            { label: "Rotate 180°", value: "180" },
+            { label: "Rotate 270°", value: "270" },
+            { label: "Flipped", value: "flipped" },
+            { label: "Flipped + 90°", value: "flipped-90" },
+            { label: "Flipped + 180°", value: "flipped-180" },
+            { label: "Flipped + 270°", value: "flipped-270" }
         ];
     }
 

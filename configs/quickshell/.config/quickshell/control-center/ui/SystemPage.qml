@@ -20,45 +20,45 @@ Flickable {
         spacing: 18
 
         PageHeader {
-            title: "Система"
-            subtitle: "Сведения об устройстве, операционной системе и текущем сеансе"
+            title: "System"
+            subtitle: "Device, operating system and current session details"
         }
 
         SettingsCard {
-            title: "Устройство"
-            description: "Основные сведения о машине"
+            title: "Device"
+            description: "Basic information about this machine"
 
-            InfoRow { label: "Имя хоста"; value: SystemService.hostname || "—" }
+            InfoRow { label: "Hostname"; value: SystemService.hostname || "—" }
             Divider {}
-            InfoRow { label: "Процессор"; value: SystemService.cpuModel || "—" }
+            InfoRow { label: "Processor"; value: SystemService.cpuModel || "—" }
             Divider {}
-            InfoRow { label: "Память"; value: SystemService.memoryTotalText }
+            InfoRow { label: "Memory"; value: SystemService.memoryTotalText }
             Divider {}
-            InfoRow { label: "Время работы"; value: SystemService.uptimeText }
+            InfoRow { label: "Uptime"; value: SystemService.uptimeText }
         }
 
         SettingsCard {
-            title: "Операционная система"
-            description: "Дистрибутив и ядро"
+            title: "Operating system"
+            description: "Distribution and kernel"
 
-            InfoRow { label: "Дистрибутив"; value: SystemService.osPrettyName || "—" }
+            InfoRow { label: "Distribution"; value: SystemService.osPrettyName || "—" }
             Divider {}
-            InfoRow { label: "Ядро"; value: SystemService.kernel || "—" }
+            InfoRow { label: "Kernel"; value: SystemService.kernel || "—" }
             Divider {}
-            InfoRow { label: "Версия ОС"; value: SystemService.osVersion || "—" }
+            InfoRow { label: "OS version"; value: SystemService.osVersion || "—" }
         }
 
         SettingsCard {
-            title: "Сеанс"
-            description: "Композитор и Wayland-окружение"
+            title: "Session"
+            description: "Compositor and Wayland environment"
 
-            InfoRow { label: "Композитор"; value: SystemService.niriVersion || "niri" }
+            InfoRow { label: "Compositor"; value: SystemService.niriVersion || "niri" }
             Divider {}
-            InfoRow { label: "Тип сеанса"; value: SystemService.sessionType }
+            InfoRow { label: "Session type"; value: SystemService.sessionType }
             Divider {}
-            InfoRow { label: "Рабочий стол"; value: SystemService.desktopName }
+            InfoRow { label: "Desktop"; value: SystemService.desktopName }
             Divider {}
-            InfoRow { label: "Wayland-дисплей"; value: SystemService.waylandDisplay }
+            InfoRow { label: "Wayland display"; value: SystemService.waylandDisplay }
         }
 
         Item {

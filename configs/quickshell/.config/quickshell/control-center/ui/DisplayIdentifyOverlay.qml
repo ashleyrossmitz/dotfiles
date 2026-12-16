@@ -59,7 +59,7 @@ Variants {
 
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: "Монитор " + overlay.number + " · " + overlay.modelData.name
+                    text: "Monitor " + overlay.number + " · " + overlay.modelData.name
                     color: Theme.fgMuted
                     font.family: Theme.fontFamily
                     font.pixelSize: 18

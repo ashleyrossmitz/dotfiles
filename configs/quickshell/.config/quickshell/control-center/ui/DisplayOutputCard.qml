@@ -24,14 +24,14 @@ ColumnLayout {
 
     SettingsCard {
         title: root.number > 0
-            ? "Монитор " + root.number + " · " + root.output.name
-            : "Монитор «" + root.output.name + "»"
-        description: "Текущие параметры и управление режимом"
+            ? "Monitor " + root.number + " · " + root.output.name
+            : "Monitor " + root.output.name
+        description: "Current settings and mode controls"
 
         ActionRow {
-            label: "Разрешение"
+            label: "Resolution"
             value: root.output.currentResolutionLabel
-            actionText: root.expanded === "resolution" ? "Скрыть" : "Изменить"
+            actionText: root.expanded === "resolution" ? "Hide" : "Change"
             onActionClicked: root.toggle("resolution")
         }
         ChoiceList {
@@ -49,10 +49,10 @@ ColumnLayout {
         Divider {}
 
         ActionRow {
-            label: "Частота"
+            label: "Refresh rate"
             value: root.output.currentRefreshLabel
             actionText: root.output.refreshOptions.length > 1
-                ? (root.expanded === "refresh" ? "Скрыть" : "Изменить") : ""
+                ? (root.expanded === "refresh" ? "Hide" : "Change") : ""
             onActionClicked: root.toggle("refresh")
         }
         ChoiceList {
@@ -70,9 +70,9 @@ ColumnLayout {
         Divider {}
 
         ActionRow {
-            label: "Масштаб"
+            label: "Scale"
             value: root.output.scaleText
-            actionText: root.expanded === "scale" ? "Скрыть" : "Изменить"
+            actionText: root.expanded === "scale" ? "Hide" : "Change"
             onActionClicked: root.toggle("scale")
         }
         ChoiceList {
@@ -90,9 +90,9 @@ ColumnLayout {
         Divider {}
 
         ActionRow {
-            label: "Ориентация"
+            label: "Orientation"
             value: root.output.transformText
-            actionText: root.expanded === "transform" ? "Скрыть" : "Изменить"
+            actionText: root.expanded === "transform" ? "Hide" : "Change"
             onActionClicked: root.toggle("transform")
         }
         ChoiceList {
@@ -126,8 +126,8 @@ ColumnLayout {
 
             Text {
                 text: root.output.vrrSupported
-                    ? (root.output.vrrEnabled ? "включён" : "выключен")
-                    : "не поддерживается"
+                    ? (root.output.vrrEnabled ? "enabled" : "disabled")
+                    : "not supported"
                 color: root.output.vrrEnabled ? Theme.accent : Theme.fgSubtle
                 font.family: Theme.fontFamily
                 font.pixelSize: 12
@@ -147,22 +147,22 @@ ColumnLayout {
         Divider {}
 
         InfoRow {
-            label: "Логический размер"
+            label: "Logical size"
             value: root.output.logicalSizeText
         }
         Divider {}
         InfoRow {
-            label: "Положение"
+            label: "Position"
             value: root.output.positionText
         }
         Divider {}
         InfoRow {
-            label: "Физический размер"
+            label: "Physical size"
             value: root.output.physicalSizeText
         }
         Divider {}
         InfoRow {
-            label: "Модель"
+            label: "Model"
             value: root.output.modelText
         }
     }

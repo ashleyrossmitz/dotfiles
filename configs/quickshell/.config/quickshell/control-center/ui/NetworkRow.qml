@@ -76,7 +76,7 @@ Item {
             spacing: 2
 
             Text {
-                text: root.network && root.network.name !== "" ? root.network.name : "Скрытая сеть"
+                text: root.network && root.network.name !== "" ? root.network.name : "Hidden network"
                 color: root.connected ? Theme.fg : Theme.fgMuted
                 font.family: Theme.fontFamily
                 font.pixelSize: 12

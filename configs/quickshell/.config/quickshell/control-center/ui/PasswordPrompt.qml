@@ -37,7 +37,7 @@ Rectangle {
         spacing: 10
 
         Text {
-            text: "Пароль для «" + root.networkName + "»"
+            text: "Password for " + root.networkName
             color: Theme.fg
             font.family: Theme.fontFamily
             font.pixelSize: 12
@@ -48,7 +48,7 @@ Rectangle {
         TextField {
             id: field
 
-            placeholderText: "Пароль"
+            placeholderText: "Password"
             echoMode: TextInput.Password
             color: Theme.fg
             placeholderTextColor: Theme.fgSubtle
@@ -81,13 +81,13 @@ Rectangle {
             }
 
             TextButton {
-                text: "Отмена"
+                text: "Cancel"
                 Layout.alignment: Qt.AlignVCenter
                 onClicked: root.cancelled()
             }
 
             TextButton {
-                text: "Подключиться"
+                text: "Connect"
                 enabled: field.text.length > 0
                 Layout.alignment: Qt.AlignVCenter
                 onClicked: root.submit()

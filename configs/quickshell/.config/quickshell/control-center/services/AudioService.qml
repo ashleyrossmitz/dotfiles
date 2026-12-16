@@ -11,8 +11,8 @@ Singleton {
     readonly property var defaultSink: Pipewire.defaultAudioSink
     readonly property var defaultSource: Pipewire.defaultAudioSource
 
-    readonly property string outputName: root.describe(root.defaultSink, "Нет устройства вывода")
-    readonly property string inputName: root.describe(root.defaultSource, "Нет устройства ввода")
+    readonly property string outputName: root.describe(root.defaultSink, "No output device")
+    readonly property string inputName: root.describe(root.defaultSource, "No input device")
 
     readonly property int outputVolume: root.defaultSink && root.defaultSink.audio
         ? Math.round(root.defaultSink.audio.volume * 100) : 0
@@ -51,7 +51,7 @@ Singleton {
                 continue;
             devices.push({
                 id: node.id,
-                title: root.describe(node, "Устройство"),
+                title: root.describe(node, "Device"),
                 active: node === selected
             });
         }

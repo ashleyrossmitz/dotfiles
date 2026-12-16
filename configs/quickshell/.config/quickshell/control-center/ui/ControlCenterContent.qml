@@ -17,99 +17,99 @@ Rectangle {
     readonly property var sections: [
         {
             key: "system",
-            title: "Система",
-            subtitle: "Сведения об устройстве, ОС и сеансе",
+            title: "System",
+            subtitle: "Device, OS and session details",
             icon: "preferences-system",
             service: "SystemService",
-            features: ["Сводка устройства", "Версия ОС и ядра", "Параметры сеанса"]
+            features: ["Device summary", "OS and kernel version", "Session details"]
         },
         {
             key: "display",
-            title: "Дисплей",
-            subtitle: "Расположение, режимы, масштаб и ориентация",
+            title: "Display",
+            subtitle: "Layout, modes, scale and orientation",
             icon: "video-display",
             service: "DisplayService",
-            features: ["Расположение экранов", "Разрешение и частота", "Масштаб и ориентация"]
+            features: ["Screen layout", "Resolution and refresh rate", "Scale and orientation"]
         },
         {
             key: "sound",
-            title: "Звук",
-            subtitle: "Устройства вывода, микрофоны и громкость",
+            title: "Sound",
+            subtitle: "Output devices, microphones and volume",
             icon: "audio-volume-high",
             service: "AudioService",
-            features: ["Выбор устройства вывода", "Громкость", "Микрофон"]
+            features: ["Output device selection", "Volume", "Microphone"]
         },
         {
             key: "bluetooth",
             title: "Bluetooth",
-            subtitle: "Сопряжение и подключение устройств",
+            subtitle: "Pairing and connecting devices",
             icon: "bluetooth",
             service: "BluetoothService",
-            features: ["Включение адаптера", "Поиск устройств", "Сопряжение"]
+            features: ["Adapter toggle", "Device discovery", "Pairing"]
         },
         {
             key: "network",
-            title: "Сеть",
-            subtitle: "Wi-Fi, Ethernet и состояние подключения",
+            title: "Network",
+            subtitle: "Wi-Fi, Ethernet and connection status",
             icon: "network-wireless",
             service: "NetworkService",
-            features: ["Wi-Fi сети", "Ethernet", "Состояние подключения"]
+            features: ["Wi-Fi networks", "Ethernet", "Connection status"]
         },
         {
             key: "personalization",
-            title: "Персонализация",
-            subtitle: "Темы, цвета, обои и шрифты",
+            title: "Personalization",
+            subtitle: "Themes, colors, wallpapers and fonts",
             icon: "preferences-desktop-theme",
             service: "ThemeService",
-            features: ["Тема Ash", "Цветовые схемы", "Обои и шрифты"]
+            features: ["Ash theme", "Color schemes", "Wallpapers and fonts"]
         },
         {
             key: "desktop",
-            title: "Рабочий стол",
-            subtitle: "Niri, Waybar, панели и горячие клавиши",
+            title: "Desktop",
+            subtitle: "Niri, Waybar, panels and keybinds",
             icon: "preferences-desktop",
             service: "DesktopService",
-            features: ["Параметры Niri", "Модули Waybar", "Горячие клавиши"]
+            features: ["Niri settings", "Waybar modules", "Keybinds"]
         },
         {
             key: "input",
-            title: "Устройства ввода",
-            subtitle: "Клавиатура, мышь и раскладки",
+            title: "Input Devices",
+            subtitle: "Keyboard, mouse and layouts",
             icon: "input-keyboard",
             service: "InputService",
-            features: ["Раскладки клавиатуры", "Повтор клавиш", "Скорость мыши"]
+            features: ["Keyboard layouts", "Key repeat", "Mouse speed"]
         },
         {
             key: "notifications",
-            title: "Уведомления",
-            subtitle: "Mako и правила уведомлений",
+            title: "Notifications",
+            subtitle: "Mako and notification rules",
             icon: "notifications",
             service: "NotificationService",
-            features: ["Позиция уведомлений", "Тайм-ауты", "Правила"]
+            features: ["Notification position", "Timeouts", "Rules"]
         },
         {
             key: "applications",
-            title: "Приложения",
-            subtitle: "Установленные приложения и автозапуск",
+            title: "Applications",
+            subtitle: "Installed applications and autostart",
             icon: "applications-system",
             service: "ApplicationService",
-            features: ["Список приложений", "Автозапуск", "Приложения по умолчанию"]
+            features: ["Application list", "Autostart", "Default applications"]
         },
         {
             key: "updates",
-            title: "Обновления",
-            subtitle: "Система и компоненты",
+            title: "Updates",
+            subtitle: "System and components",
             icon: "system-software-update",
             service: "UpdateService",
-            features: ["Проверка обновлений", "Обновление системы", "Журнал"]
+            features: ["Check for updates", "System update", "History"]
         },
         {
             key: "about",
-            title: "О системе",
-            subtitle: "Версия проекта, железо и диагностика",
+            title: "About",
+            subtitle: "Project version, hardware and diagnostics",
             icon: "help-about",
             service: "SystemService",
-            features: ["Версия dotfiles", "Железо", "Диагностика"]
+            features: ["Dotfiles version", "Hardware", "Diagnostics"]
         }
     ]
 

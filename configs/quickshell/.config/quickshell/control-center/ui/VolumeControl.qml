@@ -5,7 +5,7 @@ import "../theme"
 RowLayout {
     id: root
 
-    property string label: "Громкость"
+    property string label: "Volume"
     property int value: 0
     property bool muted: false
     signal moved(int percent)
@@ -81,7 +81,7 @@ RowLayout {
     }
 
     Text {
-        text: root.muted ? "выкл." : root.value + " %"
+        text: root.muted ? "off" : root.value + " %"
         color: root.muted ? Theme.fgSubtle : Theme.fg
         font.family: Theme.fontFamily
         font.pixelSize: 12

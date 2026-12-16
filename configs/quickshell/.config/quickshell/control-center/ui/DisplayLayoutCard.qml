@@ -199,8 +199,8 @@ ColumnLayout {
     }
 
     SettingsCard {
-        title: "Расположение экранов"
-        description: "Перетащите мониторы, чтобы изменить их взаимное положение"
+        title: "Screen layout"
+        description: "Drag monitors to change their relative position"
 
         Rectangle {
             id: canvas
@@ -378,9 +378,9 @@ ColumnLayout {
 
             Text {
                 Layout.fillWidth: true
-                text: DisplayService.identifying ? "Номера показаны на мониторах"
-                    : root.hasChanges ? "Положение изменено — нажмите «Применить»"
-                    : "Перетащите монитор зажатой кнопкой мыши"
+                text: DisplayService.identifying ? "Numbers are shown on the monitors"
+                    : root.hasChanges ? "Layout changed — press Apply"
+                    : "Drag a monitor with the mouse button held"
                 color: root.hasChanges ? Theme.warning : Theme.fgSubtle
                 font.family: Theme.fontFamily
                 font.pixelSize: 10
@@ -388,12 +388,12 @@ ColumnLayout {
             }
 
             PushButton {
-                text: "Идентифицировать"
+                text: "Identify"
                 onClicked: DisplayService.identify()
             }
 
             PushButton {
-                text: DisplayService.applying ? "Применение…" : "Применить"
+                text: DisplayService.applying ? "Applying…" : "Apply"
                 primary: true
                 enabled: root.hasChanges && !DisplayService.applying
                 onClicked: root.apply()

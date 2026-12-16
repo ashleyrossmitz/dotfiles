@@ -21,20 +21,20 @@ Flickable {
         spacing: 18
 
         PageHeader {
-            title: root.section.title || "Настройки"
+            title: root.section.title || "Settings"
             subtitle: root.section.subtitle || ""
         }
 
         SettingsCard {
-            title: "Следующий этап"
-            description: "Раздел уже есть в навигации, но его сервис ещё не реализован."
+            title: "Next step"
+            description: "This section is already in the navigation, but its service is not implemented yet."
 
-            InfoRow { label: "Планируемый сервис"; value: root.section.service || "TBD" }
+            InfoRow { label: "Planned service"; value: root.section.service || "TBD" }
         }
 
         SettingsCard {
-            title: "Планируемые возможности"
-            description: "Первая рабочая версия раздела появится отдельным шагом."
+            title: "Planned features"
+            description: "The first working version of this section will arrive in a later step."
 
             Repeater {
                 model: root.section.features || []

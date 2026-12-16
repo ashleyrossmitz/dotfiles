@@ -20,18 +20,18 @@ Flickable {
         spacing: 18
 
         PageHeader {
-            title: "Звук"
-            subtitle: "Устройства вывода и ввода, громкость и микрофон"
+            title: "Sound"
+            subtitle: "Output and input devices, volume and microphone"
         }
 
         SettingsCard {
-            title: "Вывод звука"
-            description: "Основное устройство и громкость"
+            title: "Audio output"
+            description: "Primary device and volume"
 
-            InfoRow { label: "Устройство"; value: AudioService.outputName }
+            InfoRow { label: "Device"; value: AudioService.outputName }
             Divider {}
             VolumeControl {
-                label: "Громкость"
+                label: "Volume"
                 value: AudioService.outputVolume
                 muted: AudioService.outputMuted
                 onMoved: function(percent) { AudioService.setOutputVolume(percent) }
@@ -43,7 +43,7 @@ Flickable {
                 spacing: 16
 
                 Text {
-                    text: "Выключить звук"
+                    text: "Mute audio"
                     color: Theme.fgMuted
                     font.family: Theme.fontFamily
                     font.pixelSize: 12
@@ -52,7 +52,7 @@ Flickable {
                 }
 
                 Text {
-                    text: AudioService.outputMuted ? "звук выключен" : "звук включён"
+                    text: AudioService.outputMuted ? "audio muted" : "audio on"
                     color: AudioService.outputMuted ? Theme.accent : Theme.fgSubtle
                     font.family: Theme.fontFamily
                     font.pixelSize: 11
@@ -68,8 +68,8 @@ Flickable {
         }
 
         SettingsCard {
-            title: "Устройства вывода"
-            description: "Нажмите на устройство, чтобы сделать его основным"
+            title: "Output devices"
+            description: "Click a device to make it the default"
 
             ColumnLayout {
                 Layout.fillWidth: true
@@ -88,7 +88,7 @@ Flickable {
                 }
 
                 Text {
-                    text: "Устройства вывода не найдены"
+                    text: "No output devices found"
                     color: Theme.fgSubtle
                     font.family: Theme.fontFamily
                     font.pixelSize: 12
@@ -101,13 +101,13 @@ Flickable {
         }
 
         SettingsCard {
-            title: "Ввод звука"
-            description: "Основной микрофон и его громкость"
+            title: "Audio input"
+            description: "Primary microphone and volume"
 
-            InfoRow { label: "Микрофон"; value: AudioService.inputName }
+            InfoRow { label: "Microphone"; value: AudioService.inputName }
             Divider {}
             VolumeControl {
-                label: "Громкость микрофона"
+                label: "Microphone volume"
                 value: AudioService.inputVolume
                 muted: AudioService.inputMuted
                 onMoved: function(percent) { AudioService.setInputVolume(percent) }
@@ -119,7 +119,7 @@ Flickable {
                 spacing: 16
 
                 Text {
-                    text: "Выключить микрофон"
+                    text: "Mute microphone"
                     color: Theme.fgMuted
                     font.family: Theme.fontFamily
                     font.pixelSize: 12
@@ -128,7 +128,7 @@ Flickable {
                 }
 
                 Text {
-                    text: AudioService.inputMuted ? "микрофон выключен" : "микрофон включён"
+                    text: AudioService.inputMuted ? "microphone muted" : "microphone on"
                     color: AudioService.inputMuted ? Theme.accent : Theme.fgSubtle
                     font.family: Theme.fontFamily
                     font.pixelSize: 11
@@ -144,8 +144,8 @@ Flickable {
         }
 
         SettingsCard {
-            title: "Устройства ввода"
-            description: "Нажмите на микрофон, чтобы сделать его основным"
+            title: "Input devices"
+            description: "Click a microphone to make it the default"
 
             ColumnLayout {
                 Layout.fillWidth: true
@@ -164,7 +164,7 @@ Flickable {
                 }
 
                 Text {
-                    text: "Устройства ввода не найдены"
+                    text: "No input devices found"
                     color: Theme.fgSubtle
                     font.family: Theme.fontFamily
                     font.pixelSize: 12

@@ -40,20 +40,20 @@ Singleton {
 
     readonly property string connectivityText: {
         if (!root.available)
-            return "NetworkManager недоступен";
+            return "NetworkManager unavailable";
         if (!root.ready)
-            return "Загрузка…";
+            return "Loading…";
         switch (root.connectivity) {
         case NetworkConnectivity.Full:
-            return "Интернет доступен";
+            return "Internet available";
         case NetworkConnectivity.Limited:
-            return "Ограниченный доступ";
+            return "Limited access";
         case NetworkConnectivity.Portal:
-            return "Требуется авторизация";
+            return "Sign-in required";
         case NetworkConnectivity.None:
-            return "Нет подключения";
+            return "No connection";
         default:
-            return "Проверка подключения…";
+            return "Checking connection…";
         }
     }
 
@@ -62,7 +62,7 @@ Singleton {
             return "-";
         const device = root.connectedDevice();
         if (!device)
-            return "нет подключения";
+            return "not connected";
         if (device.type === DeviceType.Wifi) {
             const network = root.connectedNetwork(device);
             return (network && network.name !== "" ? network.name : device.name) + " · Wi-Fi";
@@ -72,14 +72,14 @@ Singleton {
 
     readonly property string wifiStateText: {
         if (!root.available)
-            return "NetworkManager недоступен";
+            return "NetworkManager unavailable";
         if (!root.ready)
-            return "Загрузка…";
+            return "Loading…";
         if (!root.hasWifiAdapter)
-            return "нет адаптера";
+            return "no adapter";
         if (!root.wifiHardwareEnabled)
-            return "аппаратно отключён";
-        return root.wifiEnabled ? "включён" : "выключен";
+            return "hardware disabled";
+        return root.wifiEnabled ? "enabled" : "disabled";
     }
 
     property bool scanRequested: false
@@ -229,18 +229,18 @@ Singleton {
         if (!device)
             return "-";
         if (device.hasLink === false)
-            return "нет кабеля";
+            return "no cable";
         switch (device.state) {
         case ConnectionState.Connected:
-            return "подключено";
+            return "connected";
         case ConnectionState.Connecting:
-            return "подключение…";
+            return "connecting…";
         case ConnectionState.Disconnecting:
-            return "отключение…";
+            return "disconnecting…";
         case ConnectionState.Disconnected:
-            return "отключено";
+            return "disconnected";
         default:
-            return "неизвестно";
+            return "unknown";
         }
     }
 
@@ -248,10 +248,10 @@ Singleton {
         if (!device || !device.network)
             return "";
         if (device.connected)
-            return "Отключиться";
+            return "Disconnect";
         if (device.hasLink === false)
             return "";
-        return "Подключиться";
+        return "Connect";
     }
 
     function wiredProfile(device) {
@@ -266,9 +266,9 @@ Singleton {
             return "-";
         if (device.linkSpeed >= 1000) {
             const gbps = device.linkSpeed / 1000;
-            return (Number.isInteger(gbps) ? gbps : gbps.toFixed(1)) + " Гбит/с";
+            return (Number.isInteger(gbps) ? gbps : gbps.toFixed(1)) + " Gb/s";
         }
-        return device.linkSpeed + " Мбит/с";
+        return device.linkSpeed + " Mb/s";
     }
 
     function supportsPassword(network) {
@@ -318,7 +318,7 @@ Singleton {
             return "";
         switch (network.security) {
         case WifiSecurityType.Open:
-            return "открытая";
+            return "open";
         case WifiSecurityType.Owe:
             return "OWE";
         case WifiSecurityType.WpaPsk:
@@ -339,7 +339,7 @@ Singleton {
         case WifiSecurityType.Leap:
             return "LEAP";
         default:
-            return "неизвестно";
+            return "unknown";
         }
     }
 
@@ -354,13 +354,13 @@ Singleton {
         if (!network)
             return "";
         if (network.stateChanging)
-            return network.connected ? "отключение…" : "подключение…";
+            return network.connected ? "disconnecting…" : "connecting…";
         if (network.connected)
-            return "подключено";
+            return "connected";
         if (network.known)
-            return "сохранено";
+            return "saved";
         if (!root.supportsManualConnect(network))
-            return "нужен профиль";
+            return "profile required";
         return "";
     }
 
@@ -369,23 +369,23 @@ Singleton {
             return "";
         if (network.stateChanging)
             return "…";
-        return network.connected ? "Отключиться" : "Подключиться";
+        return network.connected ? "Disconnect" : "Connect";
     }
 
     function failureText(reason, network) {
-        const name = network && network.name !== "" ? "«" + network.name + "»: " : "";
+        const name = network && network.name !== "" ? "\"" + network.name + "\": " : "";
         switch (reason) {
         case ConnectionFailReason.NoSecrets:
-            return name + "требуется пароль или настройка профиля";
+            return name + "password or profile setup required";
         case ConnectionFailReason.WifiAuthTimeout:
-            return name + "превышено время ожидания";
+            return name + "connection timed out";
         case ConnectionFailReason.WifiNetworkLost:
-            return name + "сеть не найдена";
+            return name + "network not found";
         case ConnectionFailReason.WifiClientDisconnected:
         case ConnectionFailReason.WifiClientFailed:
-            return name + "не удалось подключиться";
+            return name + "could not connect";
         default:
-            return name + "неизвестная ошибка подключения";
+            return name + "unknown connection error";
         }
     }
 }

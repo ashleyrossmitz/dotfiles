@@ -54,7 +54,7 @@ Item {
         }
 
         Text {
-            text: root.active ? "выбрано" : ""
+            text: root.active ? "selected" : ""
             color: Theme.accent
             font.family: Theme.fontFamily
             font.pixelSize: 10

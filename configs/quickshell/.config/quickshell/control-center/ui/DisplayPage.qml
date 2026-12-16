@@ -39,9 +39,9 @@ Flickable {
 
     function emptyText() {
         if (DisplayService.loading)
-            return "Загрузка…";
+            return "Loading…";
         if (!DisplayService.ready)
-            return "Мониторы не найдены";
+            return "No monitors found";
         return "";
     }
 
@@ -56,8 +56,8 @@ Flickable {
         spacing: 18
 
         PageHeader {
-            title: "Дисплей"
-            subtitle: "Расположение, режимы, масштаб и ориентация"
+            title: "Display"
+            subtitle: "Layout, modes, scale and orientation"
         }
 
         Text {
@@ -103,7 +103,7 @@ Flickable {
         }
 
         Text {
-            text: "Параметры монитора применяются сразу, положение — по кнопке «Применить». Настройки действуют до перезапуска niri или перезагрузки конфигурации."
+            text: "Monitor settings apply immediately; the position applies with Apply. Changes last until niri restarts or the configuration reloads."
             visible: DisplayService.ready
             color: Theme.fgSubtle
             font.family: Theme.fontFamily

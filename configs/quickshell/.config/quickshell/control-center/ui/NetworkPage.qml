@@ -44,22 +44,22 @@ Flickable {
 
     function wiredEmptyText() {
         if (!NetworkService.available)
-            return "NetworkManager недоступен";
+            return "NetworkManager unavailable";
         if (!NetworkService.ready)
-            return "Загрузка…";
-        return "Проводные устройства не найдены";
+            return "Loading…";
+        return "No wired devices found";
     }
 
     function wifiEmptyText() {
         if (!NetworkService.available)
-            return "NetworkManager недоступен";
+            return "NetworkManager unavailable";
         if (!NetworkService.ready)
-            return "Загрузка…";
+            return "Loading…";
         if (!NetworkService.hasWifiAdapter)
-            return "Wi-Fi-адаптер не найден";
+            return "No Wi-Fi adapter found";
         if (!NetworkService.wifiEnabled)
-            return "Wi-Fi выключен";
-        return "Поиск сетей…";
+            return "Wi-Fi is off";
+        return "Scanning for networks…";
     }
 
     Component.onCompleted: {
@@ -89,24 +89,24 @@ Flickable {
         spacing: 18
 
         PageHeader {
-            title: "Сеть"
-            subtitle: "Wi-Fi, Ethernet и состояние подключения"
+            title: "Network"
+            subtitle: "Wi-Fi, Ethernet and connection status"
         }
 
         SettingsCard {
-            title: "Состояние сети"
-            description: "Общее подключение и беспроводной адаптер"
+            title: "Network status"
+            description: "Overall connectivity and wireless adapter"
 
             ActionRow {
-                label: "Подключение"
-                value: NetworkService.checking ? "Проверка…" : NetworkService.connectivityText
+                label: "Connection"
+                value: NetworkService.checking ? "Checking…" : NetworkService.connectivityText
                 actionText: NetworkService.checking || !NetworkService.canCheckConnectivity
-                    ? "" : "Проверить"
+                    ? "" : "Check"
                 onActionClicked: NetworkService.checkConnectivity()
             }
             Divider {}
             InfoRow {
-                label: "Интерфейс"
+                label: "Interface"
                 value: NetworkService.primaryDeviceText
             }
             Divider {}
@@ -142,8 +142,8 @@ Flickable {
         }
 
         SettingsCard {
-            title: "Проводная сеть"
-            description: "Ethernet-подключения"
+            title: "Wired network"
+            description: "Ethernet connections"
 
             Repeater {
                 model: NetworkService.wiredDevices
@@ -164,29 +164,29 @@ Flickable {
                     }
 
                     ActionRow {
-                        label: "Интерфейс"
+                        label: "Interface"
                         value: wiredDevice.modelData.name
                         actionText: NetworkService.deviceActionText(wiredDevice.modelData)
                         onActionClicked: NetworkService.toggleDevice(wiredDevice.modelData)
                     }
                     Divider {}
                     InfoRow {
-                        label: "Состояние"
+                        label: "State"
                         value: NetworkService.deviceStateText(wiredDevice.modelData)
                     }
                     Divider {}
                     InfoRow {
-                        label: "Профиль"
+                        label: "Profile"
                         value: NetworkService.wiredProfile(wiredDevice.modelData)
                     }
                     Divider {}
                     InfoRow {
-                        label: "Скорость"
+                        label: "Speed"
                         value: NetworkService.wiredSpeed(wiredDevice.modelData)
                     }
                     Divider {}
                     InfoRow {
-                        label: "MAC-адрес"
+                        label: "MAC address"
                         value: wiredDevice.modelData.address
                     }
                 }
@@ -205,8 +205,8 @@ Flickable {
         }
 
         SettingsCard {
-            title: "Wi-Fi-сети"
-            description: "Нажмите на сеть, чтобы подключиться"
+            title: "Wi-Fi networks"
+            description: "Click a network to connect"
 
             Text {
                 text: NetworkService.lastError
