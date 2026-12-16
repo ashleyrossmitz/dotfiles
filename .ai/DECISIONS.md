@@ -385,3 +385,14 @@ NetworkManager и не разбирает `nmcli`. `ControlCenterContent` выз
 отдельном окне или по кнопке — противоречит требованию постоянно видимой
 схемы; запрещать перекрытие мониторов в UI — niri сам решает, как
 обрабатывать пересечения, а жёсткая проверка усложнила бы перетаскивание.
+
+## 2026-12-16 — Control Center: English-only UI
+
+**Decision:** all Control Center user-facing text and all new documentation,
+code comments and commit messages are English. The UI no longer contains
+Russian strings; technical names and commands were already English.
+**Why:** one language for the interface and the project records avoids mixed
+terminology and makes the UI consistent with the README and installer output.
+**Rejected:** keeping Russian UI labels with English technical terms — the
+result was inconsistent and hard to scan; translating only part of the
+service strings — error and empty states would remain Russian.

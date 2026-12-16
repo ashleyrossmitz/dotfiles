@@ -212,8 +212,8 @@ scripts/check
   дублируются по страницам.
 - Новый файл внутри `control-center` требует `stow --restow quickshell`:
   stow создаёт ссылки на существующие файлы, а не на каталог целиком.
-- UI-подписи — на русском; технические имена, команды и комментарии — на
-  английском.
+- UI labels are English; technical names, commands and comments are also
+  English.
 
 ### `assets/`
 

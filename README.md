@@ -68,8 +68,8 @@ Beyond the configs there are a few custom pieces:
   shows connectivity, manages Ethernet and Wi-Fi through NetworkManager
   (`Quickshell.Networking`); *Display* shows an interactive monitor layout,
   temporarily changes position, mode, scale and orientation through niri
-  IPC, and flashes large numbers on the physical monitors. The other pages
-  are placeholders.
+  IPC, and flashes large numbers on the physical monitors. The UI is
+  entirely in English. The other pages are placeholders.
 - **gtklock module** (`modules/gtklock`): shows the user name and the current
   niri keyboard layout on the lock screen.
 - **Waybar calendar** (`modules/waybar`): a GTK 3 popup that opens on a click

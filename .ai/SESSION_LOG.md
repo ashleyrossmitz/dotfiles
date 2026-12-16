@@ -2,6 +2,30 @@
 
 Новые записи сверху. В каждой: цель, сделано, что не закончено, следующий шаг.
 
+## 2026-12-16 — Control Center: English-only UI
+
+**Goal:** remove every Russian string from the Control Center and switch all
+new project work to English.
+
+**Done:**
+- Translated all user-facing text in the sidebar, pages, shared components
+  and services, including placeholder pages, network states, error messages,
+  uptime units, refresh-rate units and display transform names.
+- Replaced Russian section names, button labels, hints and overlay text with
+  English equivalents; layout, theme and behavior are unchanged.
+- Verified System, Display, Sound, Network and a placeholder page in a
+  1120×760 harness, plus the identify overlay on the physical monitor.
+- `grep` finds no Cyrillic under `configs/quickshell`.
+- From this entry on, UI strings, code comments, commit messages and project
+  documentation are written in English.
+
+**Remaining:**
+- Older `.ai` entries and unrelated dotfiles configs may still contain
+  Russian; the Control Center itself is clean.
+
+**Next step:**
+- Continue with Personalization or Bluetooth (after installing BlueZ).
+
 ## 2026-12-16 — Control Center: номера дисплеев на физических мониторах
 
 **Цель:** довести «Идентифицировать» до поведения Windows: крупные номера
