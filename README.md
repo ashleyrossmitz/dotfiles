@@ -66,8 +66,9 @@ Beyond the configs there are a few custom pieces:
   layer does. The *System* page reads OS, hardware and session data; *Sound*
   controls PipeWire output/input devices, volume and mute natively; *Network*
   shows connectivity, manages Ethernet and Wi-Fi through NetworkManager
-  (`Quickshell.Networking`); *Display* reads monitors and temporarily changes
-  mode, scale and orientation through niri IPC. The other pages are placeholders.
+  (`Quickshell.Networking`); *Display* shows an interactive monitor layout
+  and temporarily changes position, mode, scale and orientation through niri
+  IPC. The other pages are placeholders.
 - **gtklock module** (`modules/gtklock`): shows the user name and the current
   niri keyboard layout on the lock screen.
 - **Waybar calendar** (`modules/waybar`): a GTK 3 popup that opens on a click
