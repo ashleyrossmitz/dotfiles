@@ -1,6 +1,6 @@
 # Roadmap
 
-Updated: 2026-12-14
+Updated: 2026-12-17
 
 ## Done
 
@@ -38,6 +38,16 @@ Updated: 2026-12-14
   monitor selection, numbers and *Identify*, resolution and refresh rate,
   scale, orientation and VRR. Tested live on one virtual monitor and on a
   two-monitor mockup; changes are temporary.
+- [x] 2026-12-16: Control Center: English-only UI and square controls; repo
+  fully translated to English; interactive monitor arrangement and physical
+  identify overlay.
+- [x] 2026-12-17: Control Center: *Personalization* page on
+  `PersonalizationService` and `scripts/personalization` — theme cards with
+  previews, shared palettes with swatches, monospace font switching,
+  wallpapers with thumbnails/import picker/fit modes, cursor previews/sizes
+  and Ash reset. Transactional palette/font applies with `palette-check`
+  rollback, cursor include for niri, wallpaper autostart, live `Theme.qml`
+  updates and hot reload. Tested live in harness and real Control Center.
 
 ## In progress
 
@@ -45,8 +55,10 @@ Updated: 2026-12-14
 - [ ] Keep `packages/*.txt` in sync with `pacman -Qqen` / `pacman -Qqem`.
 - [ ] Test `install.sh` on a clean Arch VM: real packages, AUR, `chsh`, the
   gtklock module and the `Ash` theme.
-- [ ] Control Center: Bluetooth (after installing BlueZ) → the remaining
-  sections. Bluetooth is blocked: no `bluez`/`bluez-utils` and no `org.bluez`.
+- [ ] Control Center: Bluetooth (after installing BlueZ) and the remaining
+  placeholder sections (Desktop, Input Devices, Notifications, Applications,
+  Updates, About). Bluetooth is blocked: no `bluez`/`bluez-utils` and no
+  `org.bluez`.
 - [ ] Control Center: test monitor dragging with the mouse, output overlap and
   VRR on a machine with several real monitors.
 
@@ -62,14 +74,16 @@ Updated: 2026-12-14
 3. **Grow the profiles.** Add laptop hardware packages when the hardware is
    available; do not mix them into `desktop`.
 
-4. **Grow the Control Center.** `AudioService`, `NetworkService` and
-   `DisplayService` are ready; next is BluetoothService (requires BlueZ). Add
+4. **Grow the Control Center.** `AudioService`, `NetworkService`,
+   `DisplayService` and `PersonalizationService` are ready; next is
+   BluetoothService (requires BlueZ) or the other placeholder pages. Add
    QML checks to CI once a container with Quickshell exists. Test the Wi-Fi
-   part of *Network* and multi-monitor *Display* scenarios on suitable
-   hardware.
+   part of *Network*, multi-monitor *Display* scenarios and additional cursor
+   themes on suitable hardware.
 
-5. **Theme manager.** Read `palette.toml` and apply colors to configs and the
-   `Ash` theme without manual duplication.
+5. **Extend personalization presets.** Add built-in themes/palettes as data
+   under `themes/` and `palettes/`; consider per-monitor wallpapers or
+   scheduled theme switching only if asked.
 
 ## Path to an OS/distribution
 
@@ -79,7 +93,7 @@ Future ideas; do not implement without a direct request.
 - [x] Installer on `pacman`/AUR and stow with profile selection.
 - [ ] Clean-VM install test and CI smoke test.
 - [ ] Separate hardware files (drivers, resolution, 3D, power).
-- [ ] Theme manager: read `palette.toml`, apply to configs and themes.
+- [x] Theme manager: read `palette.toml`, apply to configs and themes.
 - [ ] First-time user setup (name, locale, layout, wallpaper).
 - [ ] Dotfiles update and rollback mechanism.
 - [ ] ISO build and VM testing.
@@ -87,7 +101,6 @@ Future ideas; do not implement without a direct request.
 
 ## Future ideas
 
-- [ ] Wallpaper and theme switcher from the palette.
 - [ ] On-screen OSD for volume and brightness.
 - [ ] Screenshot utility that saves to `~/Pictures/Screenshots`.
 - [ ] Bootstrap script for a new user without `sudo` operations.

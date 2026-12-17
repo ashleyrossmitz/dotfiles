@@ -1,0 +1,15 @@
+#!/usr/bin/env python3
+"""Personalization backend for the Ash Control Center."""
+
+from __future__ import annotations
+
+import sys
+
+# Keep the repository free of __pycache__ when the Control Center runs this CLI.
+sys.dont_write_bytecode = True
+
+import personalization_lib
+
+
+if __name__ == "__main__":
+    sys.exit(personalization_lib.main(sys.argv[1:]))

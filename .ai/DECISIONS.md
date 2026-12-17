@@ -276,7 +276,7 @@ commands directly in QML pages — violates the boundary and duplicates logic.
 
 ## 2026-12-13 — Control Center: single instance and closing with Esc
 
-**Decision:** `Mod+Shift+S` runs `scripts/control-center`. The script looks for
+**Decision:** `Mod+S` runs `scripts/control-center`. The script looks for
 the `Ash Control Center` window via `niri msg --json windows`, focuses it, and
 launches `qs -c control-center` if it is absent. `Esc` calls `Qt.quit()`.
 **Why:** `qs -n` left stale runtime records after exit and blocked a new window
@@ -412,3 +412,122 @@ Russian — mixed-language records are harder to search and maintain.
 **Rejected:** keeping 12/8 px card and button radii or rounding only large
 surfaces — the interface would still look different from the rest of the
 system.
+
+## 2026-12-17 — Personalization: Python backend with transactional applies
+
+**Decision:** the *Personalization* page is a normal Control Center page backed
+by `scripts/personalization` (Python standard library) and the modules
+`personalization_lib.py`, `personalization_palette.py` and
+`personalization_cursor.py`. `PersonalizationService` is a QML singleton that
+calls the CLI through `Process`; pages only display state and call service
+methods. State is stored in `~/.config/ash/personalization.json`. Built-in
+presets come from `palettes/*.toml` and `themes/<id>/theme.toml` in the repo;
+user presets in `~/.config/ash/palettes/` and `~/.config/ash/themes/` override
+by id. Palette and font changes rewrite all tracked config files (and
+`Theme.qml`) in one transaction; any error or `scripts/palette-check` failure
+restores every touched file byte-for-byte.
+**Why:** keeping filesystem mutation and system tools out of QML matches the
+existing UI → service → system boundary and makes multi-file changes testable
+outside Quickshell. One transaction prevents a half-rewritten palette or
+inconsistent Fontconfig state. User preset directories allow custom themes
+without editing the repository.
+**Rejected:** rewriting configs in QML/JavaScript — duplicates the backend
+boundary and is hard to test; generating configs from the palette instead of
+native files — conflicts with the documented native-config rule; separate
+long-running daemon — unnecessary for infrequent actions.
+
+## 2026-12-17 — Theme manifests and the Ash reset target
+
+**Decision:** themes are TOML manifests with `name`, `description`, `palette`,
+`font`, `wallpaper`, `cursor`, `cursor_size` and optional `fit`. Applying a
+theme runs palette, font, cursor include, wallpaper and fit together. The
+`Ash` theme (`themes/ash/theme.toml`) and `ash` palette
+(`palettes/ash.toml`) are the reset target: warm parchment/dusty rose on dark
+plum, Departure Mono, the lain wallpaper, Adwaita cursor, 24 px and fill fit.
+Reset keeps imported wallpapers and user presets on disk. Wallpaper fit modes
+are `fill`, `fit`, `stretch`, `center` and `tile`; cursor size presets are 24,
+32 and 48 px, any valid size 8–128 is accepted by the backend.
+**Why:** a complete theme is what a user expects to switch in one click, and
+reset must always return to the recognizable Ash identity. Keeping custom
+files untouched avoids data loss.
+**Rejected:** reset deleting custom presets or imported wallpapers — destroys
+user work; per-property theme files — a single manifest is easier to validate.
+
+## 2026-12-17 — Wallpaper startup, import and the in-window picker
+
+**Decision:** niri autostart runs `$HOME/dotfiles/scripts/personalization
+wallpaper-start`, which reads the saved state and `exec`s `swaybg` with the
+selected image and fit mode. Wallpaper changes restart `swaybg` from the
+backend. Importing copies PNG/JPEG/WebP/BMP/GIF files into
+`~/.local/share/ash/wallpapers/` (deduplicating identical files and suffixing
+name collisions) and applies the result. The import picker is a QML overlay
+inside the Control Center using `Qt.labs.folderlistmodel` (`FolderListModel`)
+with Up/Pictures/Wallpapers/Home navigation, type filtering, a selected-image
+preview and double-click / Use wallpaper confirmation.
+**Why:** wallpaper startup must reflect saved state without duplicating path
+logic in `config.kdl`; copying imports makes wallpapers survive moves of the
+source file. `QtQuick.Dialogs.FileDialog` was verified not to function under
+Quickshell/niri in this environment, while the in-window picker works
+reliably, needs no extra packages and stays consistent with the theme.
+**Rejected:** `zenity` or portal file dialogs — extra dependency or broken in
+this session; absolute wallpaper paths in `config.kdl` — machine state and
+breaks Asset stow layout.
+
+## 2026-12-17 — Cursor theme via optional niri include and rendered previews
+
+**Decision:** cursor theme and size are written to
+`~/.config/ash/cursor.kdl` as a `cursor { xcursor-theme "..."; xcursor-size N; }`
+block, loaded by niri through `include optional=true
+"~/.config/ash/cursor.kdl"`. The backend reloads niri config and sets the GTK
+cursor via `gsettings`. Cursor previews are parsed directly from Xcursor files
+by `personalization_cursor.py`, choosing the largest default arrow image,
+compositing it over a checkerboard and caching a PNG in
+`~/.cache/ash/cursors/`.
+**Why:** an optional include keeps niri valid even when the file is absent,
+and avoids rewriting `config.kdl`. Rendering previews from Xcursor data needs
+only the Python standard library (no Pillow or ImageMagick), works for every
+installed theme and shows light and dark cursors clearly.
+**Rejected:** rewriting the main niri config from QML — risky and hard to keep
+idempotent; external image tools — not installed; skipping previews — fails
+the requirement to preview the cursor selection.
+
+## 2026-12-17 — Font switching keeps the global Fontconfig override
+
+**Decision:** font switching rewrites the selected family in the tracked
+configs, `Theme.qml` and the Fontconfig prepend rule, then validates the
+family with `fc-list`. The Fontconfig rule stays a global `prepend` with
+`binding="strong"` and its comments are font-agnostic. Departure Mono remains
+the default and the reset target.
+**Why:** the repository's core guarantee is one font across applications even
+when an app requests another family; making the rule generic preserves that
+while allowing the user to choose any monospace family shown in the UI.
+**Rejected:** removing the global rule so apps choose fonts independently —
+breaks the consistent Ash look; per-app font overrides without Fontconfig —
+leaves GTK/browser/Electron surfaces unchanged.
+
+## 2026-12-17 — Live theme updates and hot reload
+
+**Decision:** `Theme.qml` color properties and `fontFamily` are writable
+properties instead of `readonly`; `PersonalizationService` updates them from
+the JSON action result. Because palette/font apply also rewrites `Theme.qml`
+on disk, Quickshell's file watcher reloads the running configuration; the
+same Control Center window survives the reload and keeps its state.
+**Why:** updates appear immediately without restarting the Control Center,
+and `Theme.qml` remains the checked repository source of truth for the active
+palette. Keeping the window avoids losing the user's current page and focus.
+**Rejected:** closing/relaunching the Control Center after every apply —
+disruptive and unnecessary with writable properties plus hot reload.
+
+## 2026-12-17 — Built-in preset validation without runtime dependencies
+
+**Decision:** `scripts/personalization validate` validates built-in palette
+TOML and theme manifests (required keys, fit values, cursor size range,
+references to built-in palettes and wallpapers). It does not require installed
+fonts or cursor themes. `scripts/check` runs it and additionally parses
+`palettes/*.toml`, `themes/*/theme.toml` and the personalization Python
+modules.
+**Why:** CI runs in a minimal Arch container without fonts or cursor themes;
+validation must still catch malformed presets and broken references there.
+**Rejected:** making `validate` call `fc-list`/cursor discovery — would fail
+in CI for environmental reasons rather than repository errors; checking only
+in the live Control Center — regressions would reach `main`.

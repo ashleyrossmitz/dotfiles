@@ -1,6 +1,6 @@
 # Architecture
 
-Updated: 2026-12-14
+Updated: 2026-12-17
 
 ## Layers
 
@@ -11,7 +11,7 @@ reverse: configs contain no sources, and modules are not deployed via stow.
 | --- | --- | --- |
 | 1. Dependencies | `packages/profiles/`, `packages/*.txt` | installer profiles and package snapshots |
 | 2. Configs | `configs/<app>/` | dotfiles mirroring the `~` structure for stow |
-| 3. Appearance | `palette.toml`, `PALETTE.md`, `assets/`, `configs/fontconfig`, `modules/ash-theme` | colors, font, wallpapers, VSCodium theme |
+| 3. Appearance | `palette.toml`, `PALETTE.md`, `palettes/`, `themes/`, `assets/`, `configs/fontconfig`, `modules/ash-theme` | colors, font, wallpapers, VSCodium theme, theme manifests |
 | 4. Local code | `modules/gtklock`, `modules/waybar`, `scripts/` | extensions and utilities built separately |
 | 5. Deployment | `install.sh`, `README.md`, `.github/workflows/check.yml` | installation, checks, environment recovery |
 
@@ -25,7 +25,8 @@ TTY1 -> fish (login)
      -> systemd user niri.service + D-Bus
      -> niri
         -> waybar
-        -> swaybg ($HOME/Pictures/Wallpapers/lain-wallpaper.png)
+        -> scripts/personalization wallpaper-start
+           -> swaybg (configured wallpaper and fit mode)
         -> mako
 ```
 
@@ -74,21 +75,56 @@ check that the tables are in sync; programs are not required to read Markdown.
 
 Checked: Alacritty, Niri, Waybar, the Waybar calendar, Fuzzel, nwg-bar, gtklock,
 Mako and the `Ash` theme for VSCodium. Fish is not checked: it uses terminal
-ANSI color names. There is no config generation from the palette yet.
+ANSI color names.
+
+### Personalization
+
+```text
+Control Center PersonalizationPage
+  -> PersonalizationService (QML singleton, Process calls)
+     -> scripts/personalization <command>
+        -> personalization_lib.py (state, discovery, apply, import, reset)
+        -> personalization_palette.py (transactional palette/font rewrites)
+        -> personalization_cursor.py (Xcursor parse, preview PNG)
+        -> scripts/palette-check (validation + rollback on failure)
+```
+
+State lives in `~/.config/ash/personalization.json`. Built-in presets come
+from `palettes/*.toml` and `themes/*/theme.toml`; user presets override by id
+from `~/.config/ash/palettes/` and `~/.config/ash/themes/`. A theme manifest
+contains `name`, `description`, `palette`, `font`, `wallpaper`, `cursor`,
+`cursor_size` and optional `fit`. Imported wallpapers are copied to
+`~/.local/share/ash/wallpapers/`; cursor previews are rendered to
+`~/.cache/ash/cursors/`.
+
+Palette changes copy the chosen palette into `palette.toml` and rewrite every
+checked config plus `Theme.qml` and the VSCodium theme source in one file
+transaction; font changes rewrite every family reference and validate the
+family with `fc-list`. If `scripts/palette-check` or validation fails, all
+touched files are rolled back byte-for-byte. Applying a theme or reset runs
+palette, font, cursor include, fit, wallpaper and GTK settings in one backend
+action. Cursor theme and size are written to `~/.config/ash/cursor.kdl`,
+loaded by niri through an optional include. Wallpaper startup and changes run
+`swaybg` with the selected fit mode. After an apply the backend signals
+Waybar (`SIGUSR2`), reloads mako and niri, and sets the GTK cursor via
+`gsettings`. Rewriting `Theme.qml` triggers Quickshell's file watcher, which
+reloads the running Control Center in place; `PersonalizationService` also
+updates the writable `Theme` singleton properties from the action result.
 
 ### Control Center
 
 ```text
-Mod+Shift+S -> scripts/control-center
-            -> niri msg --json windows (focus existing)
-            -> qs -c control-center
-               -> shell.qml: FloatingWindow + Esc
-               -> ui/: Sidebar, 12 sections, pages
-               -> services/: QML singletons
-                  SystemService  -> /etc/os-release, /proc, niri --version
-                  AudioService   -> Quickshell.Services.Pipewire
-                  NetworkService -> Quickshell.Networking
-                  DisplayService -> niri msg --json outputs / niri msg output
+Mod+S -> scripts/control-center
+      -> niri msg --json windows (focus existing)
+      -> qs -c control-center
+         -> shell.qml: FloatingWindow + Esc
+         -> ui/: Sidebar, 12 sections, pages
+         -> services/: QML singletons
+            SystemService          -> /etc/os-release, /proc, niri --version
+            AudioService           -> Quickshell.Services.Pipewire
+            NetworkService         -> Quickshell.Networking
+            DisplayService         -> niri msg --json outputs / niri msg output
+            PersonalizationService -> scripts/personalization (Process)
 ```
 
 The UI layer only displays state and calls service methods. Pages do not run
@@ -113,8 +149,14 @@ sends positions as one sequential batch, after which the service re-reads the
 outputs. The *Display* page shows settings only for the selected monitor;
 selection, number and highlighting are synchronized with the diagram, and the
 *Identify* button shows full-screen numbers on each monitor for 2.2 seconds via
-`DisplayIdentifyOverlay`. The *System*, *Sound*, *Display* and *Network* pages
-are working; the remaining sections show `PlaceholderPage`.
+`DisplayIdentifyOverlay`. *Personalization* is backed by
+`PersonalizationService` and `scripts/personalization`: theme cards with
+previews, palette cards with swatches, monospace font list, wallpaper
+thumbnails with an in-window `FolderListModel` import picker and fit modes,
+cursor preview cards and sizes, plus reset to Ash. `PersonalizationPage` never
+runs the backend directly; it only calls service methods. The *System*,
+*Sound*, *Display*, *Network* and *Personalization* pages are working; the
+remaining sections show `PlaceholderPage`.
 
 ### Waybar calendar
 
@@ -156,8 +198,9 @@ modules/ash-theme/theme/themes/ash-color-theme.json
 ```
 
 The theme is called `Ash`, the publisher is `local`. Theme colors are checked
-by `palette-check`. After changing the theme, the installation must be repeated
-manually.
+by `palette-check`. Palette and theme applies copy the updated theme source
+into an installed extension; after changing `modules/ash-theme` sources
+manually, repeat the installation.
 
 ### Font
 
@@ -166,21 +209,26 @@ assets/.local/share/fonts/DepartureMono-Regular.otf
   -> stow -> ~/.local/share/fonts/
   -> fc-cache -f
   -> configs/fontconfig/fonts.conf
-     (prepend + strong for Departure Mono)
+     (prepend + strong for the selected family; Departure Mono by default)
 ```
 
-Fontconfig adds Departure Mono to the start of the list for all patterns, even
-if the application requested another family. Original families remain in the
-fallback for glyphs missing from Departure Mono. There are no separate GTK font
-settings: the family comes from Fontconfig and the size from system settings.
+Fontconfig prepends the selected family (Departure Mono by default) to the
+start of the list for all patterns, even if the application requested another
+family. Original families remain in the fallback for glyphs missing from the
+selected font. There are no separate GTK font settings: the family comes from
+Fontconfig and the size from system settings. Font switching rewrites the
+family in Fontconfig, Alacritty, Waybar, Fuzzel, nwg-bar, gtklock, mako,
+VSCodium, `Theme.qml` and the Waybar calendar, and validates the family with
+`fc-list`.
 
 ### Checks
 
 ```text
 scripts/check
   -> scripts/palette-check
-  -> TOML/JSON
-  -> sh/bash/fish + Python AST
+  -> scripts/personalization validate
+  -> TOML/JSON (including palettes/*.toml, themes/*/theme.toml)
+  -> sh/bash/fish + Python AST (including personalization modules)
   -> make modules/gtklock
   -> make modules/waybar
   -> make clean (trap EXIT)
@@ -207,9 +255,14 @@ dependencies and uses no secrets. Runtime checks (`niri validate`,
   does not run system commands or parse their output.
 - `control-center/services/` — QML singletons that know about the system; a new
   section gets a service with public properties and methods.
-- `control-center/theme/` — colors from `palette.toml` and shared sizes; hex
-  values are not duplicated in pages. `radius` and `radiusSmall` are 0
-  because the Ash theme is square.
+- `control-center/theme/` — colors from `palette.toml` and shared sizes;
+  `Theme.qml` holds the active palette values and font family and exposes
+  them as writable properties for live updates. Hex values are not duplicated
+  in pages. `radius` and `radiusSmall` are 0 because the Ash theme is square.
+- Personalization is a backend CLI/service boundary: pages call
+  `PersonalizationService`, which calls `scripts/personalization`; pages do
+  not read or rewrite configs. New files under `control-center` require
+  `stow --restow quickshell`.
 - A new file inside `control-center` requires `stow --restow quickshell`:
   stow creates links to existing files, not to the directory as a whole.
 - UI labels are English; technical names, commands and comments are also
@@ -288,6 +341,17 @@ dependencies and uses no secrets. Runtime checks (`niri validate`,
   `fish_variables`.
 - Do not hard-code the user name, host or absolute home paths.
 
+### `palettes/` and `themes/`
+
+- Built-in palettes are `palettes/<id>.toml` with `name`, `description`,
+  `[colors]` and `[ansi.<slot>]`; the active palette is copied into
+  `palette.toml`.
+- Themes are `themes/<id>/theme.toml` with `name`, `description`, `palette`,
+  `font`, `wallpaper`, `cursor`, `cursor_size` and optional `fit`.
+- Adding a built-in preset is data only; `scripts/personalization validate`
+  checks references to built-in palettes and wallpapers without requiring
+  installed fonts or cursors.
+
 ## Foundation for a distribution
 
 The installer and profiles already exist; the next steps do not rewrite the
@@ -295,7 +359,6 @@ configs:
 
 - a clean-install test on a clean Arch VM, including AUR, `chsh` and the
   module;
-- a theme manager that reads `palette.toml`;
 - separate files for hardware specifics (drivers, power, brightness);
 - expanded checks (runtime, stow, installation) and a CI smoke test;
 - first-time user setup and distribution documentation.

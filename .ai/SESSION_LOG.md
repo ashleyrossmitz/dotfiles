@@ -2,6 +2,62 @@
 
 New entries on top. Each entry: goal, done, unfinished, next step.
 
+## 2026-12-17 — Control Center: Personalization page
+
+**Goal:** add a working *Personalization* section for themes, shared palettes,
+fonts, wallpapers with import/fit, cursors with previews and sizes, and reset
+to Ash without bypassing the UI → service → backend boundary.
+
+**Done:**
+- `scripts/personalization` Python standard-library CLI with
+  `personalization_lib.py` (state, discovery, apply, import, reset,
+  `wallpaper-start`), `personalization_palette.py` (transactional palette and
+  font rewrites, `PALETTE.md` sync) and `personalization_cursor.py` (Xcursor
+  parser and PNG preview renderer). State is stored in
+  `~/.config/ash/personalization.json`; user presets live in
+  `~/.config/ash/{palettes,themes}/`, imported wallpapers in
+  `~/.local/share/ash/wallpapers/`, cursor previews in
+  `~/.cache/ash/cursors/`.
+- Built-in presets: `palettes/ash.toml`, `themes/ash/theme.toml`; added
+  `name`/`description` to `palette.toml`. Theme manifests set `name`,
+  `description`, `palette`, `font`, `wallpaper`, `cursor`, `cursor_size` and
+  optional `fit`.
+- Palette and font applies rewrite all tracked configs (`palette.toml`,
+  `PALETTE.md`, Alacritty, Fontconfig, Fuzzel, gtklock, mako, nwg-bar,
+  Waybar, calendar, `Theme.qml`, VSCodium theme/settings) in a transaction;
+  `scripts/palette-check`/`fc-list` validation failure rolls every file back.
+  Cursor theme/size are written to `~/.config/ash/cursor.kdl` and loaded by
+  niri through an optional include. Wallpaper startup and changes run
+  `scripts/personalization wallpaper-start` / `swaybg`; post-apply reloads
+  signal Waybar, mako, niri and GTK cursor settings.
+- `PersonalizationService.qml` singleton and `PersonalizationPage.qml` with
+  theme preview cards, palette swatches/names, monospace font list, wallpaper
+  thumbnails and in-window `FolderListModel` import picker, five fit modes,
+  cursor preview cards and sizes, reset to Ash, live `Theme.qml` updates and
+  hot reload. UI pages only call service methods.
+- Updated `configs/fontconfig/.config/fontconfig/fonts.conf` to keep the
+  global `prepend` + `strong` behavior for the selected family (Departure
+  Mono by default), niri cursor include/wallpaper startup, README, `scripts/check`
+  (personalization validation, preset TOML, Python AST checks) and `.ai/` docs.
+- Tested backend in a temp repo: apply/restore, import/dedupe, rollback and
+  validation. Live-tested the page in `/tmp/opencode/cc-personalization` at
+  1120×760 and in the real Control Center: theme/palette/font/wallpaper/fit/
+  cursor-size/reset actions, picker navigation/selection/import, live theme
+  updates and hot reload. Cleaned test fixtures and restored Ash defaults;
+  `./scripts/check`, `niri validate`, `palette-check`,
+  `personalization validate` and `git diff --check` pass.
+
+**Unfinished / limitations:**
+- Cursor switching was tested only with Adwaita (the VM has one cursor theme).
+- Wi-Fi and multi-monitor display scenarios remain hardware-limited as before.
+- QML is still not checked in CI (no Quickshell in the Arch container).
+- `extra/quickshell` is built against Qt 6.12.0 while the system is on Qt
+  6.12.1; the startup warning remains.
+
+**Next step:**
+- Merge this Personalization milestone, then continue with Bluetooth after
+  installing BlueZ with permission, or the remaining placeholder pages.
+
 ## 2026-12-16 — repository fully translated to English
 
 **Goal:** remove all Russian from `~/dotfiles` outside the OpenCode chat.

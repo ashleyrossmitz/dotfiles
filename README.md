@@ -20,7 +20,7 @@ A monochrome, keyboard-driven Wayland system: one palette, one font, one reposit
 <table>
   <tr>
     <td width="33%"><img src="Screenshots/fuzzel.png" alt="Home page with the fuzzel launcher" width="100%" /><br /><sub><b>Launcher.</b> Fuzzel on <code>Mod+D</code>.</sub></td>
-    <td width="33%"><img src="Screenshots/fast-fetch-with-cc.png" alt="Fastfetch next to the Control Center" width="100%" /><br /><sub><b>Control Center.</b> Quickshell + QML on <code>Mod+Shift+S</code>.</sub></td>
+    <td width="33%"><img src="Screenshots/fast-fetch-with-cc.png" alt="Fastfetch next to the Control Center" width="100%" /><br /><sub><b>Control Center.</b> Quickshell + QML on <code>Mod+S</code>.</sub></td>
     <td width="33%"><img src="Screenshots/codium-theme.png" alt="VSCodium with the Ash theme" width="100%" /><br /><sub><b>Ash theme.</b> The same palette, down to the editor.</sub></td>
   </tr>
 </table>
@@ -30,9 +30,9 @@ A monochrome, keyboard-driven Wayland system: one palette, one font, one reposit
 AshOS is my personal Arch Linux desktop on [niri](https://github.com/YaLTeR/niri),
 a scrollable-tiling Wayland compositor, assembled by hand and kept in this
 repository. Everything shares one machine-readable palette
-([`palette.toml`](palette.toml)) and one font (Departure Mono), so the
-terminal, bar, launcher, lock screen, notifications and editor look like a
-single surface.
+([`palette.toml`](palette.toml)) and one global font family (Departure Mono by
+default), so the terminal, bar, launcher, lock screen, notifications and
+editor look like a single surface.
 
 Configs are plain files managed with [GNU Stow](https://www.gnu.org/software/stow/):
 they are symlinked into `~`, so any edit you make in your home directory lands
@@ -61,17 +61,25 @@ shell and starts `niri-session` on the first TTY.
 
 Beyond the configs there are a few custom pieces:
 
-- **Control Center** (`Mod+Shift+S`, or `qs -c control-center`): three layers
+- **Control Center** (`Mod+S`, or `qs -c control-center`): three layers
   — UI, services, system. The UI never runs system commands; only the service
   layer does. The *System* page reads OS, hardware and session data; *Sound*
   controls PipeWire output/input devices, volume and mute natively; *Network*
   shows connectivity, manages Ethernet and Wi-Fi through NetworkManager
   (`Quickshell.Networking`); *Display* shows an interactive monitor layout,
   temporarily changes position, mode, scale and orientation through niri
-  IPC, and flashes large numbers on the physical monitors. The UI is
-  entirely in English, and all controls follow the square Ash geometry:
-  cards, buttons, toggles, sliders and badges have no rounded corners.
-  The other pages are placeholders.
+  IPC, and flashes large numbers on the physical monitors; *Personalization*
+  switches complete themes (with previews), shared color palettes (with
+  swatches and names), monospace fonts, wallpapers (thumbnails, an in-window
+  import picker and five fit modes) and cursor themes and sizes (with rendered
+  previews), and resets to the Ash defaults. Custom themes and palettes live
+  in `~/.config/ash/themes/` and `~/.config/ash/palettes/`; imported
+  wallpapers are copied to `~/.local/share/ash/wallpapers/`; the selected
+  look is saved in `~/.config/ash/personalization.json`. The UI is entirely
+  in English, and all controls follow the square Ash geometry: cards,
+  buttons, toggles, sliders and badges have no rounded corners. Bluetooth,
+  Desktop, Input Devices, Notifications, Applications, Updates and About are
+  still placeholders.
 - **gtklock module** (`modules/gtklock`): shows the user name and the current
   niri keyboard layout on the lock screen.
 - **Waybar calendar** (`modules/waybar`): a GTK 3 popup that opens on a click
@@ -108,7 +116,7 @@ font has no Cyrillic.
 ```bash
 ./install.sh --profile vm          # pick a profile explicitly
 ./install.sh --with optional       # cava, fastfetch, VSCodium, obsidian, orca, ...
-./install.sh --skip packages,aur   # configs only, no package installation
+./install.sh --skip packages,aur   # skip package installation
 ./install.sh --backup-conflicts    # move conflicting files aside before stow
 ./install.sh --verify-only         # checks and stow only
 ./install.sh --uninstall           # remove symlinks, module and theme
@@ -165,7 +173,7 @@ Because configs are symlinks, edit the file in `~` and commit from the repositor
 
 ```bash
 cd ~/dotfiles
-./scripts/check          # palette, TOML/JSON, shell syntax, module builds
+./scripts/check          # palette, presets, TOML/JSON, shell/Python syntax, module builds
 git add -A
 git commit -m "feat: ..."
 git push
@@ -180,12 +188,47 @@ git pull
 ```
 
 `scripts/check` runs the same checks as the GitHub Actions workflow
-(`.github/workflows/check.yml`, an Arch Linux container). It needs `python3`
-3.11+, `fish`, `gcc`, `make`, `pkg-config`, `gtk3` and `gtk-layer-shell`.
+(`.github/workflows/check.yml`, an Arch Linux container): palette, built-in
+palettes and themes, TOML/JSON, shell and Python syntax, and module builds.
+It needs `python3` 3.11+, `fish`, `gcc`, `make`, `pkg-config`, `gtk3` and
+`gtk-layer-shell`. QML is not checked in CI; run `qs -c control-center` after
+UI changes.
 
 Palette work: `palette.toml` is the source of truth and [`PALETTE.md`](PALETTE.md)
 documents it. `./scripts/palette-check` fails if a config uses a colour that is
 not in the palette.
+
+### Personalization
+
+The Personalization page is backed by `scripts/personalization`, a Python
+standard-library CLI that writes transactional changes into the repository:
+
+```bash
+./scripts/personalization state              # current look and available presets (JSON)
+./scripts/personalization validate           # check palettes/ and themes/
+./scripts/personalization theme ash          # apply a complete theme
+./scripts/personalization palette ash        # switch the shared palette
+./scripts/personalization font "Departure Mono"
+./scripts/personalization wallpaper lain-wallpaper.png
+./scripts/personalization fit fill           # fill, fit, stretch, center or tile
+./scripts/personalization cursor Adwaita
+./scripts/personalization cursor-size 24     # integer from 8 to 128
+./scripts/personalization import-wallpaper ~/Pictures/photo.png
+./scripts/personalization reset              # restore the Ash defaults
+```
+
+Built-in presets live in `palettes/*.toml` and `themes/*/theme.toml`; user
+presets live in `~/.config/ash/palettes/` and `~/.config/ash/themes/`. A theme
+manifest sets `name`, `description`, `palette`, `font`, `wallpaper`, `cursor`,
+`cursor_size` and optional `fit`. Palette and font changes rewrite every
+tracked config and `Theme.qml` in one transaction; `scripts/palette-check`
+validates the result and all touched files are restored if anything fails.
+Imported wallpapers are copied to `~/.local/share/ash/wallpapers/`; previews
+for cursor themes are cached as PNGs in `~/.cache/ash/cursors/`. Wallpaper
+startup uses `scripts/personalization wallpaper-start`, and the cursor is
+applied through the optional niri include `~/.config/ash/cursor.kdl`. After an
+apply the backend refreshes Waybar, mako, niri and GTK cursor settings; the
+Control Center also reloads its configuration when `Theme.qml` changes.
 
 ## Dependencies
 
@@ -194,6 +237,11 @@ not in the palette.
 | Core       | `niri`, `fish`, `alacritty`, `waybar` (`waybar-git` from the AUR), `swaybg`, `mako`           |
 | Desktop    | `fuzzel`, `nwg-bar`, `gtklock`, `quickshell`, `playerctl`, `networkmanager`, `pipewire`, `pipewire-pulse`, `wireplumber`, `xdg-user-dirs`, `ttf-jetbrains-mono-nerd`, `firefox` |
 | Optional   | VSCodium (`vscodium-bin`), `orca`, `cava`, `fastfetch`, `github-cli`, `nano`, `obsidian`, `opencode` |
+
+Personalization relies only on tools already in these profiles: `python3`,
+`fontconfig` (`fc-list`), `swaybg`, `niri`, `waybar`, `mako`, `niri msg` and
+`gsettings` from GLib (installed as a dependency of GTK/Quickshell). No extra
+packages are required.
 
 Package lists live in `packages/profiles/` (`core`, `desktop`, `vm`, `laptop`,
 `optional`, `optional-aur`, `aur`). `packages/packages.txt` and
@@ -204,15 +252,26 @@ AUR helper; install `yay` or `paru` first.
 
 ## Font and theme
 
-The font is [Departure Mono](https://departuremono.com) 1.500, shipped in the
-`assets` package (OFL licence included), so there is nothing to download. It is
-set explicitly in alacritty, waybar, fuzzel, nwg-bar, gtklock, mako and
-VSCodium, and `fontconfig` puts it first for everything else, including GTK,
-Electron and browsers. Original fonts stay as fallbacks for missing glyphs
-(Nerd Font icons, emoji).
+The default font is [Departure Mono](https://departuremono.com) 1.500, shipped
+in the `assets` package (OFL licence included), so there is nothing to download.
+It is set explicitly in alacritty, waybar, fuzzel, nwg-bar, gtklock, mako,
+VSCodium and the Control Center theme, and `fontconfig` prepends the selected
+font family (Departure Mono by default) to every pattern for everything else,
+including GTK, Electron and browsers. Original fonts stay as fallbacks for
+missing glyphs (Nerd Font icons, emoji). Switching the font in Personalization
+rewrites these configs and the Fontconfig family and is validated with
+`fc-list`.
+
+The `Ash` look — warm parchment text and dusty rose accents, Departure Mono,
+the lain wallpaper, the Adwaita cursor, 24 px cursor size and fill fit — is the
+reset target. Palettes are stored as TOML in `palettes/` (Ash in
+`palettes/ash.toml`), and themes in `themes/<name>/theme.toml` (Ash in
+`themes/ash/theme.toml`).
 
 The VSCodium theme `Ash` is installed by `./modules/ash-theme/install-theme`
-and selected through `workbench.colorTheme`. Remove it with
+and selected through `workbench.colorTheme`. When the extension is installed,
+palette and theme changes copy the updated theme files into it; after changing
+`modules/ash-theme` sources manually, run the installer again. Remove it with
 `codium --uninstall-extension local.ash-theme`.
 
 ## Repository map
@@ -221,8 +280,10 @@ and selected through `workbench.colorTheme`. Remove it with
 dotfiles/
 ├── configs/     # application configs (stow packages)
 ├── assets/      # fonts, licences, wallpapers (stow package)
+├── palettes/    # built-in color palettes (ash.toml)
+├── themes/      # built-in theme manifests (<name>/theme.toml)
 ├── modules/     # own extensions: gtklock, waybar calendar, ash-theme
-├── scripts/     # own utilities: check, palette-check, control-center, ...
+├── scripts/     # own utilities: check, palette-check, personalization, ...
 ├── packages/    # package snapshots and installer profiles
 ├── install.sh   # packages + configs + modules
 ├── palette.toml # machine-readable palette
@@ -230,15 +291,17 @@ dotfiles/
 └── .github/     # CI checks
 ```
 
-`modules/` and `scripts/` are not installed through stow: modules are built
-separately and scripts run from the repository.
+`modules/`, `scripts/`, `palettes/` and `themes/` are not installed through
+stow: modules are built separately and scripts run from the repository.
 
 ## Not in the repository
 
 SSH keys and other secrets (`~/.ssh`, `~/.config/opencode/service.json`),
 browser profiles and caches, shell history, logs and state
-(`~/.local/state`), and `fish_variables` (generated by fish, ignored by git and
-stow).
+(`~/.local/state`), `~/.config/ash/` (active personalization state, custom
+presets and generated cursor include), `~/.local/share/ash/wallpapers/`
+(imported wallpapers), `~/.cache/ash/cursors/` (cursor previews), and
+`fish_variables` (generated by fish, ignored by git and stow).
 
 ## License
 

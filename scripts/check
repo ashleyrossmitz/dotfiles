@@ -28,6 +28,9 @@ python3 -c 'import tomllib' >/dev/null 2>&1 || {
 step "Palette and documentation"
 ./scripts/palette-check
 
+step "Preset palettes and themes"
+./scripts/personalization validate
+
 step "TOML and JSON"
 python3 - <<'PY'
 import json
@@ -35,7 +38,11 @@ import sys
 import tomllib
 from pathlib import Path
 
-toml_files = ("palette.toml",)
+toml_files = (
+    "palette.toml",
+    *[str(path) for path in sorted(Path("palettes").glob("*.toml"))],
+    *[str(path) for path in sorted(Path("themes").glob("*/theme.toml"))],
+)
 json_files = (
     "configs/vscodium/.config/VSCodium/User/settings.json",
     "configs/waybar/.config/waybar/config.jsonc",
@@ -74,7 +81,14 @@ import ast
 import sys
 from pathlib import Path
 
-files = ("scripts/palette-check", "modules/ash-theme/install-theme")
+files = (
+    "scripts/palette-check",
+    "modules/ash-theme/install-theme",
+    "scripts/personalization",
+    "scripts/personalization_lib.py",
+    "scripts/personalization_palette.py",
+    "scripts/personalization_cursor.py",
+)
 for name in files:
     try:
         ast.parse(Path(name).read_text(encoding="utf-8"), filename=name)

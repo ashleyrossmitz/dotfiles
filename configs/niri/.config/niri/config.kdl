@@ -28,6 +28,9 @@ input {
 // Client-side decorations are disabled so the focus ring is drawn around the window.
 prefer-no-csd
 
+// Cursor theme and size are managed by the Control Center.
+include optional=true "~/.config/ash/cursor.kdl"
+
 layout {
     focus-ring {
         width 2
@@ -48,7 +51,7 @@ animations {
 // ====================
 
 spawn-at-startup "waybar"
-spawn-sh-at-startup "swaybg -m fill -i \"$HOME/Pictures/Wallpapers/lain-wallpaper.png\""
+spawn-sh-at-startup "$HOME/dotfiles/scripts/personalization wallpaper-start"
 spawn-at-startup "mako"
 
 hotkey-overlay {
@@ -106,8 +109,8 @@ binds {
     Mod+L     { focus-column-right; }
 
     Mod+Ctrl+Left  { move-column-left; }
-    Mod+Ctrl+Down  { move-window-down; }
-    Mod+Ctrl+Up    { move-window-up; }
+    //Mod+Ctrl+Down  { move-window-down; }
+    //Mod+Ctrl+Up    { move-window-up; }
     Mod+Ctrl+Right { move-column-right; }
     Mod+Ctrl+H     { move-column-left; }
     Mod+Ctrl+J     { move-window-down; }
@@ -141,8 +144,8 @@ binds {
     Mod+Up        { focus-workspace-up; }
     Mod+U              { focus-workspace-down; }
     Mod+I              { focus-workspace-up; }
-    Mod+Ctrl+Page_Down { move-column-to-workspace-down; }
-    Mod+Ctrl+Page_Up   { move-column-to-workspace-up; }
+    Mod+Ctrl+Down { move-column-to-workspace-down; }
+    Mod+Ctrl+Up   { move-column-to-workspace-up; }
     Mod+Ctrl+U         { move-column-to-workspace-down; }
     Mod+Ctrl+I         { move-column-to-workspace-up; }
 

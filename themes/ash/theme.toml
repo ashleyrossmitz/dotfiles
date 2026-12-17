@@ -1,0 +1,7 @@
+name = "Ash"
+description = "The original Ash look: warm parchment on dark plum, Departure Mono, the lain wallpaper and the Adwaita cursor."
+palette = "ash"
+font = "Departure Mono"
+wallpaper = "lain-wallpaper.png"
+cursor = "Adwaita"
+cursor_size = 24

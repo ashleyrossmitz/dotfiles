@@ -2,6 +2,9 @@
 # Source of truth for colors; documentation lives in PALETTE.md.
 # Main tokens: [colors], ANSI slots: [ansi.<slot>].
 
+name = "Ash"
+description = "Warm parchment text and dusty rose accents on a dark plum ground."
+
 [colors]
 bg = "#1c171d"
 bg-alt = "#2a1d33"

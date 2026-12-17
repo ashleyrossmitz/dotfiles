@@ -1,6 +1,6 @@
 # Known issues and tech debt
 
-Updated: 2026-12-14
+Updated: 2026-12-17
 Statuses: `[open]`, `[resolved]`, `[intentional]`, `[low]`, `[?]`.
 
 ## Environment
@@ -92,13 +92,15 @@ locally, and adding a package without need was undesirable.
 not.
 **Action:** add `shellcheck` to the checks and CI when possible.
 
-### [open] The VSCodium theme requires manual reinstallation
+### [open] Manual VSCodium theme edits require reinstallation
 
 `modules/ash-theme/install-theme` builds a VSIX and installs it via `codium`.
-After changing `ash-color-theme.json` the script must be run again;
-`palette-check` checks the source but not the installed extension.
-**Action:** remember this when editing the theme; in the future — check the
-version/hash.
+Palette and theme changes from Personalization copy the updated
+`ash-color-theme.json` into an installed extension; after editing the theme
+source under `modules/ash-theme` manually, the installer must be run again.
+`palette-check` checks the source but not every installed extension copy.
+**Action:** remember this when editing the theme source; in the future —
+check the version/hash.
 
 ## Control Center
 
@@ -171,21 +173,58 @@ disabled.
 
 ### [low] QML is not checked in CI
 
-`scripts/check` checks the palette, TOML/JSON, shell/Python syntax and module
-builds, but not QML: `quickshell` is absent from the CI Arch container. QML
-errors are caught only by manually running `qs -c control-center` after
-changes.
+`scripts/check` checks the palette, built-in palettes/themes, TOML/JSON,
+shell/Python syntax and module builds, but not QML: `quickshell` is absent from
+the CI Arch container. QML errors are caught only by manually running
+`qs -c control-center` after changes. The Personalization page, service,
+theme previews and wallpaper picker were verified live in a 1120×760 harness
+and in the real Control Center, but that coverage is manual.
 **Action:** add a container with Quickshell or a separate smoke test on a
 machine with a Wayland session.
+
+## Personalization
+
+### [low] Cursor theme switching was tested only with Adwaita
+
+The current VM has only the `Adwaita` cursor theme installed. Applying a cursor
+theme, preserving the current size, writing `~/.config/ash/cursor.kdl`, GTK
+`gsettings` and rendering the Adwaita preview were tested live; rendering
+previews of other Xcursor themes and switching between several themes were not.
+**Action:** verify on a machine with additional cursor themes (for example
+`breeze` or `bibata`); the preview parser falls back to a "No preview" label
+if a theme has no default cursor image.
+
+### [low] Wallpaper and cursor changes refresh running apps lazily
+
+Palette, font, cursor and wallpaper changes are applied to configs and
+services immediately, but open applications may keep their old colors, font
+or cursor until reloaded, restarted or the pointer moves over the window.
+The wallpaper and cursor fit/size are read from state on niri startup or
+config reload. The page documents these restart notes.
+**Action:** none required; document in user help if more apps need explicit
+reload signals.
+
+### [intentional] Personalization writes tracked configs in the working tree
+
+Applying a palette, font, theme or reset rewrites tracked files such as
+`palette.toml`, `PALETTE.md`, application configs, `Theme.qml` and the
+VSCodium theme source. They appear as git changes by design; commit or revert
+them like any other config edit. User presets and imported wallpapers remain
+outside the repository.
+**Risk:** uncommitted unrelated edits in those files are not preserved by a
+palette/font apply beyond the transactional rollback on failure.
+**Action:** before applying a palette or font while carrying manual edits in
+the rewritten configs, commit or stash them first.
 
 ## Intentional oddities
 
 ### [intentional] Fontconfig overrides explicitly requested fonts
 
-The `prepend` + `binding="strong"` rule puts Departure Mono above the family
-requested by the application. This is done for a consistent look; original
-families remain in the fallback for icons and emoji. Do not "fix" without
-revisiting the decision.
+The `prepend` + `binding="strong"` rule puts the selected Ash font family
+(Departure Mono by default) above the family requested by the application.
+This is done for a consistent look; original families remain in the fallback
+for icons and emoji. Personalization rewrites the family in the rule and
+validates it with `fc-list`. Do not "fix" without revisiting the decision.
 
 ### [intentional] Colors are duplicated in configs, synchronization via the checker
 

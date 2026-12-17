@@ -1,6 +1,6 @@
 # Project context
 
-Updated: 2026-12-16
+Updated: 2026-12-17
 Repository: `~/dotfiles` (`git@github.com:ashleyrossmitz/dotfiles.git`), branch `main`.
 Memory: `.ai/` is versioned in git and available after cloning.
 
@@ -24,9 +24,11 @@ remains in the README.
 - Lock screen: gtklock 5.0.1 (the binary reports 5.0.0) + local module.
 - Browser: Firefox; power menu: nwg-bar; editor: VSCodium 1.143.17232 with the
   `Ash` theme.
-- Control Center: Quickshell 0.3.2 + Qt 6.12.1, QML; opens with `Mod+Shift+S`.
-- Font: Departure Mono 1.500, global via Fontconfig.
-- Utilities: Python 3.14.10 (`tomllib`), GNU Stow 2.4.1, git, make, gcc.
+- Control Center: Quickshell 0.3.2 + Qt 6.12.1, QML; opens with `Mod+S`.
+- Font: Departure Mono 1.500 by default, global via Fontconfig; switchable in
+  Personalization (for example JetBrainsMono Nerd Font).
+- Utilities: Python 3.14.10 (`tomllib`), GNU Stow 2.4.1, git, make, gcc,
+  `fc-list`, `gsettings`.
 
 ## Structure
 
@@ -44,6 +46,10 @@ scripts/         utilities (not stow)
   palette-check  palette and config check
   calendar-popup launch/build the calendar
   control-center launch/focus the Control Center
+  personalization Personalization CLI
+  personalization_lib.py, personalization_palette.py, personalization_cursor.py
+palettes/        built-in palette presets (ash.toml)
+themes/          built-in theme manifests (<name>/theme.toml)
 packages/
   packages.txt, aur-packages.txt  pacman snapshots for auditing
   optional-packages.txt           optional packages for manual installation
@@ -54,6 +60,13 @@ PALETTE.md       palette documentation
 README.md        installation, contents, checks
 ```
 
+Runtime personalization state lives outside the repository:
+`~/.config/ash/personalization.json` (active look),
+`~/.config/ash/{palettes,themes}/` (user presets),
+`~/.config/ash/cursor.kdl` (generated niri include),
+`~/.local/share/ash/wallpapers/` (imported wallpapers) and
+`~/.cache/ash/cursors/` (rendered cursor previews).
+
 More about layers and rules in `.ai/ARCHITECTURE.md`.
 
 ## How it starts
@@ -63,14 +76,16 @@ More about layers and rules in `.ai/ARCHITECTURE.md`.
    `WAYLAND_DISPLAY` is empty, `XDG_VTNR=1` and `NIRI_AUTOSTART` is empty,
    executes `exec niri-session`.
 3. `niri-session` starts the niri systemd user service and D-Bus.
-4. niri from `configs/niri/.config/niri/config.kdl` starts `waybar`, `swaybg`
-   with `$HOME/Pictures/Wallpapers/lain-wallpaper.png` and `mako`.
+4. niri from `configs/niri/.config/niri/config.kdl` starts `waybar`,
+   `$HOME/dotfiles/scripts/personalization wallpaper-start` (starts `swaybg`
+   with the saved wallpaper and fit mode) and `mako`. It also includes
+   `~/.config/ash/cursor.kdl` optionally for the cursor theme and size.
 5. When the clock is clicked, Waybar runs `scripts/calendar-popup`; when the
    source changes, the script builds the binary into
    `$XDG_CACHE_HOME/waybar-calendar/`.
 6. The power button opens nwg-bar; Lock runs gtklock, Logout runs `niri msg
    action quit`, Reboot/Shutdown use `systemctl`.
-7. `Mod+Shift+S` runs `scripts/control-center`: the script looks for the
+7. `Mod+S` runs `scripts/control-center`: the script looks for the
    `Ash Control Center` window via `niri msg --json windows`, focuses it or
    launches `qs -c control-center`; `Esc` closes the window.
 
@@ -122,18 +137,20 @@ Unified check before committing:
 ./scripts/check
 ```
 
-The script checks the palette and `PALETTE.md`, TOML/JSON, sh/bash/fish/Python
-syntax (including `install.sh`), builds both modules and removes artifacts. The
-same checks run in GitHub Actions (`.github/workflows/check.yml`) on an Arch
-container. Running them requires Python 3.11+, fish, gcc, make, pkg-config,
-gtk3 and gtk-layer-shell. QML files are not checked automatically yet:
-`quickshell` is absent from the CI container.
+The script checks the palette and `PALETTE.md`, built-in palettes and theme
+manifests (`scripts/personalization validate`), TOML/JSON, sh/bash/fish/Python
+syntax (including `install.sh` and the personalization modules), builds both
+modules and removes artifacts. The same checks run in GitHub Actions
+(`.github/workflows/check.yml`) on an Arch container. Running them requires
+Python 3.11+, fish, gcc, make, pkg-config, gtk3 and gtk-layer-shell. QML files
+are not checked automatically yet: `quickshell` is absent from the CI
+container; preview validation must not require installed fonts or cursors.
 
 Additionally, manually: `./install.sh --dry-run`, `./install.sh --verify-only`,
 stow dry-run and `git diff --check`. `scripts/palette-check` can be run
 separately for a quick color check.
 
-## Current state (2026-12-16)
+## Current state (2026-12-17)
 
 - The entire repository is in English: UI strings, documentation, config
   comments and package lists. `grep` finds no Cyrillic in text files and no
@@ -157,12 +174,14 @@ separately for a quick color check.
   require `--with optional`; the `Ash` theme is installed only when `codium`
   is present.
 - Control Center on Quickshell + QML: a window with sidebar navigation across
-  12 sections, working *System*, *Sound*, *Display* and *Network* pages, the
-  rest are placeholders. The UI never calls `nmcli`, `pactl`, `wpctl` or
-  `niri msg`: system data is read by `SystemService` (`/etc/os-release`,
-  `/proc`, `niri --version`), audio by `AudioService`
-  (`Quickshell.Services.Pipewire`), network by `NetworkService`
-  (`Quickshell.Networking`), display by `DisplayService` (niri JSON IPC).
+  12 sections, working *System*, *Sound*, *Display*, *Network* and
+  *Personalization* pages; the rest are placeholders. The UI never calls
+  `nmcli`, `pactl`, `wpctl` or `niri msg`: system data is read by
+  `SystemService` (`/etc/os-release`, `/proc`, `niri --version`), audio by
+  `AudioService` (`Quickshell.Services.Pipewire`), network by
+  `NetworkService` (`Quickshell.Networking`), display by `DisplayService`
+  (niri JSON IPC), personalization by `PersonalizationService` (backend
+  `scripts/personalization`).
 - `AudioService` shows output/input devices, volume, mute and default device
   selection. Volume and mute are only available on bound nodes, so the service
   keeps a `PwObjectTracker` for the current default sink/source; without it,
@@ -189,16 +208,39 @@ separately for a quick color check.
   large numbers on each physical monitor, and the *Apply* button sends new
   positions. The resolution list scrolls inside the card; the refresh rate is
   tied to the selected resolution.
+- Personalization: *Personalization* page backed by `scripts/personalization`
+  and Python modules `personalization_lib.py`, `personalization_palette.py`,
+  `personalization_cursor.py`. It switches complete themes with previews,
+  shared palettes with swatches and names, monospace fonts, wallpapers with
+  thumbnails, an in-window `FolderListModel` import picker and five fit
+  modes, cursor themes with rendered previews and cursor sizes, and resets to
+  Ash. Presets: `palettes/*.toml` and `themes/<name>/theme.toml`, user copies
+  under `~/.config/ash/`; state in `~/.config/ash/personalization.json`;
+  imported wallpapers in `~/.local/share/ash/wallpapers/`; cursor previews in
+  `~/.cache/ash/cursors/`. Palette and font rewrites are transactional,
+  validated by `scripts/palette-check`/`fc-list`, and roll back all files on
+  failure. Cursor theme/size write `~/.config/ash/cursor.kdl`; niri includes
+  it optionally. Wallpaper startup and changes call
+  `scripts/personalization wallpaper-start` / `swaybg`. Theme manifest keys:
+  `name`, `description`, `palette`, `font`, `wallpaper`, `cursor`,
+  `cursor_size`, optional `fit`.
 - The Control Center theme takes colors from `palette.toml` through `Theme.qml`
-  (verified by `palette-check`); the font is Departure Mono.
+  (verified by `palette-check`); the default font is Departure Mono. `Theme`
+  color properties and `fontFamily` are writable so `PersonalizationService`
+  updates the UI immediately from action results. Rewriting `Theme.qml` also
+  reloads the running Control Center in place via Quickshell's file watcher;
+  the window stays open.
 - `quickshell` was added to the `desktop` profile and the `packages.txt`
   snapshot; README, both stow commands and dependencies were updated.
 - Verified live: launching `qs -c control-center`, the window and navigation,
   *System* page data, volume, mute and devices on *Sound*, Ethernet on
   *Network*, changing resolution/refresh rate/scale/orientation and monitor
-  position on *Display*, hover, closing with `Esc`, pressing `Mod+Shift+S`
-  again without a second window. The two-monitor layout was tested on a
-  mockup. `scripts/check` and `niri validate` pass.
+  position on *Display*, the *Personalization* page at 1120×760 (theme,
+  palette, font, wallpaper, fit, cursor-size and reset actions; picker
+  directory navigation, selection and import; live palette/font/theme updates
+  and hot reload), hover, closing with `Esc`, pressing `Mod+S` again without
+  a second window. The two-monitor layout was tested on a mockup. `scripts/check`
+  and `niri validate` pass.
 - Limitation: `extra/quickshell` is built against Qt 6.12.0 while the system
   has been updated to 6.12.1, so a crash warning is printed at startup. The
   package must be rebuilt after the Qt update.

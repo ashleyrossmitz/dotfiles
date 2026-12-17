@@ -12,6 +12,7 @@ Rectangle {
     Component.onCompleted: {
         NetworkService.warmUp();
         DisplayService.refresh();
+        PersonalizationService.refresh();
     }
 
     readonly property var sections: [
@@ -60,8 +61,8 @@ Rectangle {
             title: "Personalization",
             subtitle: "Themes, colors, wallpapers and fonts",
             icon: "preferences-desktop-theme",
-            service: "ThemeService",
-            features: ["Ash theme", "Color schemes", "Wallpapers and fonts"]
+            service: "PersonalizationService",
+            features: ["Themes and palettes", "Fonts and wallpapers", "Cursors and reset"]
         },
         {
             key: "desktop",
@@ -136,6 +137,7 @@ Rectangle {
                     : root.currentIndex === 1 ? displayPage
                     : root.currentIndex === 2 ? soundPage
                     : root.currentIndex === 4 ? networkPage
+                    : root.currentIndex === 5 ? personalizationPage
                     : placeholderPage
             }
 
@@ -157,6 +159,11 @@ Rectangle {
             Component {
                 id: networkPage
                 NetworkPage {}
+            }
+
+            Component {
+                id: personalizationPage
+                PersonalizationPage {}
             }
 
             Component {
