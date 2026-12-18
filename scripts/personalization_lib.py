@@ -909,9 +909,77 @@ def sync_installed_theme() -> None:
                 pass
 
 
-def reload_desktop() -> None:
-    run_quiet(["pkill", "-SIGUSR2", "-x", "waybar"])
-    run_quiet(["makoctl", "reload"])
+def process_running(name: str) -> bool:
+    if shutil.which("pkill") is None:
+        return False
+    try:
+        result = subprocess.run(
+            ["pkill", "-0", "-x", name],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            check=False,
+            timeout=2,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return result.returncode == 0
+
+
+def spawn_helper(name: str) -> None:
+    if shutil.which("niri") is not None:
+        try:
+            result = subprocess.run(
+                ["niri", "msg", "action", "spawn", "--", name],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                check=False,
+                timeout=5,
+            )
+        except (OSError, subprocess.TimeoutExpired):
+            result = None
+        if result is not None and result.returncode == 0:
+            return
+    if shutil.which(name) is None:
+        return
+    try:
+        subprocess.Popen(
+            [name],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+        )
+    except OSError:
+        pass
+
+
+def restart_helper(name: str) -> None:
+    """Restart a running helper so it reloads the Fontconfig rule.
+
+    Pango and Fontconfig keep the configuration loaded at process start.
+    Sending Waybar SIGUSR2 or calling ``makoctl reload`` re-reads the
+    helper's own config/CSS, but not ``fonts.conf``, so the previous
+    family would stay in effect. Only helpers that were already running
+    are restarted.
+    """
+    if not process_running(name):
+        return
+    run_quiet(["pkill", "-TERM", "-x", name])
+    deadline = time.monotonic() + 2.0
+    while time.monotonic() < deadline and process_running(name):
+        time.sleep(0.05)
+    if process_running(name):
+        return
+    spawn_helper(name)
+
+
+def reload_desktop(*, refresh_fonts: bool = False) -> None:
+    if refresh_fonts:
+        restart_helper("waybar")
+        restart_helper("mako")
+    else:
+        run_quiet(["pkill", "-SIGUSR2", "-x", "waybar"])
+        run_quiet(["makoctl", "reload"])
     reload_niri()
 
 
@@ -1026,7 +1094,7 @@ def apply_theme(theme_id: str) -> dict:
 
     apply_transaction(write)
     sync_installed_theme()
-    reload_desktop()
+    reload_desktop(refresh_fonts=True)
     apply_gsettings_cursor(cursor, cursor_size)
     restart_wallpaper(wallpaper, theme["fit"])
     return build_payload()
@@ -1042,7 +1110,7 @@ def apply_font(family: str) -> dict:
         write_state(state, tx)
 
     apply_transaction(write)
-    reload_desktop()
+    reload_desktop(refresh_fonts=True)
     return build_payload()
 
 

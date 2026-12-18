@@ -105,11 +105,15 @@ touched files are rolled back byte-for-byte. Applying a theme or reset runs
 palette, font, cursor include, fit, wallpaper and GTK settings in one backend
 action. Cursor theme and size are written to `~/.config/ash/cursor.kdl`,
 loaded by niri through an optional include. Wallpaper startup and changes run
-`swaybg` with the selected fit mode. After an apply the backend signals
-Waybar (`SIGUSR2`), reloads mako and niri, and sets the GTK cursor via
-`gsettings`. Rewriting `Theme.qml` triggers Quickshell's file watcher, which
-reloads the running Control Center in place; `PersonalizationService` also
-updates the writable `Theme` singleton properties from the action result.
+`swaybg` with the selected fit mode. After a palette apply the backend signals
+Waybar (`SIGUSR2`), reloads mako and reloads niri. Font and theme applies
+restart the running Waybar and mako instead, because Pango/Fontconfig cache
+`fonts.conf` at process start; helpers are stopped with `pkill -TERM` and
+started again through `niri msg action spawn` (with a detached spawn fallback).
+The backend also sets the GTK cursor via `gsettings`. Rewriting `Theme.qml`
+triggers Quickshell's file watcher, which reloads the running Control Center
+in place; `PersonalizationService` also updates the writable `Theme`
+singleton properties from the action result.
 
 ### Control Center
 
@@ -219,7 +223,9 @@ selected font. There are no separate GTK font settings: the family comes from
 Fontconfig and the size from system settings. Font switching rewrites the
 family in Fontconfig, Alacritty, Waybar, Fuzzel, nwg-bar, gtklock, mako,
 VSCodium, `Theme.qml` and the Waybar calendar, and validates the family with
-`fc-list`.
+`fc-list`. Long-running Pango/Fontconfig helpers cache `fonts.conf` at process
+start, so font/theme applies restart a running Waybar and mako to load the new
+rule; other open applications still need a restart.
 
 ### Checks
 

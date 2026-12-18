@@ -491,7 +491,7 @@ Item {
                     }
 
                     Text {
-                        text: "Monospace families installed on the system. Fontconfig uses the selected family as the global default; restart open applications to refresh their interface."
+                        text: "Monospace families installed on the system. Fontconfig uses the selected family as the global default. Waybar and notifications refresh automatically; restart other open applications to refresh their interface."
                         color: Theme.fgSubtle
                         font.family: Theme.fontFamily
                         font.pixelSize: 10

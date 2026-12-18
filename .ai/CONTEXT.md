@@ -223,7 +223,9 @@ separately for a quick color check.
   it optionally. Wallpaper startup and changes call
   `scripts/personalization wallpaper-start` / `swaybg`. Theme manifest keys:
   `name`, `description`, `palette`, `font`, `wallpaper`, `cursor`,
-  `cursor_size`, optional `fit`.
+  `cursor_size`, optional `fit`. Palette changes reload Waybar (`SIGUSR2`),
+  mako and niri; font/theme changes restart a running Waybar and mako so
+  Pango re-reads Fontconfig (the 2026-12-18 Waybar font fix).
 - The Control Center theme takes colors from `palette.toml` through `Theme.qml`
   (verified by `palette-check`); the default font is Departure Mono. `Theme`
   color properties and `fontFamily` are writable so `PersonalizationService`
@@ -238,9 +240,9 @@ separately for a quick color check.
   position on *Display*, the *Personalization* page at 1120×760 (theme,
   palette, font, wallpaper, fit, cursor-size and reset actions; picker
   directory navigation, selection and import; live palette/font/theme updates
-  and hot reload), hover, closing with `Esc`, pressing `Mod+S` again without
-  a second window. The two-monitor layout was tested on a mockup. `scripts/check`
-  and `niri validate` pass.
+  and hot reload; Waybar/mako font refresh), hover, closing with `Esc`,
+  pressing `Mod+S` again without a second window. The two-monitor layout was
+  tested on a mockup. `scripts/check` and `niri validate` pass.
 - Limitation: `extra/quickshell` is built against Qt 6.12.0 while the system
   has been updated to 6.12.1, so a crash warning is printed at startup. The
   package must be rebuilt after the Qt update.

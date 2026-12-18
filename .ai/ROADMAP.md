@@ -1,6 +1,6 @@
 # Roadmap
 
-Updated: 2026-12-17
+Updated: 2026-12-18
 
 ## Done
 
@@ -48,6 +48,9 @@ Updated: 2026-12-17
   and Ash reset. Transactional palette/font applies with `palette-check`
   rollback, cursor include for niri, wallpaper autostart, live `Theme.qml`
   updates and hot reload. Tested live in harness and real Control Center.
+- [x] 2026-12-18: font/theme applies restart running Waybar and mako so they
+  reload Fontconfig and the selected font appears immediately; palette
+  applies still reload via signals. Verified live both ways.
 
 ## In progress
 

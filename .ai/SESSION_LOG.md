@@ -2,6 +2,41 @@
 
 New entries on top. Each entry: goal, done, unfinished, next step.
 
+## 2026-12-18 — Waybar/mako font refresh fix
+
+**Goal:** make the selected font take effect in Waybar (and the other
+long-running Pango helpers) immediately after switching in Personalization.
+
+**Done:**
+- Reproduced the bug live: after `personalization font "JetBrainsMonoNL
+  Nerd Font"`, Waybar's CSS and `fonts.conf` contained the new family but the
+  running bar still rendered Departure Mono; killing/respawning Waybar showed
+  JetBrains Mono, and mako notifications had the same stale font.
+- Cause: Waybar (Pango/GTK) and mako load Fontconfig configuration once at
+  process start. `SIGUSR2`/`makoctl reload` reload their CSS/config but not
+  `fonts.conf`, whose old strong `prepend` rule kept winning.
+- `scripts/personalization_lib.py`: `reload_desktop(refresh_fonts=True)` now
+  restarts a running Waybar and mako (`pkill -TERM`, wait for exit, start via
+  `niri msg action spawn -- <name>` with detached `Popen` fallback); palette
+  applies still use `SIGUSR2`, `makoctl reload` and niri reload. Reset goes
+  through the same theme path. Helpers that were not running are left alone.
+- Updated the Personalization page help text, README, `.ai/ARCHITECTURE.md`,
+  `.ai/CONTEXT.md`, `.ai/DECISIONS.md`, `.ai/KNOWN_ISSUES.md` and
+  `.ai/ROADMAP.md`.
+- Verified live: Departure Mono ↔ JetBrainsMonoNL Nerd Font switches restart
+  Waybar and mako, change their PIDs, and the bar screenshot and a
+  `notify-send` notification show the new font both ways; palette/reset path
+  checked. `./scripts/check`, `niri validate`, `./scripts/palette-check`,
+  `./scripts/personalization validate` and `git diff --check` pass.
+
+**Unfinished:**
+- Other open applications (Alacritty, VSCodium, etc.) still need their own
+  restart to pick up a new Fontconfig rule, as documented.
+
+**Next step:**
+- Merge the fix, push, confirm CI green, then continue with the remaining
+  roadmap items.
+
 ## 2026-12-17 — Control Center: Personalization page
 
 **Goal:** add a working *Personalization* section for themes, shared palettes,

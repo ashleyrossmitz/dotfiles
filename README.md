@@ -227,8 +227,11 @@ Imported wallpapers are copied to `~/.local/share/ash/wallpapers/`; previews
 for cursor themes are cached as PNGs in `~/.cache/ash/cursors/`. Wallpaper
 startup uses `scripts/personalization wallpaper-start`, and the cursor is
 applied through the optional niri include `~/.config/ash/cursor.kdl`. After an
-apply the backend refreshes Waybar, mako, niri and GTK cursor settings; the
-Control Center also reloads its configuration when `Theme.qml` changes.
+apply the backend refreshes Waybar, mako, niri and GTK cursor settings.
+Palette changes reload Waybar (`SIGUSR2`) and mako; font and theme changes
+restart the running Waybar and mako so they re-read Fontconfig, while other
+open applications pick up the new font after a restart. The Control Center
+also reloads its configuration when `Theme.qml` changes.
 
 ## Dependencies
 

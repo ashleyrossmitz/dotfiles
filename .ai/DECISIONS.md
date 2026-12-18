@@ -531,3 +531,21 @@ validation must still catch malformed presets and broken references there.
 **Rejected:** making `validate` call `fc-list`/cursor discovery — would fail
 in CI for environmental reasons rather than repository errors; checking only
 in the live Control Center — regressions would reach `main`.
+
+## 2026-12-18 — Restart Pango helpers to reload Fontconfig
+
+**Decision:** font and theme applies (including reset) restart a running
+Waybar and mako after writing configs: stop them with `pkill -TERM`, wait for
+exit, then start `waybar`/`mako` through `niri msg action spawn -- <name>`
+with a detached `Popen` fallback. Palette applies keep using Waybar
+`SIGUSR2`, `makoctl reload` and niri config reload. Helpers that were not
+running are not started.
+**Why:** Pango and Fontconfig load `fonts.conf` once per process. Reloading
+CSS or mako config in an existing process kept the old `prepend` +
+`binding="strong"` family, so the bar and notifications stayed on the previous
+font after switching in Personalization. A restart makes the new rule take
+effect immediately while preserving the global Fontconfig guarantee.
+**Rejected:** removing the global Fontconfig override or weakening its binding
+— breaks the consistent Ash look; only sending reload signals — does not
+refresh Fontconfig in running Pango processes; asking the user to restart the
+bar/notifications manually — leaves a core UI surface on the wrong font.

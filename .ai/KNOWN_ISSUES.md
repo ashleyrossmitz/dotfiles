@@ -1,6 +1,6 @@
 # Known issues and tech debt
 
-Updated: 2026-12-17
+Updated: 2026-12-18
 Statuses: `[open]`, `[resolved]`, `[intentional]`, `[low]`, `[?]`.
 
 ## Environment
@@ -184,6 +184,19 @@ machine with a Wayland session.
 
 ## Personalization
 
+### [resolved] Waybar and mako kept the old font after switching
+
+Applying a font or theme rewrote the configs and `fonts.conf`, but only sent
+Waybar `SIGUSR2` and called `makoctl reload`. Both are Pango/Fontconfig
+programs that load `fonts.conf` once at process start, so their reload kept
+the old strong `prepend` rule and the bar/notifications rendered the previous
+family even though the CSS/config contained the new one. Font/theme applies
+now restart a running Waybar and mako (stopped with `pkill -TERM`, started
+through `niri msg action spawn`, detached fallback) so they load the new
+Fontconfig rule. Palette changes still use `SIGUSR2` and `makoctl reload`.
+Verified live by switching Departure Mono ↔ JetBrainsMonoNL Nerd Font and
+checking the bar and a test notification after the PIDs changed.
+
 ### [low] Cursor theme switching was tested only with Adwaita
 
 The current VM has only the `Adwaita` cursor theme installed. Applying a cursor
@@ -197,10 +210,12 @@ if a theme has no default cursor image.
 ### [low] Wallpaper and cursor changes refresh running apps lazily
 
 Palette, font, cursor and wallpaper changes are applied to configs and
-services immediately, but open applications may keep their old colors, font
-or cursor until reloaded, restarted or the pointer moves over the window.
-The wallpaper and cursor fit/size are read from state on niri startup or
-config reload. The page documents these restart notes.
+services immediately. Waybar and mako are refreshed by the backend (restarted
+on font/theme changes so Fontconfig is reloaded), but other open applications
+may keep their old colors, font or cursor until reloaded, restarted or the
+pointer moves over the window. The wallpaper and cursor fit/size are read from
+state on niri startup or config reload. The page documents these restart
+notes.
 **Action:** none required; document in user help if more apps need explicit
 reload signals.
 
