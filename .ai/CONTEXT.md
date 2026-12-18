@@ -231,7 +231,9 @@ separately for a quick color check.
   color properties and `fontFamily` are writable so `PersonalizationService`
   updates the UI immediately from action results. Rewriting `Theme.qml` also
   reloads the running Control Center in place via Quickshell's file watcher;
-  the window stays open.
+  the window stays open, and `PersistentProperties` (`controlCenterNavigation`)
+  preserves the selected section across the reload so Personalization changes
+  do not jump back to System.
 - `quickshell` was added to the `desktop` profile and the `packages.txt`
   snapshot; README, both stow commands and dependencies were updated.
 - Verified live: launching `qs -c control-center`, the window and navigation,
@@ -240,7 +242,8 @@ separately for a quick color check.
   position on *Display*, the *Personalization* page at 1120×760 (theme,
   palette, font, wallpaper, fit, cursor-size and reset actions; picker
   directory navigation, selection and import; live palette/font/theme updates
-  and hot reload; Waybar/mako font refresh), hover, closing with `Esc`,
+  and hot reload staying on Personalization; Waybar/mako font refresh), hover,
+  closing with `Esc`,
   pressing `Mod+S` again without a second window. The two-monitor layout was
   tested on a mockup. `scripts/check` and `niri validate` pass.
 - Limitation: `extra/quickshell` is built against Qt 6.12.0 while the system

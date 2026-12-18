@@ -112,8 +112,10 @@ restart the running Waybar and mako instead, because Pango/Fontconfig cache
 started again through `niri msg action spawn` (with a detached spawn fallback).
 The backend also sets the GTK cursor via `gsettings`. Rewriting `Theme.qml`
 triggers Quickshell's file watcher, which reloads the running Control Center
-in place; `PersonalizationService` also updates the writable `Theme`
-singleton properties from the action result.
+in place; `ControlCenterContent` keeps the selected section in a
+`PersistentProperties` object (`reloadableId` `controlCenterNavigation`), so
+the reload does not jump back to System. `PersonalizationService` also updates
+the writable `Theme` singleton properties from the action result.
 
 ### Control Center
 

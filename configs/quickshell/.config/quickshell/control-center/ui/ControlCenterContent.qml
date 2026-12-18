@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import "../theme"
 import "../services"
 
@@ -7,7 +8,14 @@ Rectangle {
     id: root
 
     color: Theme.bg
-    property int currentIndex: 0
+
+    PersistentProperties {
+        id: navigationState
+        reloadableId: "controlCenterNavigation"
+        property int currentIndex: 0
+    }
+
+    property alias currentIndex: navigationState.currentIndex
 
     Component.onCompleted: {
         NetworkService.warmUp();

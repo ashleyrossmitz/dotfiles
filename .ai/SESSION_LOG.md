@@ -2,6 +2,34 @@
 
 New entries on top. Each entry: goal, done, unfinished, next step.
 
+## 2026-12-18 — Control Center stays on Personalization after changes
+
+**Goal:** stop Control Center from jumping to System after changing anything
+in Personalization.
+
+**Done:**
+- Cause: palette, font and theme applies rewrite `Theme.qml`; Quickshell's
+  file watcher reloads the whole configuration tree, and the new
+  `ControlCenterContent` started with `currentIndex: 0` (System).
+- `ControlCenterContent.qml`: added a `PersistentProperties` object
+  (`reloadableId: "controlCenterNavigation"`) with `currentIndex` and exposed
+  it as a property alias, so the section survives in-place reloads while a
+  fresh process still starts on System.
+- Updated README and `.ai/` documents (architecture, context, decisions, known
+  issues, roadmap).
+- Verified in an isolated QML harness: selecting Personalization, applying a
+  font that rewrites `Theme.qml` and triggers reload, then logging
+  `currentIndex` and Loader loads returns to section 5 instead of 0.
+  `./scripts/check` and `git diff --check` pass; real Control Center window
+  checked after reload.
+
+**Unfinished:**
+- None for this fix; page scroll position still resets on reload, which was
+  not part of the reported bug.
+
+**Next step:**
+- Merge the fix, push, confirm CI green, then continue with the roadmap.
+
 ## 2026-12-18 — Waybar/mako font refresh fix
 
 **Goal:** make the selected font take effect in Waybar (and the other

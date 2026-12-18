@@ -231,7 +231,8 @@ apply the backend refreshes Waybar, mako, niri and GTK cursor settings.
 Palette changes reload Waybar (`SIGUSR2`) and mako; font and theme changes
 restart the running Waybar and mako so they re-read Fontconfig, while other
 open applications pick up the new font after a restart. The Control Center
-also reloads its configuration when `Theme.qml` changes.
+also reloads its configuration when `Theme.qml` changes and keeps the selected
+section, so applying anything in Personalization stays on that page.
 
 ## Dependencies
 

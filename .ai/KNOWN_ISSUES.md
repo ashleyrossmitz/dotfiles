@@ -184,6 +184,17 @@ machine with a Wayland session.
 
 ## Personalization
 
+### [resolved] Control Center jumped to System after a Personalization change
+
+Palette, font and theme applies rewrite `Theme.qml`; Quickshell's watcher then
+reloaded the configuration tree, and the freshly constructed
+`ControlCenterContent` started with `currentIndex: 0` (System), so every such
+change left the Personalization page. `currentIndex` is now stored in a
+`PersistentProperties` object (`reloadableId` `controlCenterNavigation`) and
+survives in-place config reloads. Verified in a QML harness that applying a
+font on section 5 reloads the configuration and returns to section 5; a fresh
+process still opens on System.
+
 ### [resolved] Waybar and mako kept the old font after switching
 
 Applying a font or theme rewrote the configs and `fonts.conf`, but only sent

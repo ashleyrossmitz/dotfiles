@@ -532,6 +532,23 @@ validation must still catch malformed presets and broken references there.
 in CI for environmental reasons rather than repository errors; checking only
 in the live Control Center — regressions would reach `main`.
 
+## 2026-12-18 — Keep the selected Control Center section across hot reload
+
+**Decision:** `ControlCenterContent` stores `currentIndex` in a
+`PersistentProperties` object with `reloadableId: "controlCenterNavigation"`
+and exposes it through a property alias. `PersistentProperties` implements
+Quickshell's reload protocol and restores the property when the configuration
+reloads.
+**Why:** rewriting `Theme.qml` during a Personalization apply triggers
+Quickshell's file watcher and reloads the whole configuration tree. Without
+persistent state the new tree started at index 0 (System), so every change in
+Personalization kicked the user out of that page. The window itself already
+survived reload, and the section now does too; a fresh Quickshell process still
+starts on System.
+**Rejected:** disabling `watchFiles` — loses QML hot reload and dev feedback;
+writing section state to a user config file — unnecessary for an in-process
+reload and would make fresh launches restore an old page.
+
 ## 2026-12-18 — Restart Pango helpers to reload Fontconfig
 
 **Decision:** font and theme applies (including reset) restart a running

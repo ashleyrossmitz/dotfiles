@@ -51,6 +51,10 @@ Updated: 2026-12-18
 - [x] 2026-12-18: font/theme applies restart running Waybar and mako so they
   reload Fontconfig and the selected font appears immediately; palette
   applies still reload via signals. Verified live both ways.
+- [x] 2026-12-18: Control Center preserves the selected section across the
+  hot reload triggered by Personalization changes via `PersistentProperties`,
+  so applying any theme/palette/font stays on Personalization. Verified in a
+  QML reload harness.
 
 ## In progress
 
