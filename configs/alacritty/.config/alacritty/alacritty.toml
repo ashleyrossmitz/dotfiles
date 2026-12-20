@@ -1,7 +1,9 @@
 # Palette: palette.toml
 
 [window]
+# BEGIN theme-style
 opacity = 0.85
+# END theme-style
 
 [font]
 size = 12.0

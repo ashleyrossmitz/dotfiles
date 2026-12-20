@@ -18,7 +18,7 @@ Flickable {
         x: Theme.pagePadding
         y: Theme.pagePadding
         width: root.width - Theme.pagePadding * 2
-        spacing: 18
+        spacing: Theme.sectionSpacing
 
         PageHeader {
             title: root.section.title || "Settings"

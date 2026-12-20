@@ -1,0 +1,1047 @@
+"""Theme style tokens and native style block rendering.
+
+A theme manifest can contain a ``[style]`` table.  The table describes the
+geometry and material of the look: corner radii, border widths, shadows, blur,
+surface opacity, spacing and animation durations.  Active values are written
+into ``Theme.qml`` for the Control Center and into marker-delimited blocks in
+the native configs.  Applying a style is transactional together with the
+palette and font: the caller supplies a shared ``FileTransaction`` and every
+touched file is restored if validation fails.
+
+Example marker blocks::
+
+    /* BEGIN theme-style */
+    ...
+    /* END theme-style */
+
+Blocks that sit inside a larger native section carry a name, for example
+``theme-style:animations``.  The Ash defaults render empty override blocks (or
+the original values) so resetting to Ash restores its square look exactly.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from pathlib import Path
+
+import personalization_palette as pp
+
+ROOT = pp.ROOT
+
+QML_STYLE_FILE = pp.THEME_QML_FILE
+ALACRITTY_FILE = pp.ALACRITTY_FILE
+FUZZEL_FILE = pp.FUZZEL_FILE
+MAKO_FILE = pp.MAKO_FILE
+WAYBAR_FILE = pp.WAYBAR_FILE
+NWG_BAR_FILE = pp.NWG_BAR_FILE
+GTKLOCK_FILE = pp.GTKLOCK_FILE
+CALENDAR_FILE = pp.CALENDAR_FILE
+NIRI_FILE = pp.NIRI_FILE
+
+STYLE_FILES = (
+    QML_STYLE_FILE,
+    ALACRITTY_FILE,
+    FUZZEL_FILE,
+    MAKO_FILE,
+    WAYBAR_FILE,
+    NWG_BAR_FILE,
+    GTKLOCK_FILE,
+    CALENDAR_FILE,
+    NIRI_FILE,
+)
+
+# key, QML property, QML type, default, minimum, maximum
+STYLE_SPEC = (
+    ("radius", "radius", "int", 0, 0, 40),
+    ("radius_small", "radiusSmall", "int", 0, 0, 40),
+    ("window_radius", "windowRadius", "int", 0, 0, 40),
+    ("border_width", "borderWidth", "int", 2, 0, 4),
+    ("card_border_width", "cardBorderWidth", "int", 1, 0, 4),
+    ("control_border_width", "controlBorderWidth", "int", 1, 0, 4),
+    ("shadow", "shadowEnabled", "bool", False, None, None),
+    ("shadow_blur", "shadowBlur", "real", 0.0, 0.0, 80.0),
+    ("shadow_opacity", "shadowOpacity", "real", 0.0, 0.0, 0.8),
+    ("shadow_offset", "shadowOffset", "real", 0.0, -20.0, 20.0),
+    ("blur", "blurEnabled", "bool", False, None, None),
+    ("surface_opacity", "surfaceOpacity", "real", 1.0, 0.25, 1.0),
+    ("window_opacity", "windowOpacity", "real", 1.0, 0.25, 1.0),
+    ("terminal_opacity", "terminalOpacity", "real", 0.85, 0.5, 1.0),
+    ("overlay_opacity", "overlayOpacity", "real", 0.55, 0.0, 0.9),
+    ("accent_soft_opacity", "accentSoftOpacity", "real", 0.14, 0.0, 1.0),
+    ("hover_opacity", "hoverOpacity", "real", 0.045, 0.0, 1.0),
+    ("page_padding", "pagePadding", "int", 28, 16, 64),
+    ("card_padding", "cardPadding", "int", 18, 8, 40),
+    ("row_height", "rowHeight", "int", 44, 32, 72),
+    ("spacing", "sectionSpacing", "int", 18, 8, 40),
+    ("sidebar_width", "sidebarWidth", "int", 268, 200, 360),
+    ("animation_ms", "animationDuration", "int", 120, 0, 1000),
+    ("window_animation_ms", "windowAnimationDuration", "int", 300, 0, 2000),
+    ("title_size", "titleSize", "int", 28, 18, 48),
+    ("pill_controls", "pillControls", "bool", False, None, None),
+    ("monochrome_icons", "monochromeIcons", "bool", False, None, None),
+    ("notification_padding", "notificationPadding", "int", 5, 0, 32),
+    ("notification_margin", "notificationMargin", "int", 10, 0, 32),
+    ("notification_outer_margin", "notificationOuterMargin", "int", 0, 0, 48),
+    ("calendar_padding", "calendarPadding", "int", 8, 0, 32),
+)
+
+STYLE_DEFAULTS = {entry[0]: entry[3] for entry in STYLE_SPEC}
+QML_PROPERTIES = {entry[1]: entry[0] for entry in STYLE_SPEC}
+STYLE_TYPES = {entry[0]: entry[2] for entry in STYLE_SPEC}
+STYLE_BOUNDS = {
+    entry[0]: (entry[4], entry[5])
+    for entry in STYLE_SPEC
+    if entry[4] is not None
+}
+
+QML_BEGIN = "    // BEGIN theme-style"
+QML_END = "    // END theme-style"
+
+
+class StyleError(Exception):
+    """A style manifest or rendered style block is invalid."""
+
+
+@dataclass(frozen=True)
+class Block:
+    """One marker-delimited block in a native file."""
+
+    name: str
+    begin: str
+    end: str
+    body: str
+
+
+def style_label(name: str) -> str:
+    return "theme-style" if name == "" else f"theme-style:{name}"
+
+
+def block_lines(block: Block) -> list[str]:
+    lines = [block.begin]
+    body = block.body
+    if body:
+        if not body.endswith("\n"):
+            body += "\n"
+        lines.extend(body.splitlines())
+    lines.append(block.end)
+    return lines
+
+
+def render_block(block: Block) -> str:
+    return "\n".join(block_lines(block))
+
+
+def _find_block_range(lines: list[str], block: Block) -> tuple[int, int]:
+    begins = [index for index, line in enumerate(lines) if line == block.begin]
+    if len(begins) != 1:
+        raise StyleError(
+            f"expected exactly one {block.begin!r} marker, found {len(begins)}"
+        )
+    ends = [index for index, line in enumerate(lines) if line == block.end]
+    if len(ends) != 1:
+        raise StyleError(
+            f"expected exactly one {block.end!r} marker, found {len(ends)}"
+        )
+    if ends[0] <= begins[0]:
+        raise StyleError(f"{block.end!r} appears before {block.begin!r}")
+    return begins[0], ends[0]
+
+
+def extract_marker_block(text: str, block: Block) -> str:
+    lines = text.splitlines()
+    start, end = _find_block_range(lines, block)
+    return "\n".join(lines[start : end + 1])
+
+
+def replace_marker_block(text: str, block: Block) -> str:
+    lines = text.splitlines()
+    start, end = _find_block_range(lines, block)
+    lines[start : end + 1] = block_lines(block)
+    return "\n".join(lines) + ("\n" if text.endswith("\n") else "")
+
+
+def _coerce_value(key: str, value, label: str):
+    kind = STYLE_TYPES[key]
+    if kind == "bool":
+        if not isinstance(value, bool):
+            raise StyleError(f"{label}: style.{key} must be a boolean")
+        return value
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise StyleError(f"{label}: style.{key} must be a number")
+    if kind == "int":
+        if isinstance(value, float) and not value.is_integer():
+            raise StyleError(f"{label}: style.{key} must be an integer")
+        value = int(value)
+    else:
+        value = float(value)
+    minimum, maximum = STYLE_BOUNDS[key]
+    if value < minimum or value > maximum:
+        raise StyleError(
+            f"{label}: style.{key} must be between {minimum:g} and {maximum:g}"
+        )
+    return value
+
+
+def validate_style_data(data, label: str) -> dict:
+    if data is None:
+        data = {}
+    if not isinstance(data, dict):
+        raise StyleError(f"{label}: style must be a table")
+
+    known = set(STYLE_DEFAULTS)
+    extra = sorted(set(data) - known)
+    if extra:
+        raise StyleError(
+            f"{label}: unexpected style keys: " + ", ".join(extra)
+        )
+
+    style = {}
+    for key, _prop, _kind, default, _minimum, _maximum in STYLE_SPEC:
+        style[key] = _coerce_value(key, data.get(key, default), label)
+    return style
+
+
+def payload_style(style: dict) -> dict:
+    return {
+        prop: style[key]
+        for key, prop, _kind, _default, _minimum, _maximum in STYLE_SPEC
+    }
+
+
+def style_equal(first: dict, second: dict) -> bool:
+    return all(first.get(key) == second.get(key) for key in STYLE_DEFAULTS)
+
+
+def format_qml_value(key: str, value) -> str:
+    if STYLE_TYPES[key] == "bool":
+        return "true" if value else "false"
+    if STYLE_TYPES[key] == "int":
+        return str(int(value))
+    return repr(float(value))
+
+
+def qml_style_body(style: dict) -> str:
+    lines = []
+    for key, prop, kind, _default, _minimum, _maximum in STYLE_SPEC:
+        lines.append(
+            f"    property {kind} {prop}: "
+            f"{format_qml_value(key, style[key])}"
+        )
+    return "\n".join(lines) + "\n"
+
+
+def parse_qml_style(text: str) -> dict:
+    lines = text.splitlines()
+    begins = [index for index, line in enumerate(lines) if line == QML_BEGIN]
+    ends = [index for index, line in enumerate(lines) if line == QML_END]
+    if len(begins) != 1 or len(ends) != 1 or ends[0] <= begins[0]:
+        raise StyleError("Theme.qml: style block markers are missing")
+    found = {}
+    for line in lines[begins[0] + 1 : ends[0]]:
+        if line.strip() == "":
+            continue
+        match = re.fullmatch(
+            r"    property (int|real|bool) ([A-Za-z][A-Za-z0-9]*): "
+            r"([^\s]+)",
+            line,
+        )
+        if match is None:
+            raise StyleError(f"Theme.qml: invalid style line: {line!r}")
+        kind, prop, raw = match.groups()
+        key = QML_PROPERTIES.get(prop)
+        if key is None or STYLE_TYPES[key] != kind:
+            raise StyleError(
+                f"Theme.qml: unknown style property {prop!r} ({kind})"
+            )
+        if kind == "bool":
+            if raw not in ("true", "false"):
+                raise StyleError(
+                    f"Theme.qml: invalid boolean for {prop}: {raw!r}"
+                )
+            found[key] = raw == "true"
+        elif kind == "int":
+            try:
+                found[key] = int(raw)
+            except ValueError as exc:
+                raise StyleError(
+                    f"Theme.qml: invalid integer for {prop}: {raw!r}"
+                ) from exc
+        else:
+            try:
+                found[key] = float(raw)
+            except ValueError as exc:
+                raise StyleError(
+                    f"Theme.qml: invalid number for {prop}: {raw!r}"
+                ) from exc
+    missing = sorted(set(STYLE_DEFAULTS) - set(found))
+    if missing:
+        raise StyleError(
+            "Theme.qml: style block is missing: " + ", ".join(missing)
+        )
+    return validate_style_data(found, "Theme.qml")
+
+
+def read_style_from_qml(text: str) -> dict:
+    try:
+        return parse_qml_style(text)
+    except (StyleError, ValueError):
+        return dict(STYLE_DEFAULTS)
+
+
+def alpha_hex(color: str, opacity: float) -> str:
+    alpha = max(0, min(255, round(float(opacity) * 255)))
+    if alpha == 255:
+        return color
+    return f"{color}{alpha:02x}"
+
+
+def css_alpha(define: str, opacity: float) -> str:
+    if opacity >= 0.999:
+        return define
+    return f"alpha({define}, {float(opacity):.2f})"
+
+
+def css_shadow(style: dict, *, offset: float | None = None) -> str:
+    if not style["shadow"]:
+        return "none"
+    if offset is None:
+        offset = style["shadow_offset"]
+    return (
+        f"0 {int(round(offset))}px {int(round(style['shadow_blur']))}px "
+        f"rgba(0, 0, 0, {style['shadow_opacity']:.2f})"
+    )
+
+
+def native_style_needed(style: dict) -> bool:
+    return (
+        style["radius"] > 0
+        or style["radius_small"] > 0
+        or style["window_radius"] > 0
+        or style["shadow"]
+        or style["blur"]
+        or style["surface_opacity"] < 0.999
+        or style["border_width"] != 2
+        or style["animation_ms"] != 120
+        or style["pill_controls"]
+        or abs(style["hover_opacity"] - 0.045) > 1e-9
+    )
+
+
+# ---------------------------------------------------------------- QML block
+
+
+# ------------------------------------------------------------ Alacritty
+
+
+def alacritty_style_body(style: dict) -> str:
+    return f"opacity = {style['terminal_opacity']:.2f}\n"
+
+
+# ---------------------------------------------------------------- Fuzzel
+
+
+def fuzzel_alpha_values(style: dict) -> dict[str, float]:
+    return {
+        "background": style["surface_opacity"],
+        "selection": min(1.0, style["surface_opacity"] + 0.08),
+        "border": 0.72 if style["blur"] else 1.0,
+    }
+
+
+def fuzzel_main_body(style: dict) -> str:
+    return f"selection-radius={style['radius_small']}\n"
+
+
+def fuzzel_border_body(style: dict) -> str:
+    return (
+        f"width={style['border_width']}\n"
+        f"radius={style['radius']}\n"
+    )
+
+
+def apply_fuzzel_alphas(text: str, style: dict) -> str:
+    values = fuzzel_alpha_values(style)
+    lines = text.splitlines()
+    section = None
+    result = []
+    for line in lines:
+        stripped = line.strip()
+        if stripped.startswith("[") and stripped.endswith("]"):
+            section = stripped[1:-1].strip()
+            result.append(line)
+            continue
+        if section == "colors":
+            match = re.match(
+                r"^(\s*([a-z-]+)\s*=\s*)([0-9a-fA-F]{6})([0-9a-fA-F]{2})?(.*)$",
+                line,
+            )
+            if match is not None and match.group(2) in values:
+                alpha = max(
+                    0, min(255, round(values[match.group(2)] * 255))
+                )
+                line = (
+                    match.group(1)
+                    + match.group(3).lower()
+                    + f"{alpha:02x}"
+                    + match.group(5)
+                )
+        result.append(line)
+    return "\n".join(result) + ("\n" if text.endswith("\n") else "")
+
+
+# ------------------------------------------------------------------ Mako
+
+
+def mako_style_body(style: dict, palette: dict) -> str:
+    background = alpha_hex(palette["colors"]["bg"], style["surface_opacity"])
+    return (
+        f"background-color={background}\n"
+        f"border-size={style['border_width']}\n"
+        f"border-radius={style['radius']}\n"
+        f"padding={style['notification_padding']}\n"
+        f"margin={style['notification_margin']}\n"
+        f"outer-margin={style['notification_outer_margin']}\n"
+    )
+
+
+# ---------------------------------------------------------------- Waybar
+
+
+def waybar_style_body(style: dict) -> str:
+    if not native_style_needed(style):
+        return ""
+    surface = css_alpha("@pal_bg", style["surface_opacity"])
+    border_color = (
+        css_alpha("@pal_border", 0.72)
+        if style["blur"]
+        else "@pal_border"
+    )
+    border = style["border_width"]
+    radius = style["radius"]
+    radius_small = style["radius_small"]
+    shadow = css_shadow(style, offset=min(style["shadow_offset"], 6.0))
+    weight = "500" if style["pill_controls"] else "normal"
+    active_background = "@pal_accent" if style["pill_controls"] else "@pal_bg"
+    active_color = "@pal_bg" if style["pill_controls"] else "@pal_fg"
+    hover = css_alpha("@pal_fg", style["hover_opacity"])
+    duration = style["animation_ms"]
+    track_radius = 999 if style["pill_controls"] else 5
+    volume_track_radius = 999 if style["pill_controls"] else 0
+    return (
+        "tooltip {\n"
+        f"\tbackground-color: {surface};\n"
+        f"\tborder-width: {border}px;\n"
+        "\tborder-style: solid;\n"
+        f"\tborder-color: {border_color};\n"
+        f"\tborder-radius: {radius}px;\n"
+        f"\tbox-shadow: {shadow};\n"
+        "}\n"
+        "\n"
+        "#network,\n#wireplumber,\n#clock,\n#memory,\n#cpu,\n#tray,\n"
+        "#custom-power,\n#workspaces,\n#volume {\n"
+        f"\tbackground-color: {surface};\n"
+        f"\tborder-width: {border}px;\n"
+        "\tborder-style: solid;\n"
+        f"\tborder-color: {border_color};\n"
+        f"\tborder-radius: {radius}px;\n"
+        f"\tbox-shadow: {shadow};\n"
+        f"\tfont-weight: {weight};\n"
+        f"\ttransition: background-color {duration}ms ease-out, "
+        f"border-color {duration}ms ease-out;\n"
+        "}\n"
+        "\n"
+        "#workspaces button {\n"
+        f"\tborder-radius: {radius_small}px;\n"
+        "\ttransition: background-color "
+        f"{duration}ms ease-out, color {duration}ms ease-out;\n"
+        "}\n"
+        "\n"
+        "#workspaces button:hover {\n"
+        f"\tbackground-color: {hover};\n"
+        "}\n"
+        "\n"
+        "#workspaces button.focused,\n"
+        "#workspaces button.active {\n"
+        f"\tbackground-color: {active_background};\n"
+        f"\tcolor: {active_color};\n"
+        f"\tborder-radius: {radius_small}px;\n"
+        "}\n"
+        "\n"
+        "#pulseaudio-slider trough {\n"
+        f"\tborder-radius: {track_radius}px;\n"
+        "}\n"
+        "\n"
+        "#pulseaudio-slider highlight {\n"
+        f"\tborder-radius: {track_radius}px;\n"
+        "}\n"
+        "\n"
+        "#volume #pulseaudio-slider trough {\n"
+        f"\tborder-radius: {volume_track_radius}px;\n"
+        "}\n"
+        "\n"
+        "#volume #pulseaudio-slider highlight {\n"
+        f"\tborder-radius: {volume_track_radius}px;\n"
+        "}\n"
+    )
+
+
+# ---------------------------------------------------------------- nwg-bar
+
+
+def nwg_bar_style_body(style: dict) -> str:
+    if not native_style_needed(style):
+        return ""
+    radius = style["radius"]
+    radius_small = style["radius_small"]
+    border = style["border_width"]
+    card = css_alpha(
+        "@bar_card", min(1.0, style["surface_opacity"] + 0.06)
+    )
+    border_color = (
+        css_alpha("@bar_border", 0.72)
+        if style["blur"]
+        else "@bar_border"
+    )
+    hover = css_alpha("@bar_fg", style["hover_opacity"])
+    shadow = css_shadow(style, offset=min(style["shadow_offset"], 12.0))
+    duration = style["animation_ms"]
+    return (
+        "window,\nwindow.background {\n"
+        "\tbackground-color: transparent;\n"
+        f"\tborder-radius: {radius}px;\n"
+        "\tbox-shadow: none;\n"
+        "}\n"
+        "\n"
+        "#inner-box {\n"
+        f"\tbackground-color: {card};\n"
+        f"\tborder-width: {border}px;\n"
+        "\tborder-style: solid;\n"
+        f"\tborder-color: {border_color};\n"
+        f"\tborder-radius: {radius}px;\n"
+        f"\tbox-shadow: {shadow};\n"
+        "\tpadding: 12px;\n"
+        "}\n"
+        "\n"
+        "#inner-box button {\n"
+        f"\tborder-width: {border}px;\n"
+        "\tborder-style: solid;\n"
+        "\tborder-color: transparent;\n"
+        f"\tborder-radius: {radius_small}px;\n"
+        "\tpadding: 10px 16px;\n"
+        f"\ttransition-duration: {duration}ms;\n"
+        "}\n"
+        "\n"
+        "#inner-box button:hover {\n"
+        f"\tbackground-color: {hover};\n"
+        f"\tborder-color: {css_alpha('@bar_border', 0.62)};\n"
+        "}\n"
+        "\n"
+        "#inner-box button:active,\n"
+        "#inner-box button:checked {\n"
+        "\tbackground-color: @bar_accent;\n"
+        "\tborder-color: @bar_accent;\n"
+        "\tcolor: @bar_bg;\n"
+        "}\n"
+        "\n"
+        "#inner-box button:focus {\n"
+        f"\tborder-color: {css_alpha('@bar_accent', 0.8)};\n"
+        "}\n"
+    )
+
+
+# ---------------------------------------------------------------- gtklock
+
+
+def gtklock_style_body(style: dict) -> str:
+    if not native_style_needed(style):
+        return ""
+    radius = style["radius"]
+    radius_small = style["radius_small"]
+    border = style["border_width"]
+    card = css_alpha(
+        "@lock_card", min(1.0, style["surface_opacity"] + 0.06)
+    )
+    border_color = (
+        css_alpha("@lock_border", 0.72)
+        if style["blur"]
+        else "@lock_border"
+    )
+    shadow = css_shadow(style, offset=min(style["shadow_offset"], 16.0))
+    duration = style["animation_ms"]
+    return (
+        "* {\n"
+        f"\tborder-radius: {radius_small}px;\n"
+        "}\n"
+        "\n"
+        "#window-box > revealer > grid {\n"
+        f"\tbackground-color: {card};\n"
+        f"\tborder-width: {border}px;\n"
+        "\tborder-style: solid;\n"
+        f"\tborder-color: {border_color};\n"
+        f"\tborder-radius: {radius}px;\n"
+        f"\tbox-shadow: {shadow};\n"
+        "\tpadding: 26px 30px;\n"
+        "}\n"
+        "\n"
+        "#input-field {\n"
+        f"\tborder-width: {border}px;\n"
+        "\tborder-style: solid;\n"
+        f"\tborder-radius: {radius_small}px;\n"
+        "\tpadding: 10px 13px;\n"
+        f"\ttransition-duration: {duration}ms;\n"
+        "}\n"
+        "\n"
+        "#unlock-button {\n"
+        f"\tborder-width: {border}px;\n"
+        "\tborder-style: solid;\n"
+        f"\tborder-radius: {radius_small}px;\n"
+        "\tpadding: 9px 24px;\n"
+        "\tfont-weight: 600;\n"
+        f"\ttransition-duration: {duration}ms;\n"
+        "}\n"
+        "\n"
+        "#clock-label {\n"
+        "\tfont-weight: 600;\n"
+        "\tletter-spacing: 0px;\n"
+        "}\n"
+        "\n"
+        "#date-label,\n#info-user,\n#input-label,\n#info-layout {\n"
+        "\tletter-spacing: 0px;\n"
+        "}\n"
+        "\n"
+        "#info-user {\n"
+        "\tfont-weight: 500;\n"
+        "}\n"
+        "\n"
+        "infobar {\n"
+        f"\tborder-width: {border}px;\n"
+        "\tborder-style: solid;\n"
+        f"\tborder-radius: {radius_small}px;\n"
+        "}\n"
+    )
+
+
+# --------------------------------------------------------------- calendar
+
+
+def c_string_lines(css: str) -> str:
+    lines = []
+    for line in css.splitlines():
+        escaped = line.replace("\\", "\\\\").replace('"', '\\"')
+        lines.append(f'    "{escaped}"')
+    return "\n".join(lines) + ("\n" if lines else "")
+
+
+def calendar_style_body(style: dict) -> str:
+    if not native_style_needed(style) and style["calendar_padding"] == 8:
+        return ""
+    radius = style["radius"]
+    radius_small = style["radius_small"]
+    border = style["border_width"]
+    surface = css_alpha(
+        "@cal_bg", min(1.0, style["surface_opacity"] + 0.06)
+    )
+    header = css_alpha(
+        "@cal_card", min(1.0, style["surface_opacity"] + 0.1)
+    )
+    border_color = (
+        css_alpha("@cal_border", 0.72)
+        if style["blur"]
+        else "@cal_border"
+    )
+    subtle_border = css_alpha("@cal_border", 0.72)
+    shadow = css_shadow(style, offset=min(style["shadow_offset"], 12.0))
+    css = (
+        ".calendar-frame {\n"
+        f"  background-color: {surface};\n"
+        f"  border-width: {border}px;\n"
+        "  border-style: solid;\n"
+        f"  border-color: {border_color};\n"
+        f"  border-radius: {radius}px;\n"
+        f"  box-shadow: {shadow};\n"
+        "}\n"
+        "calendar,\n"
+        "calendar.view {\n"
+        "  background-color: transparent;\n"
+        "}\n"
+        "calendar {\n"
+        f"  border-radius: {radius}px;\n"
+        f"  padding: {style['calendar_padding']}px;\n"
+        "}\n"
+        "calendar.header {\n"
+        f"  background-color: {header};\n"
+        f"  border-top-left-radius: {radius}px;\n"
+        f"  border-top-right-radius: {radius}px;\n"
+        "  border-bottom-width: 1px;\n"
+        "  border-bottom-style: solid;\n"
+        f"  border-bottom-color: {subtle_border};\n"
+        "}\n"
+        "calendar:selected {\n"
+        f"  border-radius: {radius_small}px;\n"
+        "}\n"
+        "calendar.highlight {\n"
+        f"  background-color: {header};\n"
+        f"  border-radius: {radius_small}px;\n"
+        "}\n"
+    )
+    return c_string_lines(css)
+
+
+# ------------------------------------------------------------------ niri
+
+
+def niri_shadow_text(style: dict, palette: dict, indent: str) -> str:
+    if not style["shadow"]:
+        return ""
+    color = alpha_hex(palette["colors"]["bg"], style["shadow_opacity"])
+    return (
+        f"{indent}shadow {{\n"
+        f"{indent}    on\n"
+        f"{indent}    softness {int(round(style['shadow_blur']))}\n"
+        f"{indent}    spread 0\n"
+        f"{indent}    offset x=0 y={int(round(style['shadow_offset']))}\n"
+        f'{indent}    color "{color}"\n'
+        f"{indent}}}\n"
+    )
+
+
+def niri_animations_body(style: dict) -> str:
+    return (
+        "    window-open {\n"
+        f"        duration-ms {style['window_animation_ms']}\n"
+        '        curve "ease-out-cubic"\n'
+        "    }\n"
+    )
+
+
+def niri_focus_ring_body(style: dict) -> str:
+    return f"        width {style['border_width']}\n"
+
+
+def niri_layout_body(style: dict, palette: dict) -> str:
+    return niri_shadow_text(style, palette, "    ")
+
+
+def niri_window_rules_body(style: dict, palette: dict) -> str:
+    if not (
+        style["window_radius"] > 0
+        or style["shadow"]
+        or style["blur"]
+        or style["radius_small"] > 0
+    ):
+        return ""
+    lines = [
+        "window-rule {",
+    ]
+    if style["window_radius"] > 0:
+        lines.append(
+            f"    geometry-corner-radius {style['window_radius']}"
+        )
+        lines.append("    clip-to-geometry true")
+    if style["shadow"]:
+        lines.extend(
+            niri_shadow_text(style, palette, "    ").rstrip("\n").splitlines()
+        )
+    if style["blur"]:
+        lines.extend(
+            [
+                "    background-effect {",
+                "        blur true",
+                "    }",
+            ]
+        )
+    if style["radius_small"] > 0 or style["blur"]:
+        lines.append("    popups {")
+        if style["radius_small"] > 0:
+            lines.append(
+                f"        geometry-corner-radius {style['radius_small']}"
+            )
+        if style["blur"]:
+            lines.extend(
+                [
+                    "        background-effect {",
+                    "            blur true",
+                    "        }",
+                ]
+            )
+        lines.append("    }")
+    lines.append("}")
+    return "\n".join(lines) + "\n"
+
+
+def niri_layer_rule(
+    style: dict,
+    palette: dict,
+    namespace: str,
+    radius: int,
+    *,
+    popups_radius: int | None = None,
+    popups_only: bool = False,
+) -> str:
+    shadow = style["shadow"]
+    blur = style["blur"]
+    has_popups = popups_radius is not None and (
+        popups_radius > 0 or blur
+    )
+    if popups_only:
+        if not has_popups:
+            return ""
+        lines = ["layer-rule {", f'    match namespace="{namespace}"']
+    else:
+        if radius <= 0 and not shadow and not blur:
+            return ""
+        lines = ["layer-rule {", f'    match namespace="{namespace}"']
+        if radius > 0:
+            lines.append(f"    geometry-corner-radius {radius}")
+        if shadow:
+            lines.extend(
+                niri_shadow_text(style, palette, "    ")
+                .rstrip("\n")
+                .splitlines()
+            )
+        if blur:
+            lines.extend(
+                [
+                    "    background-effect {",
+                    "        blur true",
+                    "    }",
+                ]
+            )
+    if has_popups:
+        lines.append("    popups {")
+        if popups_radius > 0:
+            lines.append(
+                f"        geometry-corner-radius {popups_radius}"
+            )
+        if blur:
+            lines.extend(
+                [
+                    "        background-effect {",
+                    "            blur true",
+                    "        }",
+                ]
+            )
+        lines.append("    }")
+    lines.append("}")
+    return "\n".join(lines) + "\n"
+
+
+def niri_layer_rules_body(style: dict, palette: dict) -> str:
+    rules = [
+        niri_layer_rule(
+            style,
+            palette,
+            "^waybar$",
+            0,
+            popups_radius=style["radius_small"],
+            popups_only=True,
+        ),
+        niri_layer_rule(
+            style,
+            palette,
+            "^launcher$",
+            style["radius"],
+            popups_radius=style["radius_small"],
+        ),
+        niri_layer_rule(
+            style,
+            palette,
+            "^notifications$",
+            style["radius"],
+            popups_radius=style["radius_small"],
+        ),
+        niri_layer_rule(
+            style,
+            palette,
+            "^gtk-layer-shell$",
+            style["radius"],
+            popups_radius=style["radius_small"],
+        ),
+    ]
+    return "\n".join(rule for rule in rules if rule != "")
+
+
+# ------------------------------------------------------------ block wiring
+
+
+def render_blocks(style: dict, palette: dict) -> dict[str, list[Block]]:
+    blocks: dict[str, list[Block]] = {}
+
+    blocks[QML_STYLE_FILE] = [
+        Block("", QML_BEGIN, QML_END, qml_style_body(style))
+    ]
+
+    blocks[ALACRITTY_FILE] = [
+        Block(
+            "",
+            "# BEGIN theme-style",
+            "# END theme-style",
+            alacritty_style_body(style),
+        )
+    ]
+
+    blocks[FUZZEL_FILE] = [
+        Block(
+            "main",
+            "# BEGIN theme-style:main",
+            "# END theme-style:main",
+            fuzzel_main_body(style),
+        ),
+        Block(
+            "border",
+            "# BEGIN theme-style:border",
+            "# END theme-style:border",
+            fuzzel_border_body(style),
+        ),
+    ]
+
+    blocks[MAKO_FILE] = [
+        Block(
+            "",
+            "# BEGIN theme-style",
+            "# END theme-style",
+            mako_style_body(style, palette),
+        )
+    ]
+
+    blocks[WAYBAR_FILE] = [
+        Block(
+            "",
+            "/* BEGIN theme-style */",
+            "/* END theme-style */",
+            waybar_style_body(style),
+        )
+    ]
+
+    blocks[NWG_BAR_FILE] = [
+        Block(
+            "",
+            "/* BEGIN theme-style */",
+            "/* END theme-style */",
+            nwg_bar_style_body(style),
+        )
+    ]
+
+    blocks[GTKLOCK_FILE] = [
+        Block(
+            "",
+            "/* BEGIN theme-style */",
+            "/* END theme-style */",
+            gtklock_style_body(style),
+        )
+    ]
+
+    blocks[CALENDAR_FILE] = [
+        Block(
+            "",
+            '    "/* BEGIN theme-style */"',
+            '    "/* END theme-style */";',
+            calendar_style_body(style),
+        )
+    ]
+
+    blocks[NIRI_FILE] = [
+        Block(
+            "animations",
+            "    // BEGIN theme-style:animations",
+            "    // END theme-style:animations",
+            niri_animations_body(style),
+        ),
+        Block(
+            "focus-ring",
+            "        // BEGIN theme-style:focus-ring",
+            "        // END theme-style:focus-ring",
+            niri_focus_ring_body(style),
+        ),
+        Block(
+            "layout",
+            "    // BEGIN theme-style:layout",
+            "    // END theme-style:layout",
+            niri_layout_body(style, palette),
+        ),
+        Block(
+            "window-rules",
+            "// BEGIN theme-style:window-rules",
+            "// END theme-style:window-rules",
+            niri_window_rules_body(style, palette),
+        ),
+        Block(
+            "layer-rules",
+            "// BEGIN theme-style:layer-rules",
+            "// END theme-style:layer-rules",
+            niri_layer_rules_body(style, palette),
+        ),
+    ]
+
+    return blocks
+
+
+def apply_style(style: dict, palette: dict, tx: pp.FileTransaction) -> None:
+    """Write every style block using the shared transaction."""
+    style = validate_style_data(style, "style")
+    for relpath, file_blocks in render_blocks(style, palette).items():
+        path = ROOT / relpath
+        tx.backup(path)
+        text = pp.read_text(path)
+        for block in file_blocks:
+            text = replace_marker_block(text, block)
+        if relpath == FUZZEL_FILE:
+            text = apply_fuzzel_alphas(text, style)
+        pp.write_text(path, text)
+
+
+def _validate_fuzzel_alphas(text: str, style: dict) -> list[str]:
+    values = fuzzel_alpha_values(style)
+    errors = []
+    section = None
+    found = {}
+    for line in text.splitlines():
+        stripped = line.strip()
+        if stripped.startswith("[") and stripped.endswith("]"):
+            section = stripped[1:-1].strip()
+            continue
+        if section != "colors":
+            continue
+        match = re.match(
+            r"^([a-z-]+)\s*=\s*([0-9a-fA-F]{6})([0-9a-fA-F]{2})?$",
+            stripped,
+        )
+        if match is not None:
+            found[match.group(1)] = match.group(3)
+    for key, opacity in values.items():
+        expected = f"{max(0, min(255, round(opacity * 255))):02x}"
+        actual = found.get(key)
+        if actual != expected:
+            errors.append(
+                f"{FUZZEL_FILE}: [colors] {key} alpha is "
+                f"{actual or 'missing'}, expected {expected}"
+            )
+    return errors
+
+
+def validate_style_files(style: dict, palette: dict) -> None:
+    """Raise StyleError when a native style block is missing or stale."""
+    errors = []
+    blocks = render_blocks(style, palette)
+    for relpath, file_blocks in blocks.items():
+        path = ROOT / relpath
+        try:
+            text = pp.read_text(path)
+        except OSError as exc:
+            errors.append(f"{relpath}: {exc}")
+            continue
+        for block in file_blocks:
+            try:
+                actual = extract_marker_block(text, block)
+            except StyleError as exc:
+                errors.append(f"{relpath}: {exc}")
+                continue
+            if actual != render_block(block):
+                errors.append(
+                    f"{relpath}: {style_label(block.name)} block is stale"
+                )
+        if relpath == FUZZEL_FILE:
+            errors.extend(_validate_fuzzel_alphas(text, style))
+    if errors:
+        raise StyleError("\n".join(errors))

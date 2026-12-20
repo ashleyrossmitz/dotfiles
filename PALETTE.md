@@ -3,7 +3,9 @@
 The shared palette for all configurations. The machine-readable source of
 truth is [`palette.toml`](palette.toml), and this file is its documentation:
 token descriptions, ANSI slots and usage. The values in the tables below must
-match `palette.toml`; `scripts/palette-check` verifies this.
+match `palette.toml`; `scripts/palette-check` verifies this. Built-in presets
+are stored as TOML in `palettes/` (`ash.toml` and `mac.toml`); applying a
+preset copies it into `palette.toml` and regenerates these tables.
 
 Programs can read the palette directly from TOML, for example with `tomllib`
 in Python. File structure:

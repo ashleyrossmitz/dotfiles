@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
 import "../theme"
 
@@ -9,7 +10,7 @@ ColumnLayout {
     property string description: ""
     default property alias content: body.data
 
-    spacing: 8
+    spacing: Theme.pillControls ? 10 : 8
     Layout.fillWidth: true
 
     Text {
@@ -32,19 +33,43 @@ ColumnLayout {
         visible: text !== ""
     }
 
-    Rectangle {
-        Layout.fillWidth: true
-        Layout.preferredHeight: body.implicitHeight + Theme.cardPadding * 2
-        color: Theme.bgCard
-        radius: Theme.radius
-        border.width: 1
-        border.color: Theme.border
+    Item {
+        id: cardWrap
 
-        ColumnLayout {
-            id: body
-            anchors.fill: parent
-            anchors.margins: Theme.cardPadding
-            spacing: 0
+        Layout.fillWidth: true
+        Layout.preferredHeight: card.height
+        implicitHeight: card.height
+
+        RectangularShadow {
+            anchors.fill: card
+            visible: Theme.shadowEnabled
+            radius: card.radius
+            color: Theme.shadowColor
+            blur: Theme.shadowBlur
+            spread: 0
+            offset.x: 0
+            offset.y: Theme.shadowOffset
+        }
+
+        Rectangle {
+            id: card
+
+            width: parent.width
+            height: implicitHeight
+            implicitHeight: body.implicitHeight + Theme.cardPadding * 2
+            color: Theme.cardSurface
+            radius: Theme.radius
+            border.width: Theme.cardBorderWidth
+            border.color: Theme.border
+
+            ColumnLayout {
+                id: body
+
+                x: Theme.cardPadding
+                y: Theme.cardPadding
+                width: card.width - Theme.cardPadding * 2
+                spacing: 0
+            }
         }
     }
 }

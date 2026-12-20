@@ -1,6 +1,6 @@
 # Known issues and tech debt
 
-Updated: 2026-12-18
+Updated: 2026-12-20
 Statuses: `[open]`, `[resolved]`, `[intentional]`, `[low]`, `[?]`.
 
 ## Environment
@@ -177,8 +177,9 @@ disabled.
 shell/Python syntax and module builds, but not QML: `quickshell` is absent from
 the CI Arch container. QML errors are caught only by manually running
 `qs -c control-center` after changes. The Personalization page, service,
-theme previews and wallpaper picker were verified live in a 1120×760 harness
-and in the real Control Center, but that coverage is manual.
+theme previews, wallpaper picker and the Mac theme styling were verified live
+in a 1120×760 harness and in the real Control Center with `qmllint` reporting
+no errors, but that coverage is manual.
 **Action:** add a container with Quickshell or a separate smoke test on a
 machine with a Wayland session.
 
@@ -241,6 +242,36 @@ outside the repository.
 palette/font apply beyond the transactional rollback on failure.
 **Action:** before applying a palette or font while carrying manual edits in
 the rewritten configs, commit or stash them first.
+
+### [low] Mac theme effects depend on niri compositor rules
+
+The Mac theme's rounded window clipping, blur and diffuse shadows are rendered
+by niri window/layer rules generated from style markers; the Control Center's
+transparent window, rounded backdrop, mask/blur region, translucent sidebar
+and `WallpaperPicker` scrim are QML. Verified live under niri 26.04 on the
+single VM output `Virtual-1` with the Adwaita cursor; the blur behind
+translucent windows and layer surfaces depends on niri's background-effect
+support. Without those compositor effects, surfaces still use the translucent
+theme colors and rounded shapes but lack backdrop blur.
+**Action:** re-check visuals on real hardware with several outputs and
+additional cursor themes; keep style defaults equal to Ash when editing tokens
+so the reset look stays exact.
+
+### [resolved] Mac theme and style round trip verified live
+
+Applying `theme mac` from Ash rewrote palette, font, style markers, cursor
+state and wallpaper; Waybar/mako restarted (font refresh), niri validated,
+GTK CSS parsed for Waybar/nwg-bar/gtklock/calendar, the calendar C compiled,
+and both modules built. Switching fonts (`Departure Mono` ↔ `Inter`) restarted
+Waybar/mako while preserving Mac style markers; switching palettes
+(`ash` ↔ `mac`) reloaded Waybar/mako in place while re-rendering style colors
+and preserving Mac tokens. `reset` restored every tracked file byte-for-byte
+against the pre-test baseline and restarted helpers/wallpaper. QML hot reload
+reported no runtime errors. Live screenshots confirmed Mac's rounded,
+translucent, Inter-based layout and Ash's restored square opaque look.
+**Remaining:** visual treatment on real multi-monitor hardware and other
+cursor themes; Quickshell still prints the Qt patch-version warning noted
+above.
 
 ## Intentional oddities
 

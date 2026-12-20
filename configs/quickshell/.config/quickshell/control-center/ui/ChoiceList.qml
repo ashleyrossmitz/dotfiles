@@ -12,12 +12,12 @@ ListView {
 
     Layout.fillWidth: true
     Layout.preferredHeight: implicitHeight
-    implicitHeight: Math.min(contentHeight, 260)
+    implicitHeight: Math.min(contentHeight, Theme.pillControls ? 280 : 260)
     clip: true
     boundsBehavior: Flickable.StopAtBounds
     interactive: contentHeight > height
     model: root.options
-    spacing: 2
+    spacing: Theme.pillControls ? 4 : 2
 
     delegate: Rectangle {
         id: option
@@ -27,10 +27,14 @@ ListView {
         readonly property bool current: String(option.modelData.value) === root.currentValue
 
         width: ListView.view.width
-        height: 34
+        height: Math.max(32, Theme.rowHeight - 10)
         radius: Theme.radiusSmall
         color: optionMouse.containsMouse ? Theme.hover
             : option.current ? Theme.accentSoft : "transparent"
+
+        Behavior on color {
+            ColorAnimation { duration: Theme.animationDuration }
+        }
 
         RowLayout {
             anchors.fill: parent

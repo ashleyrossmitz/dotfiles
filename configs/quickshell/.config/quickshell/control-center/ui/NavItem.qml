@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import "../theme"
@@ -10,7 +11,7 @@ Item {
     property bool active: false
     signal clicked()
 
-    implicitHeight: 42
+    implicitHeight: Math.min(48, Theme.rowHeight - 2)
     Layout.fillWidth: true
 
     Rectangle {
@@ -18,12 +19,13 @@ Item {
         anchors.leftMargin: 8
         anchors.rightMargin: 8
         radius: Theme.radiusSmall
-        color: root.active ? Theme.bgRaised : (mouseArea.containsMouse ? Theme.hover : "transparent")
-        border.width: root.active ? 1 : 0
+        color: root.active ? Theme.raisedSurface
+            : (mouseArea.containsMouse ? Theme.hover : "transparent")
+        border.width: root.active ? Theme.controlBorderWidth : 0
         border.color: Theme.border
 
         Behavior on color {
-            ColorAnimation { duration: 120 }
+            ColorAnimation { duration: Theme.animationDuration }
         }
     }
 
@@ -33,15 +35,36 @@ Item {
         anchors.rightMargin: 14
         spacing: 12
 
-        Image {
-            source: Quickshell.iconPath(root.section.icon || "", true)
+        Item {
             Layout.preferredWidth: 18
             Layout.preferredHeight: 18
-            fillMode: Image.PreserveAspectFit
-            opacity: root.active || mouseArea.containsMouse ? 1 : 0.7
 
-            Behavior on opacity {
-                NumberAnimation { duration: 120 }
+            Image {
+                id: iconImage
+
+                anchors.fill: parent
+                source: Quickshell.iconPath(root.section.icon || "", true)
+                fillMode: Image.PreserveAspectFit
+                visible: !Theme.monochromeIcons
+                opacity: root.active || mouseArea.containsMouse ? 1 : 0.7
+
+                Behavior on opacity {
+                    NumberAnimation { duration: Theme.animationDuration }
+                }
+            }
+
+            MultiEffect {
+                anchors.fill: parent
+                source: iconImage
+                visible: Theme.monochromeIcons
+                colorization: 1.0
+                colorizationColor: root.active || mouseArea.containsMouse
+                    ? Theme.fg : Theme.fgMuted
+                autoPaddingEnabled: false
+
+                Behavior on colorizationColor {
+                    ColorAnimation { duration: Theme.animationDuration }
+                }
             }
         }
 
@@ -55,7 +78,7 @@ Item {
             wrapMode: Text.NoWrap
 
             Behavior on color {
-                ColorAnimation { duration: 120 }
+                ColorAnimation { duration: Theme.animationDuration }
             }
         }
     }

@@ -69,7 +69,9 @@ static const char *css =
     "}"
     "calendar.day-number {"
     "  padding: 2px 3px;"
-    "}";
+    "}"
+    "/* BEGIN theme-style */"
+    "/* END theme-style */";
 
 static GtkWidget *popup = NULL;
 

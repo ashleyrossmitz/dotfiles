@@ -1,6 +1,6 @@
 # Architecture
 
-Updated: 2026-12-17
+Updated: 2026-12-20
 
 ## Layers
 
@@ -11,7 +11,7 @@ reverse: configs contain no sources, and modules are not deployed via stow.
 | --- | --- | --- |
 | 1. Dependencies | `packages/profiles/`, `packages/*.txt` | installer profiles and package snapshots |
 | 2. Configs | `configs/<app>/` | dotfiles mirroring the `~` structure for stow |
-| 3. Appearance | `palette.toml`, `PALETTE.md`, `palettes/`, `themes/`, `assets/`, `configs/fontconfig`, `modules/ash-theme` | colors, font, wallpapers, VSCodium theme, theme manifests |
+| 3. Appearance | `palette.toml`, `PALETTE.md`, `palettes/`, `themes/`, `assets/`, `configs/fontconfig`, `modules/ash-theme` | colors, fonts, wallpapers, VSCodium theme, theme manifests, style tokens |
 | 4. Local code | `modules/gtklock`, `modules/waybar`, `scripts/` | extensions and utilities built separately |
 | 5. Deployment | `install.sh`, `README.md`, `.github/workflows/check.yml` | installation, checks, environment recovery |
 
@@ -85,32 +85,41 @@ Control Center PersonalizationPage
      -> scripts/personalization <command>
         -> personalization_lib.py (state, discovery, apply, import, reset)
         -> personalization_palette.py (transactional palette/font rewrites)
+        -> personalization_style.py (style schema, marker renders, validation)
         -> personalization_cursor.py (Xcursor parse, preview PNG)
         -> scripts/palette-check (validation + rollback on failure)
 ```
 
 State lives in `~/.config/ash/personalization.json`. Built-in presets come
-from `palettes/*.toml` and `themes/*/theme.toml`; user presets override by id
-from `~/.config/ash/palettes/` and `~/.config/ash/themes/`. A theme manifest
-contains `name`, `description`, `palette`, `font`, `wallpaper`, `cursor`,
-`cursor_size` and optional `fit`. Imported wallpapers are copied to
-`~/.local/share/ash/wallpapers/`; cursor previews are rendered to
-`~/.cache/ash/cursors/`.
+from `palettes/*.toml` and `themes/*/theme.toml` (Ash and Mac); user presets
+override by id from `~/.config/ash/palettes/` and `~/.config/ash/themes/`. A
+theme manifest contains `name`, `description`, `palette`, `font`, `wallpaper`,
+`cursor`, `cursor_size`, optional `fit` and optional `[style]`. Style tokens
+cover corners, borders, shadows, blur, surface/window/terminal/overlay
+opacity, spacing, animation timing, pill controls and monochrome icons; Ash
+omits `[style]` and uses the defaults that reproduce its original square,
+opaque geometry. `personalization_style.py` renders those tokens into marker
+blocks in niri, Alacritty, Fuzzel, mako, Waybar/nwg-bar/gtklock CSS, the
+Waybar calendar and `Theme.qml`, and validates the resulting files. Imported
+wallpapers are copied to `~/.local/share/ash/wallpapers/`; cursor previews
+are rendered to `~/.cache/ash/cursors/`.
 
-Palette changes copy the chosen palette into `palette.toml` and rewrite every
+Palette changes copy the chosen palette into `palette.toml`, rewrite every
 checked config plus `Theme.qml` and the VSCodium theme source in one file
-transaction; font changes rewrite every family reference and validate the
-family with `fc-list`. If `scripts/palette-check` or validation fails, all
-touched files are rolled back byte-for-byte. Applying a theme or reset runs
-palette, font, cursor include, fit, wallpaper and GTK settings in one backend
-action. Cursor theme and size are written to `~/.config/ash/cursor.kdl`,
-loaded by niri through an optional include. Wallpaper startup and changes run
-`swaybg` with the selected fit mode. After a palette apply the backend signals
-Waybar (`SIGUSR2`), reloads mako and reloads niri. Font and theme applies
-restart the running Waybar and mako instead, because Pango/Fontconfig cache
-`fonts.conf` at process start; helpers are stopped with `pkill -TERM` and
-started again through `niri msg action spawn` (with a detached spawn fallback).
-The backend also sets the GTK cursor via `gsettings`. Rewriting `Theme.qml`
+transaction, and re-apply the current style markers with the new palette
+colors. Font changes rewrite every family reference and validate the family
+with `fc-list`, leaving the style intact. If `scripts/palette-check` or
+validation fails, all touched files are rolled back byte-for-byte. Applying
+a theme or reset runs palette, font, style, cursor include, fit, wallpaper
+and GTK settings in one backend action. Cursor theme and size are written to
+`~/.config/ash/cursor.kdl`, loaded by niri through an optional include.
+Wallpaper startup and changes run `swaybg` with the selected fit mode. After
+a palette apply the backend signals Waybar (`SIGUSR2`), reloads mako and
+reloads niri. Font and theme applies restart the running Waybar and mako
+instead, because Pango/Fontconfig cache `fonts.conf` at process start;
+helpers are stopped with `pkill -TERM` and started again through
+`niri msg action spawn` (with a detached spawn fallback). The backend also
+sets the GTK cursor via `gsettings`. Rewriting `Theme.qml`
 triggers Quickshell's file watcher, which reloads the running Control Center
 in place; `ControlCenterContent` keeps the selected section in a
 `PersistentProperties` object (`reloadableId` `controlCenterNavigation`), so
@@ -157,12 +166,20 @@ selection, number and highlighting are synchronized with the diagram, and the
 *Identify* button shows full-screen numbers on each monitor for 2.2 seconds via
 `DisplayIdentifyOverlay`. *Personalization* is backed by
 `PersonalizationService` and `scripts/personalization`: theme cards with
-previews, palette cards with swatches, monospace font list, wallpaper
-thumbnails with an in-window `FolderListModel` import picker and fit modes,
-cursor preview cards and sizes, plus reset to Ash. `PersonalizationPage` never
-runs the backend directly; it only calls service methods. The *System*,
-*Sound*, *Display*, *Network* and *Personalization* pages are working; the
-remaining sections show `PlaceholderPage`.
+style-aware previews, palette cards with swatches, a font list of installed
+monospace families plus the bundled Inter family, wallpaper thumbnails with
+an in-window `FolderListModel` import picker and fit modes, cursor preview
+cards and sizes, plus reset to Ash. `PersonalizationPage` never runs the
+backend directly; it only calls service methods. The *System*, *Sound*,
+*Display*, *Network* and *Personalization* pages are working; the remaining
+sections show `PlaceholderPage`. `shell.qml` uses a transparent
+`FloatingWindow` over a rounded `Theme.windowSurface` backdrop, with a
+per-corner-rounded sidebar, an input mask and blur region when the active
+style enables them, and a thin border overlay; Ash's defaults make this
+visually identical to the original square opaque window. Style-aware
+components cover cards, buttons, toggles, inputs, navigation, modals and
+previews, so the Mac theme's rounded translucent surfaces, pill controls and
+monochrome icons apply across all pages.
 
 ### Waybar calendar
 
@@ -212,6 +229,7 @@ manually, repeat the installation.
 
 ```text
 assets/.local/share/fonts/DepartureMono-Regular.otf
+assets/.local/share/fonts/Inter-{Regular,Medium,SemiBold,Bold}.ttf
   -> stow -> ~/.local/share/fonts/
   -> fc-cache -f
   -> configs/fontconfig/fonts.conf
@@ -222,8 +240,11 @@ Fontconfig prepends the selected family (Departure Mono by default) to the
 start of the list for all patterns, even if the application requested another
 family. Original families remain in the fallback for glyphs missing from the
 selected font. There are no separate GTK font settings: the family comes from
-Fontconfig and the size from system settings. Font switching rewrites the
-family in Fontconfig, Alacritty, Waybar, Fuzzel, nwg-bar, gtklock, mako,
+Fontconfig and the size from system settings. The Mac theme uses Inter 4.1
+(static Regular/Medium/SemiBold/Bold faces, OFL licence in `assets`), an
+SF Pro-style substitute; Personalization lists installed monospace families
+plus the bundled Inter family and the active font. Font switching rewrites
+the family in Fontconfig, Alacritty, Waybar, Fuzzel, nwg-bar, gtklock, mako,
 VSCodium, `Theme.qml` and the Waybar calendar, and validates the family with
 `fc-list`. Long-running Pango/Fontconfig helpers cache `fonts.conf` at process
 start, so font/theme applies restart a running Waybar and mako to load the new
@@ -234,9 +255,10 @@ rule; other open applications still need a restart.
 ```text
 scripts/check
   -> scripts/palette-check
-  -> scripts/personalization validate
+  -> scripts/personalization validate (presets, theme style renders)
   -> TOML/JSON (including palettes/*.toml, themes/*/theme.toml)
-  -> sh/bash/fish + Python AST (including personalization modules)
+  -> sh/bash/fish + Python AST (including personalization modules,
+     personalization_style.py)
   -> make modules/gtklock
   -> make modules/waybar
   -> make clean (trap EXIT)
@@ -264,9 +286,13 @@ dependencies and uses no secrets. Runtime checks (`niri validate`,
 - `control-center/services/` — QML singletons that know about the system; a new
   section gets a service with public properties and methods.
 - `control-center/theme/` — colors from `palette.toml` and shared sizes;
-  `Theme.qml` holds the active palette values and font family and exposes
-  them as writable properties for live updates. Hex values are not duplicated
-  in pages. `radius` and `radiusSmall` are 0 because the Ash theme is square.
+  `Theme.qml` holds the active palette values, font family and writable
+  style tokens (radii, borders, opacity, blur, shadows, spacing, animation,
+  pill controls, monochrome icons) and derives surfaces, `accentSoft`,
+  `hover`, `overlay`, `shadowColor` and `accentText`. Hex values are not
+  duplicated in pages. Ash defaults set `radius`, `radiusSmall` and
+  `windowRadius` to 0 with opaque surfaces and no shadows/blur; non-zero
+  values and translucent surfaces come from theme `[style]` tables.
 - Personalization is a backend CLI/service boundary: pages call
   `PersonalizationService`, which calls `scripts/personalization`; pages do
   not read or rewrite configs. New files under `control-center` require
@@ -278,9 +304,10 @@ dependencies and uses no secrets. Runtime checks (`niri validate`,
 
 ### `assets/`
 
-- Separate stow package for the font, license and wallpapers.
+- Separate stow package for the fonts (Departure Mono and Inter), their
+  licenses and wallpapers.
 - Third-party materials keep their licenses; the repository MIT does not cover
-  them.
+  them. `mac-graphite.png` is original project artwork.
 - Wallpaper paths must not be absolute: use `$HOME`.
 
 ### `modules/`
@@ -355,10 +382,18 @@ dependencies and uses no secrets. Runtime checks (`niri validate`,
   `[colors]` and `[ansi.<slot>]`; the active palette is copied into
   `palette.toml`.
 - Themes are `themes/<id>/theme.toml` with `name`, `description`, `palette`,
-  `font`, `wallpaper`, `cursor`, `cursor_size` and optional `fit`.
+  `font`, `wallpaper`, `cursor`, `cursor_size`, optional `fit` and optional
+  `[style]`. Style keys cover radii, border widths, shadows, blur, opacity,
+  spacing, animations, title size, pill controls, monochrome icons,
+  notification geometry and calendar padding; Ash omits `[style]` so the
+  defaults reproduce the original Ash look. Marker blocks
+  (`BEGIN/END theme-style`) in native configs are rendered from these tokens
+  and the active palette.
 - Adding a built-in preset is data only; `scripts/personalization validate`
-  checks references to built-in palettes and wallpapers without requiring
-  installed fonts or cursors.
+  checks references to built-in palettes and wallpapers, validates style keys
+  and renders every theme style, without requiring installed fonts or
+  cursors. `scripts/personalization_style.py` is in the `scripts/check`
+  Python AST list.
 
 ## Foundation for a distribution
 

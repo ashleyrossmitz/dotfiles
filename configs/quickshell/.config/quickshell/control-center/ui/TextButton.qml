@@ -12,6 +12,10 @@ Text {
     font.pixelSize: 12
     font.underline: mouseArea.containsMouse && root.enabled
 
+    Behavior on color {
+        ColorAnimation { duration: Theme.animationDuration }
+    }
+
     MouseArea {
         id: mouseArea
 

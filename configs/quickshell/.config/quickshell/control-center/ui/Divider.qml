@@ -4,7 +4,7 @@ import "../theme"
 
 Rectangle {
     Layout.fillWidth: true
-    implicitHeight: 1
+    implicitHeight: Math.max(1, Theme.cardBorderWidth)
     color: Theme.border
-    opacity: 0.55
+    opacity: Theme.pillControls ? 0.35 : 0.55
 }

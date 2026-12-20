@@ -30,9 +30,12 @@ A monochrome, keyboard-driven Wayland system: one palette, one font, one reposit
 AshOS is my personal Arch Linux desktop on [niri](https://github.com/YaLTeR/niri),
 a scrollable-tiling Wayland compositor, assembled by hand and kept in this
 repository. Everything shares one machine-readable palette
-([`palette.toml`](palette.toml)) and one global font family (Departure Mono by
-default), so the terminal, bar, launcher, lock screen, notifications and
-editor look like a single surface.
+([`palette.toml`](palette.toml)) and follows the selected font family
+(Departure Mono by default), so the terminal, bar, launcher, lock screen,
+notifications and editor look like a single surface. Ash is the default
+identity: square corners, opaque surfaces and Departure Mono. The built-in
+Mac theme swaps in graphite colors, frosted translucent layers, rounded
+corners, soft shadows, compact accent controls and Inter typography.
 
 Configs are plain files managed with [GNU Stow](https://www.gnu.org/software/stow/):
 they are symlinked into `~`, so any edit you make in your home directory lands
@@ -57,7 +60,7 @@ shell and starts `niri-session` on the first TTY.
 | `mimeapps`   | default applications               | `~/.config/mimeapps.list`                       |
 | `xdg`        | XDG user directories               | `~/.config/user-dirs.*`                         |
 | `git`        | git settings                       | `~/.gitconfig`                                  |
-| `assets`     | font, OFL licence, wallpapers      | `~/.local/share/fonts/`, `~/Pictures/Wallpapers/` |
+| `assets`     | fonts, OFL licences, wallpapers    | `~/.local/share/fonts/`, `~/.local/share/licenses/`, `~/Pictures/Wallpapers/` |
 
 Beyond the configs there are a few custom pieces:
 
@@ -70,14 +73,16 @@ Beyond the configs there are a few custom pieces:
   temporarily changes position, mode, scale and orientation through niri
   IPC, and flashes large numbers on the physical monitors; *Personalization*
   switches complete themes (with previews), shared color palettes (with
-  swatches and names), monospace fonts, wallpapers (thumbnails, an in-window
+  swatches and names), fonts, wallpapers (thumbnails, an in-window
   import picker and five fit modes) and cursor themes and sizes (with rendered
   previews), and resets to the Ash defaults. Custom themes and palettes live
   in `~/.config/ash/themes/` and `~/.config/ash/palettes/`; imported
   wallpapers are copied to `~/.local/share/ash/wallpapers/`; the selected
-  look is saved in `~/.config/ash/personalization.json`. The UI is entirely
-  in English, and all controls follow the square Ash geometry: cards,
-  buttons, toggles, sliders and badges have no rounded corners. Bluetooth,
+  look is saved in `~/.config/ash/personalization.json`. Built-in looks are
+  Ash — square corners, opaque surfaces and Departure Mono — and Mac —
+  frosted translucent graphite layers, rounded corners, soft shadows, compact
+  pill controls, monochrome icons and Inter — both driven by the same style
+  tokens, so every page adapts. The UI is entirely in English. Bluetooth,
   Desktop, Input Devices, Notifications, Applications, Updates and About are
   still placeholders.
 - **gtklock module** (`modules/gtklock`): shows the user name and the current
@@ -217,12 +222,17 @@ standard-library CLI that writes transactional changes into the repository:
 ./scripts/personalization reset              # restore the Ash defaults
 ```
 
-Built-in presets live in `palettes/*.toml` and `themes/*/theme.toml`; user
-presets live in `~/.config/ash/palettes/` and `~/.config/ash/themes/`. A theme
-manifest sets `name`, `description`, `palette`, `font`, `wallpaper`, `cursor`,
-`cursor_size` and optional `fit`. Palette and font changes rewrite every
-tracked config and `Theme.qml` in one transaction; `scripts/palette-check`
-validates the result and all touched files are restored if anything fails.
+Built-in presets live in `palettes/*.toml` and `themes/*/theme.toml` (Ash
+and Mac ship built in); user presets live in `~/.config/ash/palettes/` and
+`~/.config/ash/themes/`. A theme manifest sets `name`, `description`,
+`palette`, `font`, `wallpaper`, `cursor`, `cursor_size`, optional `fit` and
+an optional `[style]` table; Ash omits `[style]` and gets the defaults that
+reproduce the original square, opaque look. Style tokens cover corners,
+borders, shadows, blur, surface/window/terminal/overlay opacity, spacing,
+animations, pill controls and monochrome icons. Palette, font and style
+writes rewrite the marked blocks in every tracked config and `Theme.qml` in
+one transaction; `scripts/palette-check` and style validation check the
+result, and all touched files are restored if anything fails.
 Imported wallpapers are copied to `~/.local/share/ash/wallpapers/`; previews
 for cursor themes are cached as PNGs in `~/.cache/ash/cursors/`. Wallpaper
 startup uses `scripts/personalization wallpaper-start`, and the cursor is
@@ -258,19 +268,30 @@ AUR helper; install `yay` or `paru` first.
 
 The default font is [Departure Mono](https://departuremono.com) 1.500, shipped
 in the `assets` package (OFL licence included), so there is nothing to download.
-It is set explicitly in alacritty, waybar, fuzzel, nwg-bar, gtklock, mako,
-VSCodium and the Control Center theme, and `fontconfig` prepends the selected
-font family (Departure Mono by default) to every pattern for everything else,
-including GTK, Electron and browsers. Original fonts stay as fallbacks for
-missing glyphs (Nerd Font icons, emoji). Switching the font in Personalization
-rewrites these configs and the Fontconfig family and is validated with
-`fc-list`.
+The Mac theme uses [Inter](https://rsms.me/inter/) 4.1 as an SF Pro-style
+substitute: Regular, Medium, SemiBold and Bold static faces are bundled in the
+same package with their OFL licence in
+`assets/.local/share/licenses/Inter/LICENSE.txt`. The selected family is set
+explicitly in alacritty, waybar, fuzzel, nwg-bar, gtklock, mako, VSCodium and
+the Control Center theme, and `fontconfig` prepends it to every pattern for
+everything else, including GTK, Electron and browsers. Original fonts stay as
+fallbacks for missing glyphs (Nerd Font icons, emoji). Switching the font in
+Personalization rewrites these configs and the Fontconfig family and is
+validated with `fc-list`; the Font section lists installed monospace families
+plus the bundled Inter family.
 
-The `Ash` look — warm parchment text and dusty rose accents, Departure Mono,
-the lain wallpaper, the Adwaita cursor, 24 px cursor size and fill fit — is the
-reset target. Palettes are stored as TOML in `palettes/` (Ash in
-`palettes/ash.toml`), and themes in `themes/<name>/theme.toml` (Ash in
-`themes/ash/theme.toml`).
+The `Ash` look — warm parchment text and dusty rose accents, square corners,
+opaque surfaces, Departure Mono, the lain wallpaper, the Adwaita cursor, 24 px
+cursor size and fill fit — is the default and reset target. The built-in `Mac`
+theme (`themes/mac/theme.toml`, palette `palettes/mac.toml`) adds neutral
+graphite surfaces, frosted translucent layers, rounded corners, soft shadows,
+thin borders, compact pill controls, monochrome icons and Inter on the
+`mac-graphite.png` wallpaper. Its `[style]` tokens and the Ash defaults are
+rendered into the configs by `scripts/personalization_style.py`, so switching
+themes updates Waybar, mako, niri, Fuzzel, nwg-bar, gtklock, the Waybar
+calendar, Alacritty, VSCodium and the Control Center together. Palettes are
+stored as TOML in `palettes/` (`ash.toml`, `mac.toml`), and themes in
+`themes/<name>/theme.toml` (`ash`, `mac`).
 
 The VSCodium theme `Ash` is installed by `./modules/ash-theme/install-theme`
 and selected through `workbench.colorTheme`. When the extension is installed,
@@ -284,8 +305,8 @@ palette and theme changes copy the updated theme files into it; after changing
 dotfiles/
 ├── configs/     # application configs (stow packages)
 ├── assets/      # fonts, licences, wallpapers (stow package)
-├── palettes/    # built-in color palettes (ash.toml)
-├── themes/      # built-in theme manifests (<name>/theme.toml)
+├── palettes/    # built-in color palettes (ash.toml, mac.toml)
+├── themes/      # built-in theme manifests (ash, mac)
 ├── modules/     # own extensions: gtklock, waybar calendar, ash-theme
 ├── scripts/     # own utilities: check, palette-check, personalization, ...
 ├── packages/    # package snapshots and installer profiles
@@ -314,5 +335,8 @@ Code and configuration are released under the MIT licence (see
 
 - Departure Mono: SIL OFL 1.1, text in
   `assets/.local/share/licenses/DepartureMono/LICENSE`;
+- Inter: SIL OFL 1.1, text in
+  `assets/.local/share/licenses/Inter/LICENSE.txt`;
 - the wallpaper `assets/Pictures/Wallpapers/lain-wallpaper.png`: under its
-  copyright holder's terms.
+  copyright holder's terms. The `mac-graphite.png` wallpaper is original
+  artwork created for this repository.

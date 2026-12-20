@@ -7,7 +7,7 @@ import "../services"
 Rectangle {
     id: root
 
-    color: Theme.bg
+    color: "transparent"
 
     PersistentProperties {
         id: navigationState

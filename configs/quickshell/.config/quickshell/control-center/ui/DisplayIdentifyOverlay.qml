@@ -38,7 +38,7 @@ Variants {
                 left: true
                 right: true
             }
-            color: Theme.bg
+            color: Theme.windowSurface
             exclusionMode: ExclusionMode.Ignore
             aboveWindows: true
             focusable: false

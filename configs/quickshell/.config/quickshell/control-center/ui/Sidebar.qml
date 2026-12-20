@@ -9,22 +9,26 @@ Rectangle {
     property int currentIndex: 0
     signal sectionSelected(int index)
 
-    implicitWidth: 268
-    color: Theme.bgAlt
+    implicitWidth: Theme.sidebarWidth
+    color: Theme.altSurface
+    topLeftRadius: Theme.windowRadius
+    bottomLeftRadius: Theme.windowRadius
+    topRightRadius: 0
+    bottomRightRadius: 0
 
     Rectangle {
         anchors.top: parent.top
         anchors.bottom: parent.bottom
         anchors.right: parent.right
-        width: 1
+        width: Theme.cardBorderWidth
         color: Theme.border
-        opacity: 0.55
+        opacity: Theme.pillControls ? 0.4 : 0.55
     }
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: 16
-        spacing: 6
+        anchors.margins: Theme.cardPadding - 2
+        spacing: Theme.pillControls ? 8 : 6
 
         RowLayout {
             Layout.fillWidth: true
@@ -39,7 +43,7 @@ Rectangle {
                 Text {
                     anchors.centerIn: parent
                     text: "A"
-                    color: Theme.bg
+                    color: Theme.accentText
                     font.family: Theme.fontFamily
                     font.pixelSize: 18
                     font.weight: Font.Bold
@@ -67,7 +71,7 @@ Rectangle {
             }
         }
 
-        Item { Layout.preferredHeight: 6 }
+        Item { Layout.preferredHeight: Theme.pillControls ? 8 : 6 }
 
         Text {
             text: "SETTINGS"
@@ -93,9 +97,9 @@ Rectangle {
 
         Rectangle {
             Layout.fillWidth: true
-            implicitHeight: 1
+            implicitHeight: Math.max(1, Theme.cardBorderWidth)
             color: Theme.border
-            opacity: 0.55
+            opacity: Theme.pillControls ? 0.4 : 0.55
         }
 
         Text {

@@ -27,7 +27,7 @@ RowLayout {
     Item {
         id: track
 
-        readonly property int handleSize: 14
+        readonly property int handleSize: Theme.pillControls ? 16 : 14
         readonly property real position: Math.max(0, Math.min(1, root.value / 100))
 
         Layout.fillWidth: true
@@ -37,14 +37,14 @@ RowLayout {
         Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width
-            height: 4
-            radius: 0
-            color: Theme.bgRaised
+            height: Theme.pillControls ? 6 : 4
+            radius: Theme.pillControls ? height / 2 : 0
+            color: Theme.raisedSurface
 
             Rectangle {
                 width: parent.width * track.position
                 height: parent.height
-                radius: 0
+                radius: Theme.pillControls ? height / 2 : 0
                 color: root.muted ? Theme.fgSubtle : Theme.accent
             }
         }
@@ -52,11 +52,11 @@ RowLayout {
         Rectangle {
             width: track.handleSize
             height: track.handleSize
-            radius: 0
+            radius: Theme.pillControls ? width / 2 : 0
             x: track.position * (track.width - width)
             anchors.verticalCenter: parent.verticalCenter
             color: root.muted ? Theme.fgSubtle : Theme.fg
-            border.width: 1
+            border.width: Theme.controlBorderWidth
             border.color: mouseArea.pressed || mouseArea.containsMouse ? Theme.accent : Theme.border
         }
 

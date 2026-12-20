@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Wayland
 import "theme"
 import "ui"
 
@@ -11,11 +12,41 @@ ShellRoot {
         implicitWidth: 1120
         implicitHeight: 760
         minimumSize: Qt.size(900, 720)
-        color: Theme.bg
+        color: "transparent"
+        mask: Theme.windowRadius > 0 ? windowMask : null
         visible: true
 
-        ControlCenterContent {
+        BackgroundEffect.blurRegion: Region {
+            item: Theme.blurEnabled ? window.contentItem : null
+            radius: Theme.windowRadius
+        }
+
+        Rectangle {
+            id: backdrop
+
             anchors.fill: parent
+            radius: Theme.windowRadius
+            color: Theme.windowSurface
+
+            ControlCenterContent {
+                anchors.fill: parent
+            }
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            radius: Theme.windowRadius
+            color: "transparent"
+            border.width: Theme.windowRadius > 0 ? Theme.cardBorderWidth : 0
+            border.color: Theme.border
+            z: 1000
+        }
+
+        Region {
+            id: windowMask
+
+            item: backdrop
+            radius: Theme.windowRadius
         }
     }
 

@@ -8,14 +8,14 @@ ColumnLayout {
     property string title: ""
     property string subtitle: ""
 
-    spacing: 4
+    spacing: Theme.pillControls ? 6 : 4
     Layout.fillWidth: true
 
     Text {
         text: root.title
         color: Theme.fg
         font.family: Theme.fontFamily
-        font.pixelSize: 28
+        font.pixelSize: Theme.titleSize
         font.weight: Font.DemiBold
         Layout.fillWidth: true
         wrapMode: Text.NoWrap

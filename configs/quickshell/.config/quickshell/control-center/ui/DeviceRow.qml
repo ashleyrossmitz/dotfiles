@@ -9,13 +9,17 @@ Item {
     property bool active: false
     signal clicked()
 
-    implicitHeight: 52
+    implicitHeight: Theme.pillControls ? 56 : 52
     Layout.fillWidth: true
 
     Rectangle {
         anchors.fill: parent
         radius: Theme.radiusSmall
         color: mouseArea.containsMouse ? Theme.hover : "transparent"
+
+        Behavior on color {
+            ColorAnimation { duration: Theme.animationDuration }
+        }
     }
 
     RowLayout {
@@ -27,9 +31,9 @@ Item {
         Rectangle {
             implicitWidth: 14
             implicitHeight: 14
-            radius: 0
+            radius: Theme.pillControls ? width / 2 : 0
             color: "transparent"
-            border.width: 1
+            border.width: Theme.controlBorderWidth
             border.color: root.active ? Theme.accent : Theme.fgSubtle
             Layout.alignment: Qt.AlignVCenter
 
@@ -37,7 +41,7 @@ Item {
                 anchors.centerIn: parent
                 width: 6
                 height: 6
-                radius: 0
+                radius: Theme.pillControls ? width / 2 : 0
                 color: Theme.accent
                 visible: root.active
             }

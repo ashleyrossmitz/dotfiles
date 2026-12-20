@@ -19,13 +19,17 @@ Item {
     readonly property bool interactive: root.network !== null
         && NetworkService.supportsManualConnect(root.network)
 
-    implicitHeight: 58
+    implicitHeight: Theme.rowHeight + 14
     Layout.fillWidth: true
 
     Rectangle {
         anchors.fill: parent
         radius: Theme.radiusSmall
         color: root.interactive && mouseArea.containsMouse ? Theme.hover : "transparent"
+
+        Behavior on color {
+            ColorAnimation { duration: Theme.animationDuration }
+        }
     }
 
     MouseArea {
@@ -45,7 +49,7 @@ Item {
         spacing: 14
 
         Item {
-            implicitWidth: 22
+            implicitWidth: Theme.pillControls ? 26 : 22
             implicitHeight: 20
             Layout.alignment: Qt.AlignVCenter
 
@@ -59,12 +63,12 @@ Item {
                     Rectangle {
                         required property int index
 
-                        width: 4
+                        width: Theme.pillControls ? 5 : 4
                         height: 6 + index * 4
-                        radius: 0
+                        radius: Theme.pillControls ? width / 2 : 0
                         color: index < root.level
                             ? (root.connected ? Theme.accent : Theme.fgMuted)
-                            : Theme.bgRaised
+                            : Theme.raisedSurface
                     }
                 }
             }

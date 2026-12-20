@@ -386,10 +386,18 @@ def replace_mako(text: str, palette: dict) -> str:
             if token is not None:
                 value = colors[token]
                 rest = match.group(3)
+                alpha_match = re.search(
+                    r"#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?", rest
+                )
+                alpha = (
+                    alpha_match.group(1)
+                    if alpha_match is not None and alpha_match.group(1)
+                    else ""
+                )
                 if match.group(2) == "progress-color" and rest.startswith("over "):
-                    line = match.group(1) + "over " + value
+                    line = match.group(1) + "over " + value + alpha
                 else:
-                    line = match.group(1) + value
+                    line = match.group(1) + value + alpha
         result.append(line)
 
     return "\n".join(result) + ("\n" if text.endswith("\n") else "")

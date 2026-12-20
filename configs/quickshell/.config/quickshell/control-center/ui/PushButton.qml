@@ -11,16 +11,16 @@ Rectangle {
 
     implicitWidth: label.implicitWidth + 30
     implicitHeight: 32
-    radius: Theme.radiusSmall
-    color: !root.enabled ? Theme.bgRaised
+    radius: Theme.pillControls ? height / 2 : Theme.radiusSmall
+    color: !root.enabled ? Theme.raisedSurface
         : root.primary ? (mouseArea.containsMouse ? Qt.lighter(Theme.accent, 1.1) : Theme.accent)
-        : (mouseArea.containsMouse ? Theme.bgRaised : "transparent")
-    border.width: 1
+        : (mouseArea.containsMouse ? Theme.raisedSurface : "transparent")
+    border.width: Theme.controlBorderWidth
     border.color: !root.enabled ? Theme.border
         : root.primary ? Theme.accent : Theme.border
 
     Behavior on color {
-        ColorAnimation { duration: 120 }
+        ColorAnimation { duration: Theme.animationDuration }
     }
 
     Text {
@@ -29,7 +29,7 @@ Rectangle {
         anchors.centerIn: parent
         text: root.text
         color: !root.enabled ? Theme.fgSubtle
-            : root.primary ? Theme.bg : Theme.fg
+            : root.primary ? Theme.accentText : Theme.fg
         font.family: Theme.fontFamily
         font.pixelSize: 12
         font.weight: root.primary ? Font.DemiBold : Font.Normal

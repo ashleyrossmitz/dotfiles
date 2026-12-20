@@ -1,6 +1,6 @@
 # Roadmap
 
-Updated: 2026-12-18
+Updated: 2026-12-20
 
 ## Done
 
@@ -55,6 +55,16 @@ Updated: 2026-12-18
   hot reload triggered by Personalization changes via `PersistentProperties`,
   so applying any theme/palette/font stays on Personalization. Verified in a
   QML reload harness.
+- [x] 2026-12-20: built-in Mac theme plus reusable style-token system
+  (`scripts/personalization_style.py`, style markers in configs and
+  `Theme.qml`, style-aware components and per-theme previews, rounded
+  translucent window/sidebar/picker, pill controls, monochrome icon path,
+  shadows/blur, overlay token default 0.55). Bundled OFL Inter 4.1 static
+  weights as the SF Pro-style Mac typeface; font picker includes bundled
+  Inter. Ash defaults reproduce the original square opaque look exactly.
+  Verified live: Mac theme apply, font/palette switches, reset round trip
+  byte-identical, helper reloads, QML hot reload, GTK CSS/calendar C/builds
+  and style validation.
 
 ## In progress
 
@@ -89,8 +99,8 @@ Updated: 2026-12-18
    themes on suitable hardware.
 
 5. **Extend personalization presets.** Add built-in themes/palettes as data
-   under `themes/` and `palettes/`; consider per-monitor wallpapers or
-   scheduled theme switching only if asked.
+   under `themes/` and `palettes/` when asked; consider per-monitor wallpapers
+   or scheduled theme switching only if asked.
 
 ## Path to an OS/distribution
 

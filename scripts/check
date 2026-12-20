@@ -88,6 +88,7 @@ files = (
     "scripts/personalization_lib.py",
     "scripts/personalization_palette.py",
     "scripts/personalization_cursor.py",
+    "scripts/personalization_style.py",
 )
 for name in files:
     try:

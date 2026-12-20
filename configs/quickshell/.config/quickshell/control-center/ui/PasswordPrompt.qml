@@ -10,11 +10,11 @@ Rectangle {
     signal submitted(string password)
     signal cancelled()
 
-    implicitHeight: body.implicitHeight + 24
+    implicitHeight: body.implicitHeight + (Theme.pillControls ? 28 : 24)
     Layout.fillWidth: true
-    color: Theme.bgRaised
+    color: Theme.raisedSurface
     radius: Theme.radiusSmall
-    border.width: 1
+    border.width: Theme.cardBorderWidth
     border.color: Theme.border
 
     function submit() {
@@ -33,7 +33,7 @@ Rectangle {
         id: body
 
         anchors.fill: parent
-        anchors.margins: 12
+        anchors.margins: Theme.pillControls ? 14 : 12
         spacing: 10
 
         Text {
@@ -53,7 +53,7 @@ Rectangle {
             color: Theme.fg
             placeholderTextColor: Theme.fgSubtle
             selectionColor: Theme.accent
-            selectedTextColor: Theme.bg
+            selectedTextColor: Theme.accentText
             font.family: Theme.fontFamily
             font.pixelSize: 12
             leftPadding: 10
@@ -61,13 +61,13 @@ Rectangle {
             topPadding: 6
             bottomPadding: 6
             Layout.fillWidth: true
-            Layout.preferredHeight: 34
+            Layout.preferredHeight: Theme.rowHeight - 10
             onAccepted: root.submit()
 
             background: Rectangle {
-                color: Theme.bg
+                color: Theme.insetSurface
                 radius: Theme.radiusSmall
-                border.width: 1
+                border.width: Theme.controlBorderWidth
                 border.color: field.activeFocus ? Theme.accent : Theme.border
             }
         }

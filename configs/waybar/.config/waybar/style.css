@@ -166,3 +166,6 @@ tooltip label {
 	/* on open, the text moves up before the slider appears */
 	transition: margin-top 120ms ease-out, margin-bottom 120ms ease-out;
 }
+
+/* BEGIN theme-style */
+/* END theme-style */

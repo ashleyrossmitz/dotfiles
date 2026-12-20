@@ -10,22 +10,30 @@ Rectangle {
 
     implicitWidth: 42
     implicitHeight: 22
-    radius: 0
-    color: root.checked ? Theme.accent : Theme.bgRaised
-    border.width: 1
+    radius: Theme.pillControls ? height / 2 : 0
+    color: root.checked ? Theme.accent : Theme.raisedSurface
+    border.width: Theme.controlBorderWidth
     border.color: root.checked ? Theme.accent : Theme.border
     opacity: root.enabled ? 1 : 0.45
+
+    Behavior on color {
+        ColorAnimation { duration: Theme.animationDuration }
+    }
+
+    Behavior on border.color {
+        ColorAnimation { duration: Theme.animationDuration }
+    }
 
     Rectangle {
         width: 16
         height: 16
-        radius: 0
-        y: 3
-        x: root.checked ? root.width - width - 3 : 3
-        color: root.checked ? Theme.bg : Theme.fgMuted
+        radius: Theme.pillControls ? width / 2 : 0
+        y: (root.height - height) / 2
+        x: root.checked ? root.width - width - y : y
+        color: root.checked ? Theme.accentText : Theme.fgMuted
 
         Behavior on x {
-            NumberAnimation { duration: 120 }
+            NumberAnimation { duration: Theme.animationDuration }
         }
     }
 

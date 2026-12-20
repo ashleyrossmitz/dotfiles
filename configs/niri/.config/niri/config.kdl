@@ -32,18 +32,24 @@ prefer-no-csd
 include optional=true "~/.config/ash/cursor.kdl"
 
 layout {
+    // BEGIN theme-style:layout
+    // END theme-style:layout
     focus-ring {
+        // BEGIN theme-style:focus-ring
         width 2
+        // END theme-style:focus-ring
         active-color "#d4857a"
         inactive-color "#2a1d33"
     }
 }
 
 animations {
+    // BEGIN theme-style:animations
     window-open {
         duration-ms 300
         curve "ease-out-cubic"
     }
+    // END theme-style:animations
 }
 
 // ====================
@@ -62,6 +68,9 @@ hotkey-overlay {
 // WINDOW RULES
 // ====================
 
+// BEGIN theme-style:window-rules
+// END theme-style:window-rules
+
 // WezTerm sends an incorrect initial configure; an empty width works around it.
 window-rule {
     match app-id=r#"^org\.wezfurlong\.wezterm$"#
@@ -73,6 +82,13 @@ window-rule {
     match app-id=r#"firefox$"# title="^Picture-in-Picture$"
     open-floating true
 }
+
+// ====================
+// LAYER RULES
+// ====================
+
+// BEGIN theme-style:layer-rules
+// END theme-style:layer-rules
 
 // ====================
 // KEYBINDINGS

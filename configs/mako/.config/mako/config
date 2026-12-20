@@ -1,8 +1,15 @@
 font=Departure Mono 11
-background-color=#1c171d
 text-color=#e6dcb4
 border-color=#5c3d6b
 progress-color=over #d4857a
+# BEGIN theme-style
+background-color=#1c171d
+border-size=2
+border-radius=0
+padding=5
+margin=10
+outer-margin=0
+# END theme-style
 
 [urgency=low]
 text-color=#a3ad95

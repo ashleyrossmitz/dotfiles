@@ -14,7 +14,7 @@ ColumnLayout {
     signal outputSelected(string name)
 
     Layout.fillWidth: true
-    spacing: 18
+    spacing: Theme.sectionSpacing
 
     readonly property var bounds: {
         const list = root.outputs || [];
@@ -209,8 +209,8 @@ ColumnLayout {
             Layout.preferredHeight: 260
             implicitHeight: 260
             radius: Theme.radiusSmall
-            color: Theme.bgAlt
-            border.width: 1
+            color: Theme.altSurface
+            border.width: Theme.cardBorderWidth
             border.color: Theme.border
             clip: true
 
@@ -230,9 +230,11 @@ ColumnLayout {
                     y: root.canvasY(monitor.modelData.name)
                     width: Math.max(40, monitor.modelData.width * root.pixelScale)
                     height: Math.max(30, monitor.modelData.height * root.pixelScale)
-                    radius: 0
-                    color: Theme.bgRaised
-                    border.width: monitor.selected ? 2 : 1
+                    radius: Theme.radiusSmall
+                    color: Theme.raisedSurface
+                    border.width: monitor.selected
+                        ? Math.max(Theme.borderWidth, Theme.cardBorderWidth)
+                        : Theme.cardBorderWidth
                     border.color: monitor.selected ? Theme.accent : Theme.border
                     clip: true
                     z: monitorMouse.pressed ? 3 : monitor.selected ? 2 : 1
@@ -244,7 +246,7 @@ ColumnLayout {
                         opacity: monitor.hovered ? 1 : 0
 
                         Behavior on opacity {
-                            NumberAnimation { duration: 120 }
+                            NumberAnimation { duration: Theme.animationDuration }
                         }
                     }
 
@@ -257,15 +259,15 @@ ColumnLayout {
                         anchors.margins: 8
                         width: 22
                         height: 22
-                        radius: 0
-                        color: monitor.selected ? Theme.accent : Theme.bg
-                        border.width: 1
+                        radius: Theme.pillControls ? height / 2 : 0
+                        color: monitor.selected ? Theme.accent : Theme.insetSurface
+                        border.width: Theme.controlBorderWidth
                         border.color: monitor.selected ? Theme.accent : Theme.border
 
                         Text {
                             anchors.centerIn: parent
                             text: monitor.index + 1
-                            color: monitor.selected ? Theme.bg : Theme.fg
+                            color: monitor.selected ? Theme.accentText : Theme.fg
                             font.family: Theme.fontFamily
                             font.pixelSize: 11
                             font.weight: Font.DemiBold
@@ -305,12 +307,14 @@ ColumnLayout {
                     Rectangle {
                         anchors.fill: parent
                         radius: monitor.radius
-                        color: Theme.bg
+                        color: Theme.insetSurface
                         opacity: DisplayService.identifying ? 0.9 : 0
                         visible: opacity > 0
 
                         Behavior on opacity {
-                            NumberAnimation { duration: 150 }
+                            NumberAnimation {
+                                duration: Math.round(Theme.animationDuration * 1.25)
+                            }
                         }
                     }
 
@@ -325,7 +329,9 @@ ColumnLayout {
                         visible: opacity > 0
 
                         Behavior on opacity {
-                            NumberAnimation { duration: 150 }
+                            NumberAnimation {
+                                duration: Math.round(Theme.animationDuration * 1.25)
+                            }
                         }
                     }
 

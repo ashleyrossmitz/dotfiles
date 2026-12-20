@@ -47,7 +47,7 @@ Item {
         return tokens.map(function(entry) {
             return {
                 label: entry[0],
-                value: source[entry[1]] || "#000000"
+                value: source[entry[1]] || Theme.bg
             };
         });
     }
@@ -72,7 +72,7 @@ Item {
             x: Theme.pagePadding
             y: Theme.pagePadding
             width: scroll.width - Theme.pagePadding * 2
-            spacing: 18
+            spacing: Theme.sectionSpacing
 
             PageHeader {
                 title: "Personalization"
@@ -173,20 +173,25 @@ Item {
                                 width: 372
                                 height: 218
                                 radius: Theme.radiusSmall
-                                color: themeMouse.containsMouse ? Theme.bgRaised : Theme.bg
-                                border.width: 1
+                                color: themeMouse.containsMouse ? Theme.raisedSurface : Theme.insetSurface
+                                border.width: Theme.cardBorderWidth
                                 border.color: themeCard.active ? Theme.accent
                                     : themeMouse.containsMouse ? Theme.fgSubtle : Theme.border
 
+                                Behavior on color {
+                                    ColorAnimation { duration: Theme.animationDuration }
+                                }
+
                                 ColumnLayout {
                                     anchors.fill: parent
-                                    anchors.margins: 10
+                                    anchors.margins: Theme.pillControls ? 12 : 10
                                     spacing: 6
 
                                     ThemePreview {
                                         Layout.fillWidth: true
                                         Layout.preferredHeight: 124
                                         colors: themeCard.modelData.colors || ({})
+                                        style: themeCard.modelData.style || ({})
                                         fontFamily: themeCard.modelData.font || ""
                                         active: themeCard.active
                                     }
@@ -297,14 +302,18 @@ Item {
                                 width: 372
                                 height: 140
                                 radius: Theme.radiusSmall
-                                color: paletteMouse.containsMouse ? Theme.bgRaised : Theme.bg
-                                border.width: 1
+                                color: paletteMouse.containsMouse ? Theme.raisedSurface : Theme.insetSurface
+                                border.width: Theme.cardBorderWidth
                                 border.color: paletteCard.active ? Theme.accent
                                     : paletteMouse.containsMouse ? Theme.fgSubtle : Theme.border
 
+                                Behavior on color {
+                                    ColorAnimation { duration: Theme.animationDuration }
+                                }
+
                                 ColumnLayout {
                                     anchors.fill: parent
-                                    anchors.margins: 10
+                                    anchors.margins: Theme.pillControls ? 12 : 10
                                     spacing: 6
 
                                     RowLayout {
@@ -370,8 +379,9 @@ Item {
                                                 Rectangle {
                                                     Layout.preferredWidth: 42
                                                     Layout.preferredHeight: 22
+                                                    radius: Theme.pillControls ? 4 : 0
                                                     color: modelData.value
-                                                    border.width: 1
+                                                    border.width: Theme.cardBorderWidth
                                                     border.color: Theme.border
                                                 }
 
@@ -429,7 +439,7 @@ Item {
             SettingsCard {
                 visible: root.ready
                 title: "Font"
-                description: "One monospace family for the Control Center, terminal, bar, launcher, notifications and editor."
+                description: "One font family for the Control Center, terminal, bar, launcher, notifications and editor."
 
                 ColumnLayout {
                     Layout.fillWidth: true
@@ -438,10 +448,10 @@ Item {
 
                     Rectangle {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: 62
+                        Layout.preferredHeight: Theme.rowHeight + 18
                         radius: Theme.radiusSmall
-                        color: Theme.bg
-                        border.width: 1
+                        color: Theme.insetSurface
+                        border.width: Theme.cardBorderWidth
                         border.color: Theme.border
 
                         ColumnLayout {
@@ -483,7 +493,7 @@ Item {
 
                     Text {
                         visible: PersonalizationService.fonts.length === 0
-                        text: "No monospace fonts found."
+                        text: "No fonts found."
                         color: Theme.fgSubtle
                         font.family: Theme.fontFamily
                         font.pixelSize: 11
@@ -491,7 +501,7 @@ Item {
                     }
 
                     Text {
-                        text: "Monospace families installed on the system. Fontconfig uses the selected family as the global default. Waybar and notifications refresh automatically; restart other open applications to refresh their interface."
+                        text: "Monospace families installed on the system and the bundled Inter family. Fontconfig uses the selected family as the global default. Waybar and notifications refresh automatically; restart other open applications to refresh their interface."
                         color: Theme.fgSubtle
                         font.family: Theme.fontFamily
                         font.pixelSize: 10
@@ -532,11 +542,15 @@ Item {
                                 width: 250
                                 height: 186
                                 radius: Theme.radiusSmall
-                                color: Theme.bg
-                                border.width: 1
+                                color: Theme.insetSurface
+                                border.width: Theme.cardBorderWidth
                                 border.color: wallpaperCard.active ? Theme.accent
                                     : wallpaperMouse.containsMouse ? Theme.fgSubtle : Theme.border
                                 clip: true
+
+                                Behavior on color {
+                                    ColorAnimation { duration: Theme.animationDuration }
+                                }
 
                                 Rectangle {
                                     id: wallpaperPreview
@@ -545,7 +559,7 @@ Item {
                                     anchors.left: parent.left
                                     anchors.right: parent.right
                                     height: 140
-                                    color: Theme.bgAlt
+                                    color: Theme.altSurface
                                     clip: true
 
                                     Image {
@@ -562,9 +576,11 @@ Item {
                                         visible: wallpaperCard.active
                                         anchors.top: parent.top
                                         anchors.right: parent.right
-                                        anchors.margins: 8
+                                        anchors.topMargin: Theme.pillControls ? 10 : 8
+                                        anchors.rightMargin: Theme.pillControls ? 10 : 8
                                         width: activeLabel.implicitWidth + 12
                                         height: 18
+                                        radius: Theme.pillControls ? height / 2 : 0
                                         color: Theme.accent
 
                                         Text {
@@ -572,7 +588,7 @@ Item {
 
                                             anchors.centerIn: parent
                                             text: "ACTIVE"
-                                            color: Theme.bg
+                                            color: Theme.accentText
                                             font.family: Theme.fontFamily
                                             font.pixelSize: 8
                                             font.weight: Font.DemiBold
@@ -731,10 +747,14 @@ Item {
                                 width: 250
                                 height: 166
                                 radius: Theme.radiusSmall
-                                color: cursorMouse.containsMouse ? Theme.bgRaised : Theme.bg
-                                border.width: 1
+                                color: cursorMouse.containsMouse ? Theme.raisedSurface : Theme.insetSurface
+                                border.width: Theme.cardBorderWidth
                                 border.color: cursorCard.active ? Theme.accent
                                     : cursorMouse.containsMouse ? Theme.fgSubtle : Theme.border
+
+                                Behavior on color {
+                                    ColorAnimation { duration: Theme.animationDuration }
+                                }
 
                                 Rectangle {
                                     anchors.horizontalCenter: parent.horizontalCenter
@@ -742,9 +762,11 @@ Item {
                                     anchors.topMargin: 12
                                     width: 98
                                     height: 98
-                                    color: Theme.bgAlt
-                                    border.width: 1
+                                    radius: Theme.radiusSmall
+                                    color: Theme.altSurface
+                                    border.width: Theme.cardBorderWidth
                                     border.color: Theme.border
+                                    clip: true
 
                                     Image {
                                         anchors.fill: parent

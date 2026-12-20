@@ -6,6 +6,7 @@ Rectangle {
     id: root
 
     property var colors: ({})
+    property var style: ({})
     property string fontFamily: ""
     property bool active: false
 
@@ -20,12 +21,33 @@ Rectangle {
     readonly property string previewFont: root.fontFamily !== ""
         ? root.fontFamily : Theme.fontFamily
 
+    readonly property real previewWindowOpacity: root.style.windowOpacity !== undefined
+        ? root.style.windowOpacity : Theme.windowOpacity
+    readonly property real previewSurfaceOpacity: root.style.surfaceOpacity !== undefined
+        ? root.style.surfaceOpacity : Theme.surfaceOpacity
+    readonly property int previewWindowRadius: root.style.windowRadius !== undefined
+        ? root.style.windowRadius : Theme.windowRadius
+    readonly property int previewRadius: root.style.radiusSmall !== undefined
+        ? root.style.radiusSmall : Theme.radiusSmall
+    readonly property int previewCardRadius: root.style.radius !== undefined
+        ? root.style.radius : Theme.radius
+    readonly property int previewCardBorder: root.style.cardBorderWidth !== undefined
+        ? root.style.cardBorderWidth : Theme.cardBorderWidth
+    readonly property int previewControlBorder: root.style.controlBorderWidth !== undefined
+        ? root.style.controlBorderWidth : Theme.controlBorderWidth
+    readonly property bool previewPill: root.style.pillControls !== undefined
+        ? root.style.pillControls : Theme.pillControls
+
+    function withAlpha(color, alpha) {
+        return Qt.rgba(color.r, color.g, color.b, alpha);
+    }
+
     implicitWidth: 216
     implicitHeight: 124
-    radius: Theme.radiusSmall
-    color: root.paletteBg
-    border.width: 1
-    border.color: root.active ? Theme.accent : root.paletteBorder
+    radius: root.previewWindowRadius
+    color: root.withAlpha(root.paletteBg, root.previewWindowOpacity)
+    border.width: Math.max(1, root.previewCardBorder)
+    border.color: root.active ? root.paletteAccent : root.paletteBorder
     clip: true
 
     Rectangle {
@@ -34,14 +56,14 @@ Rectangle {
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
-        height: 18
-        color: root.paletteBgAlt
+        height: root.previewPill ? 20 : 18
+        color: root.withAlpha(root.paletteBgAlt, root.previewSurfaceOpacity)
 
         Rectangle {
             anchors.right: parent.right
             anchors.top: parent.top
             anchors.bottom: parent.bottom
-            width: 1
+            width: root.previewCardBorder
             color: root.paletteBorder
             opacity: 0.7
         }
@@ -60,6 +82,7 @@ Rectangle {
 
                     width: 5
                     height: 5
+                    radius: root.previewPill ? width / 2 : 0
                     color: index === 0 ? root.paletteAccent : root.paletteFgSubtle
                 }
             }
@@ -80,22 +103,22 @@ Rectangle {
         anchors.left: parent.left
         anchors.top: topBar.bottom
         anchors.bottom: parent.bottom
-        width: 48
-        color: root.paletteBgAlt
+        width: root.previewPill ? 52 : 48
+        color: root.withAlpha(root.paletteBgAlt, root.previewSurfaceOpacity)
 
         Rectangle {
             anchors.right: parent.right
             anchors.top: parent.top
             anchors.bottom: parent.bottom
-            width: 1
+            width: root.previewCardBorder
             color: root.paletteBorder
             opacity: 0.6
         }
 
         Column {
-            x: 8
-            y: 10
-            spacing: 6
+            x: root.previewPill ? 10 : 8
+            y: root.previewPill ? 11 : 10
+            spacing: root.previewPill ? 7 : 6
 
             Repeater {
                 model: 4
@@ -103,8 +126,9 @@ Rectangle {
                 Rectangle {
                     required property int index
 
-                    width: 28
-                    height: 4
+                    width: root.previewPill ? 32 : 28
+                    height: root.previewPill ? 5 : 4
+                    radius: root.previewPill ? height / 2 : 0
                     color: index === 0 ? root.paletteAccent : root.paletteBorder
                     opacity: index === 0 ? 1 : 0.75
                 }
@@ -114,31 +138,33 @@ Rectangle {
 
     Column {
         anchors.left: sidebar.right
-        anchors.leftMargin: 10
+        anchors.leftMargin: root.previewPill ? 12 : 10
         anchors.right: parent.right
-        anchors.rightMargin: 10
+        anchors.rightMargin: root.previewPill ? 12 : 10
         anchors.top: topBar.bottom
-        anchors.topMargin: 9
-        spacing: 5
+        anchors.topMargin: root.previewPill ? 11 : 9
+        spacing: root.previewPill ? 6 : 5
 
         Text {
             text: "Personalization"
             color: root.paletteFg
             font.family: root.previewFont
-            font.pixelSize: 9
+            font.pixelSize: root.previewPill ? 10 : 9
             font.weight: Font.DemiBold
         }
 
         Rectangle {
             width: parent.width
-            height: 3
+            height: root.previewPill ? 4 : 3
+            radius: root.previewPill ? height / 2 : 0
             color: root.paletteFgMuted
             opacity: 0.7
         }
 
         Rectangle {
             width: parent.width * 0.72
-            height: 3
+            height: root.previewPill ? 4 : 3
+            radius: root.previewPill ? height / 2 : 0
             color: root.paletteFgSubtle
         }
 
@@ -147,59 +173,67 @@ Rectangle {
 
             Rectangle {
                 width: 54
-                height: 15
+                height: root.previewPill ? 17 : 15
+                radius: root.previewPill ? height / 2 : 0
                 color: root.paletteAccent
             }
 
             Rectangle {
                 width: 54
-                height: 15
+                height: root.previewPill ? 17 : 15
+                radius: root.previewPill ? height / 2 : 0
                 color: "transparent"
-                border.width: 1
+                border.width: root.previewControlBorder
                 border.color: root.paletteBorder
             }
         }
 
         Rectangle {
             width: parent.width
-            height: 23
-            color: root.paletteBgCard
-            border.width: 1
+            height: root.previewPill ? 26 : 23
+            radius: root.previewCardRadius
+            color: root.withAlpha(root.paletteBgCard, root.previewSurfaceOpacity)
+            border.width: root.previewCardBorder
             border.color: root.paletteBorder
 
             Row {
                 anchors.left: parent.left
-                anchors.leftMargin: 6
+                anchors.leftMargin: root.previewPill ? 8 : 6
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: 4
+                spacing: root.previewPill ? 5 : 4
 
                 Rectangle {
-                    width: 12
-                    height: 12
+                    width: root.previewPill ? 13 : 12
+                    height: root.previewPill ? 13 : 12
+                    radius: root.previewPill ? 3 : 0
                     color: root.paletteBg
-                    border.width: 1
+                    border.width: root.previewControlBorder
                     border.color: root.paletteBorder
                 }
                 Rectangle {
-                    width: 12
-                    height: 12
+                    width: root.previewPill ? 13 : 12
+                    height: root.previewPill ? 13 : 12
+                    radius: root.previewPill ? 3 : 0
                     color: root.paletteBgAlt
-                    border.width: 1
+                    border.width: root.previewControlBorder
                     border.color: root.paletteBorder
                 }
                 Rectangle {
-                    width: 12
-                    height: 12
+                    width: root.previewPill ? 13 : 12
+                    height: root.previewPill ? 13 : 12
+                    radius: root.previewPill ? 3 : 0
                     color: root.paletteFg
                 }
                 Rectangle {
-                    width: 12
-                    height: 12
+                    width: root.previewPill ? 13 : 12
+                    height: root.previewPill ? 13 : 12
+                    radius: root.previewPill ? 3 : 0
                     color: root.paletteAccent
                 }
                 Rectangle {
-                    width: 12
-                    height: 12
+                    width: root.previewPill ? 13 : 12
+                    height: root.previewPill ? 13 : 12
+                    radius: root.previewPill ? 3 : 0
                     color: root.paletteBorder
                 }
             }

@@ -1,1 +1,3 @@
 configs/fish/.config/fish/fish_variables
+__pycache__/
+*.pyc

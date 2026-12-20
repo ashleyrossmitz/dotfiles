@@ -22,6 +22,7 @@ from xml.sax.saxutils import escape as xml_escape
 
 import personalization_cursor
 import personalization_palette as pp
+import personalization_style as ps
 
 ROOT = pp.ROOT
 CONFIG_DIR = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "ash"
@@ -46,6 +47,7 @@ FIT_MODES = {
     "tile": "Tile",
 }
 CURSOR_SIZE_PRESETS = (24, 32, 48)
+BUNDLED_FONT_FAMILIES = ("Inter",)
 DEFAULT_STATE = {
     "palette": "ash",
     "font": "Departure Mono",
@@ -132,6 +134,17 @@ def read_theme_font() -> str:
         return ""
     match = re.search(r'property string fontFamily:\s*"([^"]*)"', text)
     return match.group(1) if match is not None else ""
+
+
+def read_theme_style() -> dict:
+    try:
+        text = pp.read_text(ROOT / pp.THEME_QML_FILE)
+    except OSError:
+        return dict(ps.STYLE_DEFAULTS)
+    try:
+        return ps.parse_qml_style(text)
+    except ps.StyleError as exc:
+        raise PersonalizationError(str(exc)) from exc
 
 
 def read_cursor_include() -> tuple[str, int] | None:
@@ -265,6 +278,8 @@ def load_theme(path: Path) -> dict:
             f"{path}: fit must be one of {', '.join(FIT_MODES)}"
         )
 
+    style = ps.validate_style_data(data.get("style"), f"{path}: style")
+
     return {
         "name": require_string("name"),
         "description": description,
@@ -274,6 +289,7 @@ def load_theme(path: Path) -> dict:
         "cursor": require_string("cursor"),
         "cursor_size": cursor_size,
         "fit": fit,
+        "style": style,
     }
 
 
@@ -767,6 +783,7 @@ def build_payload() -> dict:
     save_state(state)
 
     active = read_active_palette()
+    active_style = read_theme_style()
     palettes = palette_presets()
     palette_by_id = {preset["id"]: preset for preset in palettes}
 
@@ -801,6 +818,7 @@ def build_payload() -> dict:
             and theme["cursor"] == state["cursor"]
             and theme["cursor_size"] == state["cursor_size"]
             and theme["fit"] == state["wallpaper_fit"]
+            and ps.style_equal(theme["style"], active_style)
         )
         item = {
             "value": preset["id"],
@@ -812,6 +830,7 @@ def build_payload() -> dict:
             "cursor": theme["cursor"],
             "cursorSize": theme["cursor_size"],
             "fit": theme["fit"],
+            "style": ps.payload_style(theme["style"]),
             "colors": colors,
             "builtin": preset["builtin"],
             "active": is_active,
@@ -820,10 +839,15 @@ def build_payload() -> dict:
         if is_active and active_theme is None:
             active_theme = item
 
-    fonts = list(mono_font_families())
-    if state["font"] not in fonts:
-        fonts.append(state["font"])
-        fonts.sort(key=str.casefold)
+    available_fonts = set(installed_font_families())
+    font_families = set(mono_font_families())
+    font_families.update(
+        family
+        for family in BUNDLED_FONT_FAMILIES
+        if family in available_fonts
+    )
+    font_families.add(state["font"])
+    fonts = sorted(font_families, key=str.casefold)
 
     wallpaper_path = find_wallpaper(state["wallpaper"])
     payload = {
@@ -840,6 +864,7 @@ def build_payload() -> dict:
         "wallpaperFit": state["wallpaper_fit"],
         "cursor": state["cursor"],
         "cursorSize": state["cursor_size"],
+        "style": ps.payload_style(active_style),
         "colors": active["palette"]["colors"],
         "themes": theme_items,
         "palettes": palette_items,
@@ -1047,12 +1072,15 @@ def restart_wallpaper(path: Path, fit: str) -> None:
 def apply_palette(palette_id: str) -> dict:
     preset = require_palette(palette_id)
     state = sync_state(load_state())
+    style = read_theme_style()
 
     def write(tx: pp.FileTransaction) -> None:
         pp.apply_palette(preset["path"], tx)
+        ps.apply_style(style, preset["palette"], tx)
         state["palette"] = preset["id"]
         write_state(state, tx)
         pp.run_palette_check()
+        ps.validate_style_files(style, preset["palette"])
 
     apply_transaction(write)
     sync_installed_theme()
@@ -1078,6 +1106,7 @@ def apply_theme(theme_id: str) -> dict:
     def write(tx: pp.FileTransaction) -> None:
         pp.apply_palette(palette["path"], tx)
         write_font_files(font, tx)
+        ps.apply_style(theme["style"], palette["palette"], tx)
         write_cursor_include(cursor, cursor_size, tx)
         state.update(
             {
@@ -1091,6 +1120,7 @@ def apply_theme(theme_id: str) -> dict:
         )
         write_state(state, tx)
         pp.run_palette_check()
+        ps.validate_style_files(theme["style"], palette["palette"])
 
     apply_transaction(write)
     sync_installed_theme()
@@ -1103,11 +1133,14 @@ def apply_theme(theme_id: str) -> dict:
 def apply_font(family: str) -> dict:
     family = require_font(family)
     state = sync_state(load_state())
+    style = read_theme_style()
+    palette = read_active_palette()["palette"]
 
     def write(tx: pp.FileTransaction) -> None:
         write_font_files(family, tx)
         state["font"] = family
         write_state(state, tx)
+        ps.validate_style_files(style, palette)
 
     apply_transaction(write)
     reload_desktop(refresh_fonts=True)
@@ -1240,15 +1273,13 @@ def wallpaper_start() -> None:
 
 def validate_builtin() -> tuple[list[str], int, int]:
     errors: list[str] = []
-    palette_ids: set[str] = set()
+    palettes: dict[str, dict] = {}
 
     for path in sorted(BUILTIN_PALETTE_DIR.glob("*.toml")):
         try:
-            pp.load_palette(path)
+            palettes[path.stem] = pp.load_palette(path)
         except (pp.PaletteError, OSError) as exc:
             errors.append(str(exc))
-            continue
-        palette_ids.add(path.stem)
 
     theme_count = 0
     for path in sorted(BUILTIN_THEME_DIR.glob("*/theme.toml")):
@@ -1258,10 +1289,16 @@ def validate_builtin() -> tuple[list[str], int, int]:
         except (PersonalizationError, OSError) as exc:
             errors.append(str(exc))
             continue
-        if theme["palette"] not in palette_ids:
+        palette = palettes.get(theme["palette"])
+        if palette is None:
             errors.append(
                 f"{path}: unknown palette {theme['palette']!r}"
             )
+        else:
+            try:
+                ps.render_blocks(theme["style"], palette)
+            except (ps.StyleError, KeyError) as exc:
+                errors.append(f"{path}: cannot render style: {exc}")
         if not (BUILTIN_WALLPAPER_DIR / theme["wallpaper"]).is_file():
             errors.append(
                 f"{path}: unknown wallpaper {theme['wallpaper']!r}"
@@ -1272,7 +1309,13 @@ def validate_builtin() -> tuple[list[str], int, int]:
     if not (BUILTIN_THEME_DIR / "ash" / "theme.toml").is_file():
         errors.append("themes/ash/theme.toml: missing")
 
-    return errors, len(palette_ids), theme_count
+    try:
+        active = read_active_palette()
+        ps.validate_style_files(read_theme_style(), active["palette"])
+    except (PersonalizationError, ps.StyleError, pp.PaletteError) as exc:
+        errors.append(f"active style files: {exc}")
+
+    return errors, len(palettes), theme_count
 
 
 def main(argv: list[str]) -> int:

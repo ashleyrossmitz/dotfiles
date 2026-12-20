@@ -12,7 +12,7 @@ ColumnLayout {
     property int number: 0
 
     Layout.fillWidth: true
-    spacing: 18
+    spacing: Theme.sectionSpacing
 
     function toggle(section) {
         root.expanded = root.expanded === section ? "" : section;

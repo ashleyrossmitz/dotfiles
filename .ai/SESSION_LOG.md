@@ -2,6 +2,83 @@
 
 New entries on top. Each entry: goal, done, unfinished, next step.
 
+## 2026-12-20 — Built-in Mac theme and reusable style system
+
+**Goal:** add a second built-in “Mac Theme” with graphite/white palette, soft
+accent, dark layered translucent surfaces, frosted blur, rounded
+windows/panels/buttons, diffuse shadows, thin low-contrast borders, Inter
+typography in multiple weights, compact pill controls and monochrome icons,
+while rebuilding styles through reusable tokens that keep Ash's square,
+opaque, Departure Mono identity unchanged.
+
+**Done:**
+- Added `palettes/mac.toml` (neutral graphite surfaces, pearl text, soft blue
+  accent, ANSI slots) and `themes/mac/theme.toml` (`[style]` tokens plus
+  palette `mac`, font `Inter`, `mac-graphite.png`, Adwaita 24 px, fill).
+- Added `scripts/personalization_style.py`: validates 31 style tokens,
+  renders `BEGIN/END theme-style` marker blocks into niri, Alacritty, Fuzzel,
+  mako, Waybar/nwg-bar/gtklock CSS, Waybar calendar C and `Theme.qml`, and
+  validates generated files. Ash omits `[style]`; defaults equal Ash values
+  (square corners, opaque surfaces, no blur/shadow/pill/monochrome) so Ash is
+  byte-identical. Overlay default kept at 0.55 to match the original picker
+  scrim; Mac sets 0.38. Added derived `Theme.accentText`.
+- Wired `personalization_lib.py`/`personalization_palette.py`: palette,
+  font and style writes are transactional and validated (`personalization
+  validate`, `palette-check`, `fc-list`, style file checks) with byte-for-byte
+  rollback. Applying a theme writes palette+font+style; palette applies
+  re-render the active style with new palette colors; font applies preserve
+  style; palette rewrites preserve alpha digits. `validate_builtin()` checks
+  all presets and renders every theme style; `validate` also checks active
+  style files; `scripts/check` includes `personalization_style.py` in AST
+  checks.
+- Bundled Inter 4.1 static `Regular`/`Medium`/`SemiBold`/`Bold` TTFs under
+  `assets/.local/share/fonts/` with OFL license in
+  `assets/.local/share/licenses/Inter/LICENSE.txt` (no new packages); added
+  original `mac-graphite.png`. Font picker now lists installed monospace
+  families plus bundled Inter (and the active font); font/theme applies
+  restart running Waybar and mako (palette applies reload via `SIGUSR2` /
+  `makoctl reload`), updating them immediately.
+- QML: `Theme.qml` exposes 31 writable style tokens and derived
+  surfaces/colors; `shell.qml` uses transparent `FloatingWindow` with rounded
+  backdrop, rounded blur region, conditional mask and thin border overlay;
+  `Sidebar` uses matching per-corner radii and surfaces; `ThemePreview`
+  renders per-theme style; all pages/cards/buttons/toggles/sliders/rows/
+  headings/modals (including `WallpaperPicker` with overlay scrim,
+  `RectangularShadow`, rounded panel and entries) honor tokens. Ash defaults
+  preserve the original square opaque layout.
+- Updated README, PALETTE.md, `.ai/ARCHITECTURE.md`, `.ai/CONTEXT.md`,
+  `.ai/DECISIONS.md`, `.ai/ROADMAP.md`, `.ai/KNOWN_ISSUES.md` and this log.
+- Verified: isolated temp repo Mac→Ash round trip diffed byte-identical
+  against pristine baseline; `scripts/personalization validate`,
+  `scripts/palette-check`, `niri validate -c`, GTK CSS parse via GtkCssProvider
+  (Waybar/nwg-bar/gtklock/calendar CSS), calendar C compile, waybar/gtklock
+  module builds, `qmllint` no errors, `./scripts/check` pass. Live: `stow
+  --restow assets`, `fc-cache -f`, `fc-list` showed four Inter faces; applied
+  Mac live and captured screenshots confirming rounded/translucent Control
+  Center, sidebar, theme previews, Personalization cards, pill controls and
+  wallpaper picker (via temporary preview harness copies; no repo changes).
+  Switched palette Ash↔Mac (Waybar/mako PIDs unchanged, style preserved);
+  switched font Departure Mono↔Inter (Waybar/mako PIDs restarted, style/palette
+  preserved); niri validate passed after each. Reset to Ash restored all
+  tracked files byte-identically to baseline, restarted Waybar/mako/swaybg and
+  screenshot confirmed original Ash square opaque look with square Waybar
+  modules. QML log showed clean reloads and no runtime errors.
+
+**Unfinished / limitations:**
+- Wi-Fi untestable (no adapter in VM), multi-monitor dragging only mock-tested,
+  Bluetooth blocked without `bluez`/`bluez-utils`, cursor switching tested
+  only with Adwaita, no `grim`/`slurp` (screenshots via Quickshell
+  `ScreencopyView` harness).
+- Other open apps need restart to pick up new Fontconfig colors/fonts; the
+  `extra/quickshell` Qt 6.12.0-vs-6.12.1 startup warning remains.
+- QML is not checked in CI (no Quickshell in Arch container).
+
+**Next step:**
+- Run final `./scripts/check`, `palette-check`, `personalization validate`,
+  `niri validate -c` and `git diff --check`, commit on `feat/mac-theme`, merge
+  `--ff-only` into `main`, push, confirm GitHub Actions CI green, delete topic
+  branch.
+
 ## 2026-12-18 — Control Center stays on Personalization after changes
 
 **Goal:** stop Control Center from jumping to System after changing anything

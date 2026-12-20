@@ -32,6 +32,7 @@ Singleton {
     readonly property var fits: root.data.fits || []
     readonly property var cursorSizes: root.data.cursorSizes || []
     readonly property var colors: root.data.colors || ({})
+    readonly property var style: root.data.style || ({})
 
     readonly property string currentTheme: root.data.theme || ""
     readonly property string currentThemeName: root.data.themeName || "Custom"
@@ -183,6 +184,42 @@ Singleton {
         if (palette["error"]) Theme.error = palette["error"];
         if (root.currentFont !== "")
             Theme.fontFamily = root.currentFont;
+        root.applyLiveStyle();
+    }
+
+    function applyLiveStyle() {
+        const style = root.style;
+        if (style.radius !== undefined) Theme.radius = style.radius;
+        if (style.radiusSmall !== undefined) Theme.radiusSmall = style.radiusSmall;
+        if (style.windowRadius !== undefined) Theme.windowRadius = style.windowRadius;
+        if (style.borderWidth !== undefined) Theme.borderWidth = style.borderWidth;
+        if (style.cardBorderWidth !== undefined) Theme.cardBorderWidth = style.cardBorderWidth;
+        if (style.controlBorderWidth !== undefined) Theme.controlBorderWidth = style.controlBorderWidth;
+        if (style.shadowEnabled !== undefined) Theme.shadowEnabled = style.shadowEnabled;
+        if (style.shadowBlur !== undefined) Theme.shadowBlur = style.shadowBlur;
+        if (style.shadowOpacity !== undefined) Theme.shadowOpacity = style.shadowOpacity;
+        if (style.shadowOffset !== undefined) Theme.shadowOffset = style.shadowOffset;
+        if (style.blurEnabled !== undefined) Theme.blurEnabled = style.blurEnabled;
+        if (style.surfaceOpacity !== undefined) Theme.surfaceOpacity = style.surfaceOpacity;
+        if (style.windowOpacity !== undefined) Theme.windowOpacity = style.windowOpacity;
+        if (style.terminalOpacity !== undefined) Theme.terminalOpacity = style.terminalOpacity;
+        if (style.overlayOpacity !== undefined) Theme.overlayOpacity = style.overlayOpacity;
+        if (style.accentSoftOpacity !== undefined) Theme.accentSoftOpacity = style.accentSoftOpacity;
+        if (style.hoverOpacity !== undefined) Theme.hoverOpacity = style.hoverOpacity;
+        if (style.pagePadding !== undefined) Theme.pagePadding = style.pagePadding;
+        if (style.cardPadding !== undefined) Theme.cardPadding = style.cardPadding;
+        if (style.rowHeight !== undefined) Theme.rowHeight = style.rowHeight;
+        if (style.sectionSpacing !== undefined) Theme.sectionSpacing = style.sectionSpacing;
+        if (style.sidebarWidth !== undefined) Theme.sidebarWidth = style.sidebarWidth;
+        if (style.animationDuration !== undefined) Theme.animationDuration = style.animationDuration;
+        if (style.windowAnimationDuration !== undefined) Theme.windowAnimationDuration = style.windowAnimationDuration;
+        if (style.titleSize !== undefined) Theme.titleSize = style.titleSize;
+        if (style.pillControls !== undefined) Theme.pillControls = style.pillControls;
+        if (style.monochromeIcons !== undefined) Theme.monochromeIcons = style.monochromeIcons;
+        if (style.notificationPadding !== undefined) Theme.notificationPadding = style.notificationPadding;
+        if (style.notificationMargin !== undefined) Theme.notificationMargin = style.notificationMargin;
+        if (style.notificationOuterMargin !== undefined) Theme.notificationOuterMargin = style.notificationOuterMargin;
+        if (style.calendarPadding !== undefined) Theme.calendarPadding = style.calendarPadding;
     }
 
     function runAction(args, status) {

@@ -1,6 +1,6 @@
 # Project context
 
-Updated: 2026-12-17
+Updated: 2026-12-20
 Repository: `~/dotfiles` (`git@github.com:ashleyrossmitz/dotfiles.git`), branch `main`.
 Memory: `.ai/` is versioned in git and available after cloning.
 
@@ -26,7 +26,9 @@ remains in the README.
   `Ash` theme.
 - Control Center: Quickshell 0.3.2 + Qt 6.12.1, QML; opens with `Mod+S`.
 - Font: Departure Mono 1.500 by default, global via Fontconfig; switchable in
-  Personalization (for example JetBrainsMono Nerd Font).
+  Personalization (for example JetBrainsMono Nerd Font). The bundled Inter 4.1
+  family (Regular/Medium/SemiBold/Bold) backs the Mac theme as an SF Pro-style
+  substitute.
 - Utilities: Python 3.14.10 (`tomllib`), GNU Stow 2.4.1, git, make, gcc,
   `fc-list`, `gsettings`.
 
@@ -36,7 +38,7 @@ remains in the README.
 .github/         GitHub Actions
 configs/<app>/   stow packages, mirroring ~/.config and ~/.gitconfig
 configs/quickshell/ Control Center on Quickshell + QML (stow)
-assets/          stow package: font, OFL license, wallpapers
+assets/          stow package: fonts, OFL licenses, wallpapers
 modules/         sources of local extensions (not stow)
   gtklock/       C module for the lock screen
   waybar/        C calendar on GTK 3 / gtk-layer-shell
@@ -47,9 +49,10 @@ scripts/         utilities (not stow)
   calendar-popup launch/build the calendar
   control-center launch/focus the Control Center
   personalization Personalization CLI
-  personalization_lib.py, personalization_palette.py, personalization_cursor.py
-palettes/        built-in palette presets (ash.toml)
-themes/          built-in theme manifests (<name>/theme.toml)
+  personalization_lib.py, personalization_palette.py, personalization_style.py,
+  personalization_cursor.py
+palettes/        built-in palette presets (ash.toml, mac.toml)
+themes/          built-in theme manifests (ash, mac)
 packages/
   packages.txt, aur-packages.txt  pacman snapshots for auditing
   optional-packages.txt           optional packages for manual installation
@@ -150,7 +153,7 @@ Additionally, manually: `./install.sh --dry-run`, `./install.sh --verify-only`,
 stow dry-run and `git diff --check`. `scripts/palette-check` can be run
 separately for a quick color check.
 
-## Current state (2026-12-17)
+## Current state (2026-12-20)
 
 - The entire repository is in English: UI strings, documentation, config
   comments and package lists. `grep` finds no Cyrillic in text files and no
@@ -210,30 +213,50 @@ separately for a quick color check.
   tied to the selected resolution.
 - Personalization: *Personalization* page backed by `scripts/personalization`
   and Python modules `personalization_lib.py`, `personalization_palette.py`,
-  `personalization_cursor.py`. It switches complete themes with previews,
-  shared palettes with swatches and names, monospace fonts, wallpapers with
-  thumbnails, an in-window `FolderListModel` import picker and five fit
-  modes, cursor themes with rendered previews and cursor sizes, and resets to
-  Ash. Presets: `palettes/*.toml` and `themes/<name>/theme.toml`, user copies
-  under `~/.config/ash/`; state in `~/.config/ash/personalization.json`;
-  imported wallpapers in `~/.local/share/ash/wallpapers/`; cursor previews in
-  `~/.cache/ash/cursors/`. Palette and font rewrites are transactional,
-  validated by `scripts/palette-check`/`fc-list`, and roll back all files on
-  failure. Cursor theme/size write `~/.config/ash/cursor.kdl`; niri includes
-  it optionally. Wallpaper startup and changes call
-  `scripts/personalization wallpaper-start` / `swaybg`. Theme manifest keys:
-  `name`, `description`, `palette`, `font`, `wallpaper`, `cursor`,
-  `cursor_size`, optional `fit`. Palette changes reload Waybar (`SIGUSR2`),
-  mako and niri; font/theme changes restart a running Waybar and mako so
-  Pango re-reads Fontconfig (the 2026-12-18 Waybar font fix).
-- The Control Center theme takes colors from `palette.toml` through `Theme.qml`
-  (verified by `palette-check`); the default font is Departure Mono. `Theme`
-  color properties and `fontFamily` are writable so `PersonalizationService`
-  updates the UI immediately from action results. Rewriting `Theme.qml` also
-  reloads the running Control Center in place via Quickshell's file watcher;
-  the window stays open, and `PersistentProperties` (`controlCenterNavigation`)
-  preserves the selected section across the reload so Personalization changes
-  do not jump back to System.
+  `personalization_style.py` and `personalization_cursor.py`. It switches
+  complete themes with style-aware previews, shared palettes with swatches
+  and names, fonts (installed monospace families, bundled Inter and the active
+  font), wallpapers with thumbnails, an in-window `FolderListModel` import
+  picker and five fit modes, cursor themes with rendered previews and cursor
+  sizes, and resets to Ash. Built-in presets: `palettes/ash.toml`,
+  `palettes/mac.toml`, `themes/ash/theme.toml`, `themes/mac/theme.toml`; user
+  copies live under `~/.config/ash/palettes/` and `~/.config/ash/themes/`;
+  state is in `~/.config/ash/personalization.json`; imported wallpapers in
+  `~/.local/share/ash/wallpapers/`; cursor previews in `~/.cache/ash/cursors/`.
+  Theme manifest keys: `name`, `description`, `palette`, `font`, `wallpaper`,
+  `cursor`, `cursor_size`, optional `fit` and optional `[style]` (radii,
+  border widths, shadow, blur, surface/window/terminal/overlay opacity,
+  spacing, animations, title size, pill controls, monochrome icons,
+  notification geometry, calendar padding). Ash omits `[style]` and uses
+  defaults that reproduce the original square opaque look; Mac sets rounded
+  corners, translucent layers, soft shadows, blur, pill controls and
+  monochrome icons, with Inter and the graphite palette. Style tokens and
+  palette colors are rendered into marker blocks in niri, Alacritty, Fuzzel,
+  mako, Waybar/nwg-bar/gtklock CSS, the Waybar calendar and `Theme.qml`.
+  Palette, font and style writes are transactional, validated by
+  `scripts/palette-check`/`fc-list`/style validation, and roll back all files
+  on failure. Palette applies re-render the current style markers with the
+  new colors; font applies keep the style intact. Cursor theme/size write
+  `~/.config/ash/cursor.kdl`; niri includes it optionally. Wallpaper startup
+  and changes call `scripts/personalization wallpaper-start` / `swaybg`.
+  Palette changes reload Waybar (`SIGUSR2`), mako and niri; font/theme
+  changes restart a running Waybar and mako so Pango re-reads Fontconfig (the
+  2026-12-18 Waybar font fix).
+- The Control Center theme takes colors from `palette.toml` and style tokens
+  from `Theme.qml` (checked by `palette-check` and style validation); the
+  default font is Departure Mono. `Theme` color properties, `fontFamily` and
+  the 31 style tokens are writable so `PersonalizationService` updates the UI
+  immediately from action results; derived surfaces, `accentSoft`, `hover`,
+  `overlay` and `accentText` adapt controls. `shell.qml` uses a transparent
+  `FloatingWindow` with a rounded surface backdrop, rounded mask/blur region
+  and border overlay; the sidebar has matching left corner radii. Ash
+  defaults (`windowRadius` 0, opaque surfaces, no shadow/blur, square
+  geometry) reproduce the original look; Mac enables rounded
+  translucent chrome. Rewriting `Theme.qml` also reloads the running Control
+  Center in place via Quickshell's file watcher; the window stays open, and
+  `PersistentProperties` (`controlCenterNavigation`) preserves the selected
+  section across the reload so Personalization changes do not jump back to
+  System.
 - `quickshell` was added to the `desktop` profile and the `packages.txt`
   snapshot; README, both stow commands and dependencies were updated.
 - Verified live: launching `qs -c control-center`, the window and navigation,
@@ -246,11 +269,25 @@ separately for a quick color check.
   closing with `Esc`,
   pressing `Mod+S` again without a second window. The two-monitor layout was
   tested on a mockup. `scripts/check` and `niri validate` pass.
+- Mac theme and style system verified live on 2026-12-20: applied `theme mac`
+  from Ash (rounded translucent Control Center and sidebar, Inter, graphite
+  palette/wallpaper, pill Waybar modules, rounded niri window rule/mako/fuzzel,
+  layout options and calendar), switched fonts Departure Mono ↔ Inter with
+  Waybar/mako PIDs restarting while style stayed Mac, switched palettes
+  Ash ↔ Mac with Waybar/mako reloading in place and style tokens preserved,
+  then reset to Ash; repo files matched the pre-test baseline byte-for-byte.
+  Temp-repo round trip Mac→Ash also matched byte-for-byte; `niri validate -c`,
+  GTK CSS parsing (Waybar/nwg-bar/gtklock/calendar), calendar C compile and
+  both module builds passed; `scripts/personalization validate` and
+  `scripts/palette-check` pass. QML hot reload loaded without runtime errors;
+  one temporary preview harness used only to screenshot the Personalization
+  page and wallpaper picker.
 - Limitation: `extra/quickshell` is built against Qt 6.12.0 while the system
   has been updated to 6.12.1, so a crash warning is printed at startup. The
-  package must be rebuilt after the Qt update.
-- `main` is synchronized with `origin/main`; installer changes are merged and
-  pushed.
+  package must be rebuilt after the Qt update. Other open applications still
+  need their own restart to pick up a new font or palette.
+- `main` is synchronized with `origin/main`; the Ash/Mac theme branch is
+  merged and pushed after checks pass.
 
 ## Where to find details
 

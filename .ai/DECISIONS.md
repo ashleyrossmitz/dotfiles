@@ -566,3 +566,59 @@ effect immediately while preserving the global Fontconfig guarantee.
 — breaks the consistent Ash look; only sending reload signals — does not
 refresh Fontconfig in running Pango processes; asking the user to restart the
 bar/notifications manually — leaves a core UI surface on the wrong font.
+
+## 2026-12-20 — Built-in Mac theme and reusable style tokens
+
+**Decision:** add a second built-in theme, `Mac`, selected the same way as
+every other theme (`themes/mac/theme.toml` + `palettes/mac.toml`), and back
+it with a reusable style-token system rather than Mac-specific QML branches.
+Theme manifests gain an optional `[style]` table (31 tokens covering radii,
+border widths, shadows, blur, surface/window/terminal/overlay opacity,
+section spacing, padding, row height, sidebar width, animation durations,
+title size, pill controls, monochrome icons, notification geometry and
+calendar padding). Ash omits `[style]`; the schema defaults are the original
+Ash values (square corners, opaque surfaces, no shadow/blur, no pill
+controls, no monochrome icons), so Ash renders byte-identically to the
+previous look. `scripts/personalization_style.py` validates and renders
+tokens into `BEGIN/END theme-style` marker blocks in native configs (niri,
+Alacritty, Fuzzel, mako, Waybar/nwg-bar/gtklock CSS, Waybar calendar,
+`Theme.qml`). Palette applies re-render the active style with the new colors;
+font applies preserve the style; theme applies write palette, font and style
+together; reset applies Ash.
+**Why:** the Mac look needs coordinated changes across every surface
+(rounded window/panels/buttons, translucent layered surfaces, blurred
+backdrop, diffuse shadows, thin low-contrast borders, compact pill controls,
+monochrome icons, Inter typography, spacing and subtle animations).
+Duplicating conditional logic in every QML component and config would be
+fragile and would make future themes harder; marker blocks keep configs
+native and readable while remaining validated and transactional. Style
+defaults equal to Ash preserve the project identity and reset target exactly.
+**Rejected:** hard-coded Mac flags/branches in QML and configs — duplicated
+state and divergent behavior; generating entire config files from Python —
+loses native readability and manual editing; changing the overlay default
+from the original 0.55 scrim value — WallpaperPicker already used black at
+0.55 opacity, so keeping 0.55 preserves the Ash look while Mac overrides to
+0.38. `Theme.accentText` (`fg` for pill themes, `bg` for Ash) keeps both
+accent-button palettes legible. `shell.qml` uses a transparent window with a
+rounded backdrop, blur region, mask and thin border overlay when
+`windowRadius > 0`; `Sidebar` uses matching per-corner radii.
+
+## 2026-12-20 — Bundle Inter as the SF Pro-style Mac typeface
+
+**Decision:** bundle Inter 4.1 static faces (`Regular`, `Medium`,
+`SemiBold`, `Bold`) under `assets/.local/share/fonts/` with the SIL OFL 1.1
+license in `assets/.local/share/licenses/Inter/LICENSE.txt`; install via the
+existing `assets` stow package and `fc-cache -f`. The Mac theme selects
+family `Inter` with multiple weights; Personalization lists installed
+monospace families plus the bundled Inter family and the active font.
+**Why:** the Mac theme calls for SF Pro-style typography; Inter is an
+OFL-licensed close substitute and bundling static weights avoids a download
+or extra package at install time while covering regular, medium, semibold
+and bold UI text. Keeping it in `assets` reuses the existing stow package,
+font cache refresh and Fontconfig precedence; applying a font/theme still
+restarts running Waybar and mako so they re-read the font immediately.
+**Rejected:** downloading SF Pro or Inter at install time — network
+dependency and licensing ambiguity; adding a system package for Inter —
+requires a package not present everywhere and adds dependencies; variable
+font only — static weights are more predictable across Pango, Qt and
+terminal/editor renderers.
