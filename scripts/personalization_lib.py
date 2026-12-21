@@ -51,6 +51,7 @@ BUNDLED_FONT_FAMILIES = ("Inter",)
 DEFAULT_STATE = {
     "palette": "ash",
     "font": "Departure Mono",
+    "mono_font": "Departure Mono",
     "wallpaper": "lain-wallpaper.png",
     "wallpaper_fit": "fill",
     "cursor": "Adwaita",
@@ -134,6 +135,22 @@ def read_theme_font() -> str:
         return ""
     match = re.search(r'property string fontFamily:\s*"([^"]*)"', text)
     return match.group(1) if match is not None else ""
+
+
+def read_alacritty_font() -> str:
+    path = ROOT / "configs/alacritty/.config/alacritty/alacritty.toml"
+    try:
+        data = tomllib.loads(pp.read_text(path))
+    except (OSError, tomllib.TOMLDecodeError):
+        return ""
+    font = data.get("font")
+    if not isinstance(font, dict):
+        return ""
+    normal = font.get("normal")
+    if not isinstance(normal, dict):
+        return ""
+    family = normal.get("family", "")
+    return family if isinstance(family, str) else ""
 
 
 def read_theme_style() -> dict:
@@ -279,12 +296,19 @@ def load_theme(path: Path) -> dict:
         )
 
     style = ps.validate_style_data(data.get("style"), f"{path}: style")
+    font = require_string("font")
+    mono_font = data.get("mono_font", font)
+    if not isinstance(mono_font, str) or mono_font.strip() == "":
+        raise PersonalizationError(
+            f"{path}: mono_font must be a non-empty string"
+        )
 
     return {
         "name": require_string("name"),
         "description": description,
         "palette": require_string("palette"),
-        "font": require_string("font"),
+        "font": font,
+        "mono_font": mono_font.strip(),
         "wallpaper": require_string("wallpaper"),
         "cursor": require_string("cursor"),
         "cursor_size": cursor_size,
@@ -460,18 +484,111 @@ def replace_font_in_fuzzel(text: str, family: str) -> str:
     )
 
 
-def replace_json_font(text: str, key: str, value: str) -> str:
-    pattern = r'("' + re.escape(key) + r'"\s*:\s*)"[^"]*"'
-    return replace_once(
-        text,
-        pattern,
-        lambda match: match.group(1)
-        + json.dumps(value, ensure_ascii=False),
-        "VSCodium settings: " + key,
+def fontconfig_text(ui_family: str, mono_family: str) -> str:
+    if ui_family == mono_family:
+        return (
+            '<?xml version="1.0"?>\n'
+            '<!DOCTYPE fontconfig SYSTEM "fonts.dtd">\n'
+            "<fontconfig>\n"
+            "    <!--\n"
+            "        The selected Ash font is the primary font for all applications.\n"
+            "\n"
+            "        The rule applies to every fontconfig pattern, so this family takes\n"
+            "        priority even over a family that the application requested explicitly.\n"
+            "        This is intentional: the font should be the same in all applications.\n"
+            "        Change it from the Personalization section of the Control Center.\n"
+            "\n"
+            '        mode="prepend" adds the family to the start of the list without removing\n'
+            "        the original fonts. They stay in the fallback and are used for glyphs\n"
+            "        missing from the selected font (Nerd Font icons, emoji, etc.).\n"
+            "    -->\n"
+            '    <match target="pattern">\n'
+            '        <edit name="family" mode="prepend" binding="strong">\n'
+            f"            <string>{xml_escape(ui_family)}</string>\n"
+            "        </edit>\n"
+            "    </match>\n"
+            "</fontconfig>\n"
+        )
+    return (
+        '<?xml version="1.0"?>\n'
+        '<!DOCTYPE fontconfig SYSTEM "fonts.dtd">\n'
+        "<fontconfig>\n"
+        "    <!--\n"
+        "        Two font roles are active: a proportional interface family and a\n"
+        "        monospace family for terminals, editors and code.\n"
+        "\n"
+        "        Each rule applies to every matching fontconfig pattern, so the active\n"
+        "        family takes priority over the generic system fonts. The monospace\n"
+        "        rule inserts the monospace family before any family whose name mentions\n"
+        "        Mono (an explicit Mono family or the generic monospace); the UI rule\n"
+        "        applies only when no family mentions Mono and prepends the UI family.\n"
+        "\n"
+        '        mode="prepend" keeps the original families in the fallback list for\n'
+        "        glyphs missing from the selected font (Nerd Font icons, emoji, etc.).\n"
+        "    -->\n"
+        '    <match target="pattern">\n'
+        '        <test name="family" compare="contains">\n'
+        "            <string>Mono</string>\n"
+        "        </test>\n"
+        '        <edit name="family" mode="prepend" binding="strong">\n'
+        f"            <string>{xml_escape(mono_family)}</string>\n"
+        "        </edit>\n"
+        "    </match>\n"
+        '    <match target="pattern">\n'
+        '        <test name="family" qual="all" compare="not_contains">\n'
+        "            <string>Mono</string>\n"
+        "        </test>\n"
+        '        <edit name="family" mode="prepend" binding="strong">\n'
+        f"            <string>{xml_escape(ui_family)}</string>\n"
+        "        </edit>\n"
+        "    </match>\n"
+        "</fontconfig>\n"
     )
 
 
-def write_font_files(family: str, tx: pp.FileTransaction) -> None:
+def update_vscodium_settings(
+    text: str,
+    ui_family: str,
+    mono_family: str,
+) -> str:
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError as exc:
+        raise PersonalizationError(
+            f"VSCodium settings: invalid JSON before font update: {exc}"
+        ) from exc
+    if not isinstance(data, dict):
+        raise PersonalizationError("VSCodium settings: expected a JSON object")
+
+    mono_editor = (
+        "'"
+        + mono_family.replace("\\", "\\\\").replace("'", "\\'")
+        + "', monospace"
+    )
+    data["editor.fontFamily"] = mono_editor
+    data["chat.editor.fontFamily"] = mono_editor
+    for key in (
+        "terminal.integrated.fontFamily",
+        "debug.console.fontFamily",
+        "notebook.output.fontFamily",
+    ):
+        data[key] = mono_family
+    for key in ("markdown.preview.fontFamily", "scm.inputFontFamily"):
+        data[key] = ui_family
+
+    if ui_family != mono_family:
+        data["workbench.experimental.fontFamily"] = ui_family
+    else:
+        data.pop("workbench.experimental.fontFamily", None)
+
+    return json.dumps(data, indent=4, ensure_ascii=False) + "\n"
+
+
+def write_font_files(
+    ui_family: str,
+    mono_family: str,
+    tx: pp.FileTransaction,
+) -> None:
     paths = {relpath: ROOT / relpath for relpath in FONT_FILES}
     for path in paths.values():
         tx.backup(path)
@@ -481,7 +598,7 @@ def write_font_files(family: str, tx: pp.FileTransaction) -> None:
     text = replace_once(
         text,
         r'(property string fontFamily:\s*)"[^"]*"',
-        lambda match: match.group(1) + qml_string(family),
+        lambda match: match.group(1) + qml_string(ui_family),
         pp.THEME_QML_FILE,
     )
     pp.write_text(theme_qml, text)
@@ -493,7 +610,7 @@ def write_font_files(family: str, tx: pp.FileTransaction) -> None:
     text = replace_once(
         text,
         r'(?m)^(\s*family\s*=\s*)"[^"]*"',
-        lambda match: match.group(1) + toml_string(family),
+        lambda match: match.group(1) + toml_string(mono_family),
         "Alacritty",
     )
     pp.write_text(alacritty, text)
@@ -501,25 +618,18 @@ def write_font_files(family: str, tx: pp.FileTransaction) -> None:
     fontconfig = paths[
         "configs/fontconfig/.config/fontconfig/fonts.conf"
     ]
-    text = pp.read_text(fontconfig)
-    text = replace_once(
-        text,
-        r"(<string>)[^<]*(</string>)",
-        lambda match: match.group(1) + xml_escape(family) + match.group(2),
-        "Fontconfig",
-    )
-    pp.write_text(fontconfig, text)
+    pp.write_text(fontconfig, fontconfig_text(ui_family, mono_family))
 
     fuzzel = paths["configs/fuzzel/.config/fuzzel/fuzzel.ini"]
     pp.write_text(
         fuzzel,
-        replace_font_in_fuzzel(pp.read_text(fuzzel), family),
+        replace_font_in_fuzzel(pp.read_text(fuzzel), ui_family),
     )
 
     mako = paths["configs/mako/.config/mako/config"]
     pp.write_text(
         mako,
-        replace_font_in_mako(pp.read_text(mako), family),
+        replace_font_in_mako(pp.read_text(mako), ui_family),
     )
 
     for relpath, label in (
@@ -530,41 +640,26 @@ def write_font_files(family: str, tx: pp.FileTransaction) -> None:
         path = paths[relpath]
         pp.write_text(
             path,
-            replace_font_in_css(pp.read_text(path), family, label),
+            replace_font_in_css(pp.read_text(path), ui_family, label),
         )
 
     calendar = paths["modules/waybar/calendar-popup.c"]
     pp.write_text(
         calendar,
-        replace_font_in_c(pp.read_text(calendar), family, "calendar"),
+        replace_font_in_c(pp.read_text(calendar), ui_family, "calendar"),
     )
 
     settings = paths[
         "configs/vscodium/.config/VSCodium/User/settings.json"
     ]
-    text = pp.read_text(settings)
-    for key in ("editor.fontFamily", "chat.editor.fontFamily"):
-        text = replace_json_font(
-            text,
-            key,
-            "'" + family.replace("\\", "\\\\").replace("'", "\\'")
-            + "', monospace",
-        )
-    for key in (
-        "terminal.integrated.fontFamily",
-        "debug.console.fontFamily",
-        "markdown.preview.fontFamily",
-        "notebook.output.fontFamily",
-        "scm.inputFontFamily",
-    ):
-        text = replace_json_font(text, key, family)
-    try:
-        json.loads(text)
-    except json.JSONDecodeError as exc:
-        raise PersonalizationError(
-            f"VSCodium settings: invalid JSON after font update: {exc}"
-        ) from exc
-    pp.write_text(settings, text)
+    pp.write_text(
+        settings,
+        update_vscodium_settings(
+            pp.read_text(settings),
+            ui_family,
+            mono_family,
+        ),
+    )
 
 
 def cursor_search_dirs() -> list[Path]:
@@ -761,6 +856,10 @@ def sync_state(state: dict) -> dict:
     if font != "":
         state["font"] = font
 
+    mono_font = read_alacritty_font()
+    if mono_font != "":
+        state["mono_font"] = mono_font
+
     cursor = read_cursor_include()
     if cursor is not None:
         state["cursor"], state["cursor_size"] = cursor
@@ -814,6 +913,7 @@ def build_payload() -> dict:
         is_active = (
             theme["palette"] == active["id"]
             and theme["font"] == state["font"]
+            and theme["mono_font"] == state["mono_font"]
             and theme["wallpaper"] == state["wallpaper"]
             and theme["cursor"] == state["cursor"]
             and theme["cursor_size"] == state["cursor_size"]
@@ -826,6 +926,7 @@ def build_payload() -> dict:
             "description": theme["description"],
             "palette": theme["palette"],
             "font": theme["font"],
+            "monoFont": theme["mono_font"],
             "wallpaper": theme["wallpaper"],
             "cursor": theme["cursor"],
             "cursorSize": theme["cursor_size"],
@@ -847,6 +948,7 @@ def build_payload() -> dict:
         if family in available_fonts
     )
     font_families.add(state["font"])
+    font_families.add(state["mono_font"])
     fonts = sorted(font_families, key=str.casefold)
 
     wallpaper_path = find_wallpaper(state["wallpaper"])
@@ -858,6 +960,7 @@ def build_payload() -> dict:
         "palette": state["palette"],
         "paletteName": active["palette"]["name"],
         "font": state["font"],
+        "monoFont": state["mono_font"],
         "wallpaper": state["wallpaper"],
         "wallpaperName": humanize_wallpaper(state["wallpaper"]),
         "wallpaperPath": str(wallpaper_path) if wallpaper_path else "",
@@ -1093,6 +1196,7 @@ def apply_theme(theme_id: str) -> dict:
     theme = preset["theme"]
     palette = require_palette(theme["palette"])
     font = require_font(theme["font"])
+    mono_font = require_font(theme["mono_font"])
     wallpaper = find_wallpaper(theme["wallpaper"])
     if wallpaper is None:
         raise PersonalizationError(
@@ -1105,13 +1209,14 @@ def apply_theme(theme_id: str) -> dict:
 
     def write(tx: pp.FileTransaction) -> None:
         pp.apply_palette(palette["path"], tx)
-        write_font_files(font, tx)
+        write_font_files(font, mono_font, tx)
         ps.apply_style(theme["style"], palette["palette"], tx)
         write_cursor_include(cursor, cursor_size, tx)
         state.update(
             {
                 "palette": palette["id"],
                 "font": font,
+                "mono_font": mono_font,
                 "wallpaper": wallpaper.name,
                 "wallpaper_fit": theme["fit"],
                 "cursor": cursor,
@@ -1137,8 +1242,9 @@ def apply_font(family: str) -> dict:
     palette = read_active_palette()["palette"]
 
     def write(tx: pp.FileTransaction) -> None:
-        write_font_files(family, tx)
+        write_font_files(family, family, tx)
         state["font"] = family
+        state["mono_font"] = family
         write_state(state, tx)
         ps.validate_style_files(style, palette)
 

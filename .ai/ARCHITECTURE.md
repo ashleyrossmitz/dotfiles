@@ -93,12 +93,17 @@ Control Center PersonalizationPage
 State lives in `~/.config/ash/personalization.json`. Built-in presets come
 from `palettes/*.toml` and `themes/*/theme.toml` (Ash and Mac); user presets
 override by id from `~/.config/ash/palettes/` and `~/.config/ash/themes/`. A
-theme manifest contains `name`, `description`, `palette`, `font`, `wallpaper`,
+theme manifest contains `name`, `description`, `palette`, `font`, optional
+`mono_font` (defaults to `font`), `wallpaper`,
 `cursor`, `cursor_size`, optional `fit` and optional `[style]`. Style tokens
 cover corners, borders, shadows, blur, surface/window/terminal/overlay
 opacity, spacing, animation timing, pill controls and monochrome icons; Ash
 omits `[style]` and uses the defaults that reproduce its original square,
-opaque geometry. `personalization_style.py` renders those tokens into marker
+opaque geometry. `font` selects interface text and `mono_font` selects the
+monospace family for Alacritty, VSCodium editor/terminal/debug/notebook
+fields and Fontconfig `Mono`/`monospace` patterns; when they differ, VSCodium
+also receives `workbench.experimental.fontFamily` and UI text fields use
+`font`. `personalization_style.py` renders those tokens into marker
 blocks in niri, Alacritty, Fuzzel, mako, Waybar/nwg-bar/gtklock CSS, the
 Waybar calendar and `Theme.qml`, and validates the resulting files. Imported
 wallpapers are copied to `~/.local/share/ash/wallpapers/`; cursor previews
@@ -108,7 +113,14 @@ Palette changes copy the chosen palette into `palette.toml`, rewrite every
 checked config plus `Theme.qml` and the VSCodium theme source in one file
 transaction, and re-apply the current style markers with the new palette
 colors. Font changes rewrite every family reference and validate the family
-with `fc-list`, leaving the style intact. If `scripts/palette-check` or
+with `fc-list`, leaving the style intact. When `font` and `mono_font` differ,
+interface configs (Waybar, Fuzzel, nwg-bar, gtklock, mako, calendar popup,
+`Theme.qml`, VSCodium markdown/scm/workbench) use `font`, while Alacritty,
+VSCodium editor/chat/terminal/debug/notebook fields and Fontconfig
+`Mono`/`monospace` patterns use `mono_font`; when both are equal, the
+generated single-role files are identical to Ash's original baseline.
+`sync_state` syncs the interface family from `Theme.qml` and the mono family
+from Alacritty. If `scripts/palette-check` or
 validation fails, all touched files are rolled back byte-for-byte. Applying
 a theme or reset runs palette, font, style, cursor include, fit, wallpaper
 and GTK settings in one backend action. Cursor theme and size are written to
@@ -239,22 +251,34 @@ assets/.local/share/fonts/Inter-{Regular,Medium,SemiBold,Bold}.ttf
   -> stow -> ~/.local/share/fonts/
   -> fc-cache -f
   -> configs/fontconfig/fonts.conf
-     (prepend + strong for the selected family; Departure Mono by default)
+     (single role: prepend + strong for the selected family;
+      dual role: prepend + strong mono family for Mono/monospace patterns,
+      and prepend + strong UI family for non-Mono patterns)
 ```
 
-Fontconfig prepends the selected family (Departure Mono by default) to the
-start of the list for all patterns, even if the application requested another
-family. Original families remain in the fallback for glyphs missing from the
-selected font. There are no separate GTK font settings: the family comes from
-Fontconfig and the size from system settings. The Mac theme uses Inter 4.1
-(static Regular/Medium/SemiBold/Bold faces, OFL licence in `assets`), an
-SF Pro-style substitute; Personalization lists installed monospace families
-plus the bundled Inter family and the active font. Font switching rewrites
-the family in Fontconfig, Alacritty, Waybar, Fuzzel, nwg-bar, gtklock, mako,
-VSCodium, `Theme.qml` and the Waybar calendar, and validates the family with
+Fontconfig prepends the selected family to the start of the pattern list,
+even if the application requested another family. With a single role (Ash or
+a manual font pick) one rule prepends the family to all patterns. When the
+Mac theme keeps separate roles, the monospace rule prepends `mono_font`
+(Inter's Mac counterpart: JetBrainsMono Nerd Font Mono) to patterns whose
+families contain `Mono` (explicit Nerd/Mono fonts; generic `monospace`
+requests resolve to it as well), and the UI rule prepends `font` to the
+remaining patterns (`qual="all" compare="not_contains" Mono`), while
+explicit families such as `Inter, monospace` stay UI-first. Original families
+remain in the fallback for glyphs missing from the selected font. There are
+no separate GTK font settings: the family comes from Fontconfig and the size
+from system settings. The Mac theme uses Inter 4.1 (static
+Regular/Medium/SemiBold/Bold faces, OFL licence in `assets`), an SF Pro-style
+substitute; Personalization lists installed monospace families plus the
+bundled Inter family and the active fonts. Font switching rewrites the
+families in Fontconfig, Alacritty, Waybar, Fuzzel, nwg-bar, gtklock, mako,
+VSCodium (editor/chat/terminal/debug/notebook = mono; markdown/scm =
+UI; `workbench.experimental.fontFamily` = UI when roles differ),
+`Theme.qml` and the Waybar calendar, and validates the families with
 `fc-list`. Long-running Pango/Fontconfig helpers cache `fonts.conf` at process
 start, so font/theme applies restart a running Waybar and mako to load the new
-rule; other open applications still need a restart.
+rule; other open applications still need a restart (VSCodium picks up its
+settings at reload/restart).
 
 ### Checks
 

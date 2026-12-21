@@ -73,6 +73,14 @@ Updated: 2026-12-21
   `assets/Pictures/Wallpapers/mac-wallpaper.jpeg` and make it the default Mac
   theme wallpaper while keeping `mac-graphite.png` as an alternative.
   Verified live via the QML IPC path and CLI round trip.
+- [x] 2026-12-21: split interface and monospace font roles (`mono_font`
+  optional in theme manifests; Mac uses Inter for UI and JetBrainsMono Nerd
+  Font Mono for terminals/editors/code); Fontconfig routes Mono/monospace
+  patterns to the mono family and UI patterns to Inter; VSCodium UI mapping
+  via `workbench.experimental.fontFamily` plus markdown/scm UI and
+  editor/chat/terminal/debug/notebook mono; state syncs both roles; Ash
+  single-role output remains byte-identical. Verified via static checks,
+  isolated Fontconfig/VSCodium tests, live theme apply and reset round trip.
 
 ## In progress
 

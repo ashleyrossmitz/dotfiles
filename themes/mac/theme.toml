@@ -1,7 +1,8 @@
 name = "Mac"
-description = "A macOS-style graphite look: frosted translucent layers, rounded corners, soft shadows and Inter."
+description = "A macOS-style graphite look: frosted translucent layers, rounded corners, soft shadows, Inter interface text and a monospace Nerd Font for terminals and code."
 palette = "mac"
 font = "Inter"
+mono_font = "JetBrainsMono Nerd Font Mono"
 wallpaper = "mac-wallpaper.jpeg"
 cursor = "Adwaita"
 cursor_size = 24

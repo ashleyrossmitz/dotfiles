@@ -25,10 +25,13 @@ remains in the README.
 - Browser: Firefox; power menu: nwg-bar; editor: VSCodium 1.143.17232 with the
   `Ash` theme.
 - Control Center: Quickshell 0.3.2 + Qt 6.12.1, QML; opens with `Mod+S`.
-- Font: Departure Mono 1.500 by default, global via Fontconfig; switchable in
-  Personalization (for example JetBrainsMono Nerd Font). The bundled Inter 4.1
-  family (Regular/Medium/SemiBold/Bold) backs the Mac theme as an SF Pro-style
-  substitute.
+- Fonts: two roles. Interface `font` defaults to Departure Mono; Mac uses
+  Inter 4.1 (Regular/Medium/SemiBold/Bold in `assets`, SF Pro-style
+  substitute) for UI surfaces and `JetBrainsMono Nerd Font Mono` (from
+  `ttf-jetbrains-mono-nerd`) for monospace/terminal/editor text. Fontconfig
+  routes `Mono`/`monospace` requests to `mono_font` and other requests to
+  `font` when the roles differ; otherwise one family applies globally.
+  Switchable in Personalization (a manual font choice applies to both roles).
 - Utilities: Python 3.14.10 (`tomllib`), GNU Stow 2.4.1, git, make, gcc,
   `fc-list`, `gsettings`.
 
@@ -223,14 +226,16 @@ separately for a quick color check.
   copies live under `~/.config/ash/palettes/` and `~/.config/ash/themes/`;
   state is in `~/.config/ash/personalization.json`; imported wallpapers in
   `~/.local/share/ash/wallpapers/`; cursor previews in `~/.cache/ash/cursors/`.
-  Theme manifest keys: `name`, `description`, `palette`, `font`, `wallpaper`,
-  `cursor`, `cursor_size`, optional `fit` and optional `[style]` (radii,
+  Theme manifest keys: `name`, `description`, `palette`, `font`, optional
+  `mono_font` (defaults to `font`), `wallpaper`, `cursor`, `cursor_size`,
+  optional `fit` and optional `[style]` (radii,
   border widths, shadow, blur, surface/window/terminal/overlay opacity,
   spacing, animations, title size, pill controls, monochrome icons,
   notification geometry, calendar padding). Ash omits `[style]` and uses
   defaults that reproduce the original square opaque look; Mac sets rounded
   corners, translucent layers, soft shadows, blur, pill controls and
-  monochrome icons, with Inter and the graphite palette on
+  monochrome icons, with Inter for interface and JetBrainsMono Nerd Font
+  Mono for terminal/editor text, with the graphite palette on
   `mac-wallpaper.jpeg`; `mac-graphite.png` stays as an alternative. Style
   tokens and palette colors are rendered into marker blocks in niri,
   Alacritty, Fuzzel,
@@ -244,6 +249,17 @@ separately for a quick color check.
   Palette changes reload Waybar (`SIGUSR2`), mako and niri; font/theme
   changes restart a running Waybar and mako so Pango re-reads Fontconfig (the
   2026-12-18 Waybar font fix).
+- Font roles: `font` drives interface surfaces (Waybar, Fuzzel, mako, nwg-bar,
+  gtklock, Control Center `Theme.qml`, calendar popup, Fontconfig non-Mono
+  patterns and VSCodium markdown/scm plus `workbench.experimental.fontFamily`);
+  `mono_font` drives Alacritty, VSCodium editor/chat/terminal/debug/notebook
+  fields and Fontconfig `Mono`/`monospace` patterns. When both roles are equal
+  (Ash, or a manual font pick) Fontconfig keeps the single prepend rule and
+  VSCodium omits the workbench override; the generated files stay
+  byte-identical to the previous baseline. `sync_state` reads the interface
+  role from `Theme.qml` and the mono role from Alacritty. VSCodium 1.143
+  was inspected to confirm `workbench.experimental.fontFamily` feeds the
+  workbench UI font variable.
 - The Control Center theme takes colors from `palette.toml` and style tokens
   from `Theme.qml` (checked by `palette-check` and style validation); the
   default font is Departure Mono. `Theme` color properties, `fontFamily` and

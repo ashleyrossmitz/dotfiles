@@ -658,3 +658,35 @@ under its copyright holder's terms rather than original project artwork.
 default while preserving the earlier original wallpaper as a selectable
 option and keeping all wallpaper references repo-relative and validated by
 `scripts/personalization validate`.
+
+## 2026-12-21 — Separate interface and monospace font roles
+
+**Decision:** theme manifests gain an optional `mono_font` (defaulting to
+`font`), and state/payload carry both `font` and `mono_font`. `font` drives
+interface surfaces (Waybar, Fuzzel, nwg-bar, gtklock, mako, the calendar
+popup, `Theme.qml`, VSCodium markdown/scm/workbench) and non-Mono Fontconfig
+patterns. `mono_font` drives Alacritty, VSCodium editor/chat/terminal/debug/
+notebook fields and Fontconfig `Mono`/`monospace` patterns. Mac sets
+`font = "Inter"` and `mono_font = "JetBrainsMono Nerd Font Mono"`; Ash omits
+it so both roles stay Departure Mono. When the roles are equal, Fontconfig
+keeps the single prepend rule and VSCodium omits
+`workbench.experimental.fontFamily`, so Ash output stays byte-identical to
+the previous baseline. When they differ, Fontconfig prepends the mono family
+for patterns mentioning `Mono` and prepends the UI family for patterns with no
+`Mono` family (`qual="all" compare="not_contains"`), both with
+`mode="prepend"` so original families remain fallback glyph sources. VSCodium
+also receives `workbench.experimental.fontFamily = font`, which feeds
+`--vscode-workbench-font-family` in the bundled VSCodium 1.143. Manual font
+selection applies one family to both roles; only theme manifests keep them
+separate. `sync_state` reads the interface role from `Theme.qml` and the mono
+role from Alacritty.
+**Why:** Unity of Ash stays intact with a single global font, while the Mac
+theme needs proportional Inter in UI chrome and a monospace Nerd Font in
+terminals/editors/code to fix uneven spacing and overlapping glyphs and to
+make VSCodium's UI follow the theme.
+**Rejected:** applying Inter globally in Mac — breaks terminal monospace
+layout; applying a monospace family to Mac UI — wrong look for chrome;
+duplicating per-theme config trees — conflicts with the token/marker
+architecture and Ash byte-identical reset; only setting Alacritty/VSCodium
+explicit fonts without Fontconfig routing — GTK/Electron/Qt apps would still
+fall back to incorrect fonts.

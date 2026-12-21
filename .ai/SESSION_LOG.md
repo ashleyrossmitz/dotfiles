@@ -2,6 +2,53 @@
 
 New entries on top. Each entry: goal, done, unfinished, next step.
 
+## 2026-12-21 — Mac theme P0-1a: separate UI and monospace font roles
+
+**Goal:** fix broken Mac terminal typography (proportional Inter in
+Alacritty/editor fields) and make VSCodium UI text follow the Mac theme, while
+keeping Ash's single-font behavior byte-identical.
+
+**Done:**
+- Added optional `mono_font` to theme manifests (defaults to `font`) and
+  `mono_font` to state/payload (`monoFont` in JSON); Mac sets
+  `mono_font = "JetBrainsMono Nerd Font Mono"` (from installed
+  `ttf-jetbrains-mono-nerd`) and keeps `font = "Inter"`. Ash omits it so both
+  roles are Departure Mono.
+- `personalization_lib.py`: `fontconfig_text(ui, mono)` emits the original
+  single-role prepend rule when roles match, or two prepend+strong rules when
+  they differ (Mono/monospace patterns get mono; `qual="all"
+  compare="not_contains" Mono` patterns get UI, so `Fira Code, monospace`
+  routes to the mono family and explicit `Inter, monospace` stays Inter).
+  `write_font_files(ui, mono, tx)` writes UI family to Theme.qml, Waybar/
+  nwg-bar/gtklock CSS, Fuzzel, mako and the calendar C; Alacritty uses mono.
+  `update_vscodium_settings` maps editor/chat/terminal/debug/notebook to the
+  mono family and markdown/scm to UI, sets `workbench.experimental.fontFamily`
+  to UI only when roles differ, and preserves JSON formatting. The old
+  regex string substitution was replaced with parsed JSON rewriting.
+- `sync_state` reads the UI family from `Theme.qml` and the mono family from
+  Alacritty so state/payload follow applied configs. `apply_theme` requires
+  and records both; `apply_font` applies the selected family to both roles.
+  Theme active detection compares both roles.
+- Updated README font/theme docs, `.ai/MAC_THEME_PLAN.md` (P0-1 split into
+  P0-1a done and P0-1b UI size scaling next), CONTEXT, ARCHITECTURE,
+  DECISIONS, KNOWN_ISSUES, ROADMAP.
+- Verified: `./scripts/check`, `./scripts/palette-check`,
+  `./scripts/personalization validate`, `git diff --check`; isolated
+  Fontconfig `fc-match` matrix; VSCodium settings output; empty `mono_font`
+  rejection and omitted fallback; live `theme mac` apply and `reset` round
+  trip restored HEAD baseline byte-for-byte (including `fonts.conf` and
+  VSCodium settings); manual `font Inter` collapse; invalid font rejected
+  without file changes. No packages installed, no sudo, gtklock not run.
+
+**Unfinished:**
+- P0-1b: scale UI font sizes up (about +2 px) for the Mac theme; not started.
+- VSCodium UI font change verified in generated settings and bundled 1.143
+  source, not in a live editor window (restart/reload required).
+
+**Next step:**
+- Wait for user evaluation of P0-1a; if approved, implement P0-1b UI font
+  size scaling as the next micro-point.
+
 ## 2026-12-21 — Fix theme/reset wallpaper and make the Mac wallpaper default
 
 **Goal:** make Mac/Ash/reset from the Control Center reliably show the target

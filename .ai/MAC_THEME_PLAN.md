@@ -1,0 +1,168 @@
+# MacOS theme improvement plan
+
+Updated: 2026-12-21
+Source: user's Obsidian note about fixing the MacOS theme and the local
+`macOS_reference.jpg` reference screenshot (macOS desktop with a unified
+translucent menu bar, frosted rounded window chrome and a translucent dock).
+
+## Goal
+
+Make the built-in Mac theme feel like macOS in its visual shell while keeping
+niri's tiling, this repository's token system and Ash defaults intact:
+
+- Graphite neutral surfaces.
+- Frosted glass transparency and depth.
+- Soft geometry with a clear outer/inner radius hierarchy.
+- Restrained official macOS blue accent.
+- macOS-like panels and controls around niri window management.
+
+## Captured requirements
+
+### Fonts and typography
+
+1. UI text is too small; increase it by a couple of points.
+2. Terminal font is broken: uneven spacing, overlapping letters. The Mac
+   theme currently uses proportional Inter globally, including Alacritty.
+3. Consider a font from the Nerd Fonts collection.
+4. VSCodium UI font does not change when switching to the Mac theme.
+
+### Waybar and top bar
+
+- Replace separate module rectangles with one unified translucent panel.
+- Slightly round the panel itself; no visible borders around each module.
+- Left: niri workspaces.
+- Centre: date and time.
+- Right: system tray, sound, network and Control Center.
+- Make the bar thicker, like the macOS menu bar in the reference.
+
+### Style tokens (proposed in the note)
+
+Add explicit Waybar tokens instead of reusing general card tokens:
+
+- `bar_style`: `unified` or `separated`
+- `bar_radius`
+- `bar_opacity`
+- `bar_padding`
+- `module_spacing`
+- `module_background`: enabled or disabled
+
+Ash should keep its familiar separated modules; Mac should opt into the
+unified panel.
+
+### Control Center
+
+1. **Sidebar:** make it visually lighter. Remove the hard-coded Ash brand
+   lock, `SETTINGS` heading and bottom captions from the Mac variant; use
+   restrained navigation with small monochrome icons.
+2. **Cards:** reduce the number of independent borders; macOS groups settings
+   with separators.
+3. **Typography:** establish a clear hierarchy of sizes, weights and contrast.
+4. **Controls:** switches, sliders, dropdowns and buttons must share one
+   coherent style.
+5. **Animations:** smooth window appearance and page changes without excess.
+6. **Radius hierarchy:** the outer window should be more rounded than inner
+   cards (currently `window_radius = 10` is smaller than `radius = 12`).
+
+### Niri and window decoration
+
+- Keep niri tiling and make it look intentional inside the macOS-like shell.
+- Fix the overview (`Mod+Tab`) active-window highlight: the blue focus border
+  lags and is drawn only on the bottom and right edges.
+- Keep floating windows, borders, shadows and popups consistent with the
+  theme.
+
+### Fuzzel
+
+- Selection highlight (mouse hover or arrow keys) is too close to the
+  background; make it visibly brighter and clearer.
+- Later, explore a Spotlight-like launcher presentation: compact centred
+  window, large search field, tidy results and application icons.
+
+### Colours and future surfaces
+
+- Move to the official macOS palette; current colours feel slightly off.
+- Add more transparency and frosted-glass depth.
+- Explore additional presets: **Graphite** (almost monochrome), **Sonoma**
+  (more translucent surfaces, soft shadows, blue accents), **Sequoia**
+  (modern Control Center composition, compact controls, strong grouping).
+- Future surfaces: dock or tiled equivalent, Notification Center, system
+  popovers anchored near the relevant bar item (sound, Bluetooth,
+  brightness).
+
+### Code notes
+
+- `shell.qml` hard-codes the window title `"Ash Control Center"`.
+- `Sidebar.qml` hard-codes the `Ash` name and `A` logo; separate AshOS
+  identity from a particular theme's presentation.
+- Keep `Theme.qml` as the dynamic styling foundation; do not create separate
+  QML component trees per theme.
+
+## Priorities
+
+Ordered so correctness and readability come before broad visual redesign, and
+broad visual redesign comes before optional new surfaces.
+
+| ID | Priority | Item | Why / acceptance |
+| --- | --- | --- | --- |
+| P0-1a | P0 | Font roles (done) | Separate UI font from monospace/terminal/editor font, use JetBrainsMono Nerd Font Mono for Mac terminal/code, route Fontconfig Mono/monospace vs UI patterns, map VSCodium UI/editor fields with `workbench.experimental.fontFamily`. Ash single-role output stays byte-identical. |
+| P0-1b | P0 | UI font size scaling | Scale UI text up about 2 px in the Mac theme via a validated style token (control sizes and typography hierarchy included). Ash stays unchanged. |
+| P0-2 | P0 | Fuzzel selection contrast | Selected row must stand out clearly with both mouse and keyboard while keeping text readable. |
+| P0-3 | P0 | Niri overview focus ring | Reproduce the lagging partial blue border, isolate radius/clip/blur/focus-ring interaction, fix or document an upstream limitation. |
+| P1-1 | P1 | Waybar token foundation | Add and validate `bar_style`, `bar_radius`, `bar_opacity`, `bar_padding`, `module_spacing`, `module_background`; Ash defaults reproduce the current separated look. |
+| P1-2 | P1 | Unified Mac top bar | Thicker translucent panel, slight rounding, no per-module frames; workspaces left, clock centre, tray/sound/network/Control Center right. |
+| P1-3 | P1 | Official macOS palette | Use Apple's dark-mode system palette (for example systemBlue `#0A84FF`, systemGray steps) with checked contrast and updated palette docs. |
+| P1-4 | P1 | Frosted glass and radius hierarchy | Stronger surface translucency/blur where supported, subtle highlights, and outer window radius larger than card radius. |
+| P2-1 | P2 | Control Center refinement | Token-driven lighter sidebar with monochrome icons, grouped cards with separators, typography hierarchy, unified controls and restrained animations. |
+| P2-2 | P2 | Dynamic window/brand identity | Replace hard-coded window title and sidebar brand with theme/app identity tokens or properties; Ash remains the default identity. |
+| P3-1 | P3 | Spotlight-style Fuzzel | Compact centred launcher, large search field, clean results with icons. |
+| P3-2 | P3 | Window decoration consistency | Coherent active/inactive borders, radii, shadows and floating-window treatment. |
+| P3-3 | P3 | Notification Center | Unified mako/notification presentation matching the Mac shell. |
+| P3-4 | P3 | System popovers | Sound/network/Bluetooth/brightness menus anchored to their bar items, driven by services, not shell commands in QML pages. |
+| P3-5 | P3 | Dock or tiling analog | Evaluate a dock or styled workspace strip without harming tiling usability. |
+| P3-6 | P3 | Palette variants | Optional Graphite, Sonoma and Sequoia presets built from the same token system. |
+
+## Constraints
+
+- All repository content stays in English.
+- Keep transactional personalization writes, validation and byte-for-byte
+  rollback.
+- Keep Ash defaults, square geometry, opaque surfaces and Departure Mono;
+  applying/resetting Ash must stay byte-identical to the tracked baseline.
+- QML pages only display state and call services; no `nmcli`, `pactl`,
+  `wpctl` or `niri msg` in page code.
+- Do not duplicate QML components per theme; add data/tokens to `Theme.qml`.
+- Do not install packages or use `sudo` without permission; do not run
+  `gtklock`.
+
+## Progress
+
+- [x] P0-1a Font roles (UI vs monospace, Fontconfig routing, VSCodium mapping)
+- [ ] P0-1b UI font size scaling
+- [ ] P0-2 Fuzzel selection contrast
+- [ ] P0-3 Niri overview focus ring
+- [ ] P1-1 Waybar token foundation
+- [ ] P1-2 Unified Mac top bar
+- [ ] P1-3 Official macOS palette
+- [ ] P1-4 Frosted glass and radius hierarchy
+- [ ] P2-1 Control Center refinement
+- [ ] P2-2 Dynamic window/brand identity
+- [ ] P3-1 Spotlight-style Fuzzel
+- [ ] P3-2 Window decoration consistency
+- [ ] P3-3 Notification Center
+- [ ] P3-4 System popovers
+- [ ] P3-5 Dock or tiling analog
+- [ ] P3-6 Palette variants
+
+### Work log
+
+- 2026-12-21: captured the user's note and reference, defined the ordered plan
+  and priorities; starting with P0-1.
+- 2026-12-21: P0-1a done — theme manifests accept optional `mono_font`; Mac
+  uses Inter for UI and JetBrainsMono Nerd Font Mono for Alacritty/VSCodium
+  code fields; Fontconfig routes Mono/monospace patterns to mono and other
+  patterns to UI; VSCodium sets `workbench.experimental.fontFamily` to UI and
+  markdown/scm to UI while editor/chat/terminal/debug/notebook use mono;
+  `sync_state` reads UI from `Theme.qml` and mono from Alacritty. Verified
+  static checks, isolated `fc-match`/VSCodium tests, live apply/reset round
+  trip with byte-identical Ash baseline. Awaiting user evaluation; next is
+  P0-1b (UI size scaling).

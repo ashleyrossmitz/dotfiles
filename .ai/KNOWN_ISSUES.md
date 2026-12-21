@@ -223,6 +223,31 @@ Fontconfig rule. Palette changes still use `SIGUSR2` and `makoctl reload`.
 Verified live by switching Departure Mono ↔ JetBrainsMonoNL Nerd Font and
 checking the bar and a test notification after the PIDs changed.
 
+### [resolved] Mac theme terminal font and VSCodium UI font mapping
+
+Applying `theme mac` used to write proportional Inter into every font slot,
+including Alacritty and VSCodium editor/terminal fields, which produced uneven
+terminal spacing and overlapping glyphs. `theme.toml` now supports optional
+`mono_font`; Mac sets it to `JetBrainsMono Nerd Font Mono` while `font` stays
+Inter. Fontconfig writes two rules when roles differ: a Mono/monospace rule
+prepending the mono family and a non-Mono rule prepending the UI family, both
+with `mode="prepend"` so icon/emoji fallbacks stay available. VSCodium writes
+editor/chat/terminal/debug/notebook fields from `mono_font`, markdown/scm/
+`workbench.experimental.fontFamily` from `font` (the latter feeds the UI font
+variable in bundled VSCodium 1.143), and omits the workbench override when
+both roles match. State/payload expose both `font` and `monoFont`, syncing
+from `Theme.qml` and Alacritty. Verified by live apply/reset: Fontconfig
+`fc-match` returns Inter for `sans-serif`/`Cantarell`/`system-ui`/`serif`,
+JetBrainsMono Nerd Font Mono for `monospace`/`Mono`/`Fira Code, monospace`,
+and Inter for explicit `Inter, monospace`; Alacritty, CSS/Fuzzel/mako/
+calendar/Theme and VSCodium settings carry the expected split; single-role
+Ash reset is byte-identical to the HEAD baseline; invalid font rejection is
+atomic; manual `font Inter` collapses both roles and drops the workbench
+override.
+**Remaining:** the VSCodium mapping was verified in the generated settings and
+bundled 1.143 workbench source, not in a live editor window; restart/reload
+VSCodium after applying a theme to see the new UI font.
+
 ### [low] Cursor theme switching was tested only with Adwaita
 
 The current VM has only the `Adwaita` cursor theme installed. Applying a cursor
@@ -291,11 +316,16 @@ above.
 
 ### [intentional] Fontconfig overrides explicitly requested fonts
 
-The `prepend` + `binding="strong"` rule puts the selected Ash font family
-(Departure Mono by default) above the family requested by the application.
-This is done for a consistent look; original families remain in the fallback
-for icons and emoji. Personalization rewrites the family in the rule and
-validates it with `fc-list`. Do not "fix" without revisiting the decision.
+With a single font role (Ash, or any manual font pick) the `prepend` +
+`binding="strong"` rule puts the selected family (Departure Mono by default)
+above the family requested by the application. With two roles (the Mac theme)
+the monospace rule does the same for patterns mentioning `Mono` or the generic
+monospace, and the UI rule prepends Inter to non-Mono patterns; explicit UI
+families mixed with lowercase generic `monospace` stay UI-first in tested
+patterns. This is done for a consistent look; original families remain in the
+fallback for icons and emoji. Personalization rewrites the families in the
+rules and validates them with `fc-list`. Do not "fix" without revisiting the
+decision.
 
 ### [intentional] Colors are duplicated in configs, synchronization via the checker
 
