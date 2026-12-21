@@ -17,6 +17,7 @@ Singleton {
     property string actionError: ""
     property string statusText: ""
     property string pendingStatus: ""
+    property bool actionRewritesTheme: false
     property var data: ({})
 
     readonly property string lastError: root.actionError !== ""
@@ -125,8 +126,19 @@ Singleton {
             id: actionStderr
         }
 
+        onRunningChanged: {
+            if (!running && root.applying) {
+                root.applying = false;
+                root.restoreFileWatcher();
+                root.actionError = "Failed to start the personalization backend";
+                root.pendingStatus = "";
+            }
+        }
+
         onExited: function(exitCode) {
+            const reloadNeeded = root.actionRewritesTheme && exitCode === 0;
             root.applying = false;
+            root.restoreFileWatcher();
             if (exitCode !== 0) {
                 root.actionError = root.cleanError(actionStderr.text)
                     || "Failed to apply the setting";
@@ -140,6 +152,8 @@ Singleton {
             } catch (error) {
                 root.actionError = "Failed to parse the updated personalization state";
                 root.pendingStatus = "";
+                if (reloadNeeded)
+                    Qt.callLater(function() { Quickshell.reload(false); });
                 return;
             }
 
@@ -152,6 +166,8 @@ Singleton {
             root.pendingStatus = "";
             if (root.statusText !== "")
                 statusTimer.restart();
+            if (reloadNeeded)
+                Qt.callLater(function() { Quickshell.reload(false); });
         }
     }
 
@@ -222,12 +238,23 @@ Singleton {
         if (style.calendarPadding !== undefined) Theme.calendarPadding = style.calendarPadding;
     }
 
+    function restoreFileWatcher() {
+        if (!root.actionRewritesTheme)
+            return;
+        root.actionRewritesTheme = false;
+        Quickshell.watchFiles = true;
+    }
+
     function runAction(args, status) {
         if (root.applying)
             return;
         root.actionError = "";
         root.statusText = "";
         root.pendingStatus = status || "";
+        root.actionRewritesTheme = args.length > 0
+            && ["theme", "palette", "font", "reset"].indexOf(String(args[0])) !== -1;
+        if (root.actionRewritesTheme)
+            Quickshell.watchFiles = false;
         root.applying = true;
         actionProcess.command = [root.backend].concat(args);
         actionProcess.running = true;

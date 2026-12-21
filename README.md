@@ -240,9 +240,14 @@ applied through the optional niri include `~/.config/ash/cursor.kdl`. After an
 apply the backend refreshes Waybar, mako, niri and GTK cursor settings.
 Palette changes reload Waybar (`SIGUSR2`) and mako; font and theme changes
 restart the running Waybar and mako so they re-read Fontconfig, while other
-open applications pick up the new font after a restart. The Control Center
-also reloads its configuration when `Theme.qml` changes and keeps the selected
-section, so applying anything in Personalization stays on that page.
+open applications pick up the new font after a restart. Because those applies
+rewrite `Theme.qml`, the Control Center pauses its own file watcher while the
+backend action runs, updates the live `Theme` properties from the result (or
+shows an error), then restores watching and reloads once after the backend has
+finished restarting helpers and the wallpaper. This prevents a mid-transaction
+hot reload from killing the backend before `swaybg` restarts, and keeps the
+selected section across the final reload, so applying anything in
+Personalization stays on that page.
 
 ## Dependencies
 
@@ -286,7 +291,8 @@ cursor size and fill fit — is the default and reset target. The built-in `Mac`
 theme (`themes/mac/theme.toml`, palette `palettes/mac.toml`) adds neutral
 graphite surfaces, frosted translucent layers, rounded corners, soft shadows,
 thin borders, compact pill controls, monochrome icons and Inter on the
-`mac-graphite.png` wallpaper. Its `[style]` tokens and the Ash defaults are
+`mac-wallpaper.jpeg` wallpaper (`mac-graphite.png` remains available as an
+alternative). Its `[style]` tokens and the Ash defaults are
 rendered into the configs by `scripts/personalization_style.py`, so switching
 themes updates Waybar, mako, niri, Fuzzel, nwg-bar, gtklock, the Waybar
 calendar, Alacritty, VSCodium and the Control Center together. Palettes are
@@ -337,6 +343,7 @@ Code and configuration are released under the MIT licence (see
   `assets/.local/share/licenses/DepartureMono/LICENSE`;
 - Inter: SIL OFL 1.1, text in
   `assets/.local/share/licenses/Inter/LICENSE.txt`;
-- the wallpaper `assets/Pictures/Wallpapers/lain-wallpaper.png`: under its
-  copyright holder's terms. The `mac-graphite.png` wallpaper is original
-  artwork created for this repository.
+- the wallpapers `assets/Pictures/Wallpapers/lain-wallpaper.png` and
+  `mac-wallpaper.jpeg`: under their copyright holders' terms; the latter is a
+  third-party macOS-style wallpaper. The `mac-graphite.png` wallpaper is
+  original artwork created for this repository.

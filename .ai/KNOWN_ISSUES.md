@@ -1,6 +1,6 @@
 # Known issues and tech debt
 
-Updated: 2026-12-20
+Updated: 2026-12-21
 Statuses: `[open]`, `[resolved]`, `[intentional]`, `[low]`, `[?]`.
 
 ## Environment
@@ -184,6 +184,20 @@ no errors, but that coverage is manual.
 machine with a Wayland session.
 
 ## Personalization
+
+### [resolved] Theme switch did not update the wallpaper until reselected
+
+Applying Mac/Ash or reset from the Control Center rewrote `Theme.qml` early in
+the backend transaction, which triggered Quickshell's file watcher reload;
+destroying the old QML tree killed the `Process` running the Python backend
+before its post-commit `swaybg` restart (and sometimes before state/helper
+updates finished). The old wallpaper stayed visible while state could become
+inconsistent. `PersonalizationService` now pauses file watching for actions
+that rewrite `Theme.qml`, restores it on exit/startup failure, applies live
+theme properties, and reloads once only after the backend completes. Verified
+live through the QML IPC path: Ash → Mac and Mac → Ash/reset both launched the
+target wallpaper and restarted helpers, errors kept rollback/error reporting,
+and CLI round trips remained byte-identical to baseline.
 
 ### [resolved] Control Center jumped to System after a Personalization change
 

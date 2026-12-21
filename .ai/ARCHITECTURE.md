@@ -1,6 +1,6 @@
 # Architecture
 
-Updated: 2026-12-20
+Updated: 2026-12-21
 
 ## Layers
 
@@ -120,11 +120,17 @@ instead, because Pango/Fontconfig cache `fonts.conf` at process start;
 helpers are stopped with `pkill -TERM` and started again through
 `niri msg action spawn` (with a detached spawn fallback). The backend also
 sets the GTK cursor via `gsettings`. Rewriting `Theme.qml`
-triggers Quickshell's file watcher, which reloads the running Control Center
-in place; `ControlCenterContent` keeps the selected section in a
-`PersistentProperties` object (`reloadableId` `controlCenterNavigation`), so
-the reload does not jump back to System. `PersonalizationService` also updates
-the writable `Theme` singleton properties from the action result.
+would trigger Quickshell's file watcher while the backend is still running,
+so for actions that rewrite it (theme, palette, font, reset)
+`PersonalizationService` pauses watching (`Quickshell.watchFiles = false`),
+applies the action result to the writable `Theme` singleton properties, and
+restores watching (including on startup error) after the process exits. On
+success it then calls `Quickshell.reload(false)` once, after the backend has
+finished restarting helpers and `swaybg`, so the transaction cannot be killed
+mid-write and the QML scanner picks up the final files. `ControlCenterContent`
+keeps the selected section across that reload in a `PersistentProperties`
+object (`reloadableId` `controlCenterNavigation`), so the reload does not jump
+back to System; non-theme actions leave file watching enabled.
 
 ### Control Center
 
@@ -307,7 +313,9 @@ dependencies and uses no secrets. Runtime checks (`niri validate`,
 - Separate stow package for the fonts (Departure Mono and Inter), their
   licenses and wallpapers.
 - Third-party materials keep their licenses; the repository MIT does not cover
-  them. `mac-graphite.png` is original project artwork.
+  them. `mac-graphite.png` is original project artwork; `mac-wallpaper.jpeg`
+  is a downloaded third-party macOS-style wallpaper and is the Mac theme
+  default.
 - Wallpaper paths must not be absolute: use `$HOME`.
 
 ### `modules/`

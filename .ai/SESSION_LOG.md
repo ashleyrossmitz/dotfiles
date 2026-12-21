@@ -2,6 +2,43 @@
 
 New entries on top. Each entry: goal, done, unfinished, next step.
 
+## 2026-12-21 — Fix theme/reset wallpaper and make the Mac wallpaper default
+
+**Goal:** make Mac/Ash/reset from the Control Center reliably show the target
+wallpaper without manual reselection, use the downloaded macOS-style
+wallpaper as the default Mac theme wallpaper, and preserve Ash defaults and
+existing QML/services architecture.
+
+**Done:**
+- Root cause: actions rewrote `Theme.qml` early in the backend transaction,
+  so Quickshell's file watcher reloaded the shell mid-action; the old QML
+  `Process` destructor killed the Python backend before it restarted
+  `swaybg` and helpers. `PersonalizationService` now pauses
+  `Quickshell.watchFiles` for actions that rewrite `Theme.qml` (`theme`,
+  `palette`, `font`, `reset`), applies the returned state to live `Theme`
+  properties, restores watching on exit or `FailedToStart` via
+  `onRunningChanged`, and schedules a single `Quickshell.reload(false)` after
+  successful completion; non-theme actions keep hot reload enabled.
+- Moved `/home/ashley/Downloads/mac_os_wallpaper.jpeg` into
+  `assets/Pictures/Wallpapers/mac-wallpaper.jpeg` and pointed
+  `themes/mac/theme.toml` at it; kept `mac-graphite.png` as an alternative.
+  Updated README, architecture/context/decisions/known issues/roadmap and
+  third-party artwork wording.
+- Verified live through the QML IPC path with the final wallpaper:
+  Ash↔Mac and reset launched the target `swaybg` and restarted Waybar/mako,
+  invalid theme showed an error and left Ash state intact, CLI round trips
+  stayed byte-identical, and Control Center rendered cleanly. Removed the
+  temporary debug IPC; final live state reset to clean Ash.
+
+**Unfinished / limitations:**
+- QML not checked in CI; `extra/quickshell` Qt 6.12.0-vs-6.12.1 warning
+  remains; Bluetooth/Wi-Fi/multi-monitor/cursor limitations from 2026-12-20
+  still apply.
+
+**Next step:**
+- Run final checks, commit on a topic branch, merge `--ff-only` into `main`,
+  push, verify GitHub Actions CI green and delete the topic branch.
+
 ## 2026-12-20 — Built-in Mac theme and reusable style system
 
 **Goal:** add a second built-in “Mac Theme” with graphite/white palette, soft

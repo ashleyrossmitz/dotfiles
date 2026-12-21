@@ -1,6 +1,6 @@
 # Roadmap
 
-Updated: 2026-12-20
+Updated: 2026-12-21
 
 ## Done
 
@@ -65,6 +65,14 @@ Updated: 2026-12-20
   Verified live: Mac theme apply, font/palette switches, reset round trip
   byte-identical, helper reloads, QML hot reload, GTK CSS/calendar C/builds
   and style validation.
+- [x] 2026-12-21: fix theme/reset wallpaper not appearing until manual
+  reselection — pause Quickshell's file watcher during actions that rewrite
+  `Theme.qml`, restore it on completion/failure and reload once after backend
+  effects finish, so hot reload cannot kill the backend before `swaybg`
+  restarts. Move the downloaded Mac wallpaper into
+  `assets/Pictures/Wallpapers/mac-wallpaper.jpeg` and make it the default Mac
+  theme wallpaper while keeping `mac-graphite.png` as an alternative.
+  Verified live via the QML IPC path and CLI round trip.
 
 ## In progress
 

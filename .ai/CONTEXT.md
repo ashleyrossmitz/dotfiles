@@ -1,6 +1,6 @@
 # Project context
 
-Updated: 2026-12-20
+Updated: 2026-12-21
 Repository: `~/dotfiles` (`git@github.com:ashleyrossmitz/dotfiles.git`), branch `main`.
 Memory: `.ai/` is versioned in git and available after cloning.
 
@@ -230,8 +230,10 @@ separately for a quick color check.
   notification geometry, calendar padding). Ash omits `[style]` and uses
   defaults that reproduce the original square opaque look; Mac sets rounded
   corners, translucent layers, soft shadows, blur, pill controls and
-  monochrome icons, with Inter and the graphite palette. Style tokens and
-  palette colors are rendered into marker blocks in niri, Alacritty, Fuzzel,
+  monochrome icons, with Inter and the graphite palette on
+  `mac-wallpaper.jpeg`; `mac-graphite.png` stays as an alternative. Style
+  tokens and palette colors are rendered into marker blocks in niri,
+  Alacritty, Fuzzel,
   mako, Waybar/nwg-bar/gtklock CSS, the Waybar calendar and `Theme.qml`.
   Palette, font and style writes are transactional, validated by
   `scripts/palette-check`/`fc-list`/style validation, and roll back all files
@@ -252,11 +254,14 @@ separately for a quick color check.
   and border overlay; the sidebar has matching left corner radii. Ash
   defaults (`windowRadius` 0, opaque surfaces, no shadow/blur, square
   geometry) reproduce the original look; Mac enables rounded
-  translucent chrome. Rewriting `Theme.qml` also reloads the running Control
-  Center in place via Quickshell's file watcher; the window stays open, and
+  translucent chrome. `PersonalizationService` pauses Quickshell file watching
+  for actions that rewrite `Theme.qml` (theme, palette, font, reset), applies
+  the result to the writable `Theme` properties, restores watching and reloads
+  once after the backend (including wallpaper and helper restarts) finishes;
   `PersistentProperties` (`controlCenterNavigation`) preserves the selected
-  section across the reload so Personalization changes do not jump back to
-  System.
+  section across that reload so Personalization changes do not jump back to
+  System, and the mid-transaction reload cannot kill the backend before
+  `swaybg` restarts.
 - `quickshell` was added to the `desktop` profile and the `packages.txt`
   snapshot; README, both stow commands and dependencies were updated.
 - Verified live: launching `qs -c control-center`, the window and navigation,

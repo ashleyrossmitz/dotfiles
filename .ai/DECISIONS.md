@@ -622,3 +622,39 @@ dependency and licensing ambiguity; adding a system package for Inter —
 requires a package not present everywhere and adds dependencies; variable
 font only — static weights are more predictable across Pango, Qt and
 terminal/editor renderers.
+
+## 2026-12-21 — Pause QML file watching during theme applies
+
+**Decision:** `PersonalizationService.runAction()` pauses Quickshell's file
+watcher (`Quickshell.watchFiles = false`) before actions that rewrite
+`Theme.qml` (theme, palette, font and reset), restores it when the action
+process exits or fails to start, applies the JSON result to the live writable
+`Theme` properties, and schedules one `Quickshell.reload(false)` after a
+successful action. Non-theme actions leave watching enabled. The pause is per
+action, not a global disable of QML hot reload for external edits.
+**Why:** rewriting `Theme.qml` in the first part of an apply triggered a
+Quickshell hot reload while the QML `Process` running the Python backend was
+still active; destroying the old tree killed the backend before it restarted
+`swaybg` and the helpers, leaving the old wallpaper visible and risking a
+half-applied transaction. Pausing the watcher keeps the transaction and the
+post-commit `swaybg`/Waybar/mako restarts alive; the explicit reload after
+success refreshes Quickshell's file-scanner baseline and restores hot reload.
+Restoring the watcher on error preserves the backend's rollback and error
+message.
+**Rejected:** permanently disabling watching — loses normal QML hot reload;
+launching a detached backend with a result-file polling protocol — extra
+state and race handling; relying on hot reload mid-transaction or moving
+post-commit effects into another detached helper — still leaves partial-state
+reload races and duplicates process lifecycle logic.
+
+## 2026-12-21 — Downloaded Mac wallpaper as the Mac theme default
+
+**Decision:** move the downloaded macOS-style artwork into
+`assets/Pictures/Wallpapers/mac-wallpaper.jpeg` and point
+`themes/mac/theme.toml` at it, keeping `mac-graphite.png` in the set as an
+alternative wallpaper. Document `mac-wallpaper.jpeg` as third-party artwork
+under its copyright holder's terms rather than original project artwork.
+**Why:** the Mac look should use the requested downloaded wallpaper by
+default while preserving the earlier original wallpaper as a selectable
+option and keeping all wallpaper references repo-relative and validated by
+`scripts/personalization validate`.
