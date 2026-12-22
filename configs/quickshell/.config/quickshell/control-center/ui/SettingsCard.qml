@@ -17,7 +17,7 @@ ColumnLayout {
         text: root.title
         color: Theme.fg
         font.family: Theme.fontFamily
-        font.pixelSize: 15
+        font.pixelSize: Theme.fontSize(15)
         font.weight: Font.DemiBold
         Layout.fillWidth: true
         visible: text !== ""
@@ -27,7 +27,7 @@ ColumnLayout {
         text: root.description
         color: Theme.fgMuted
         font.family: Theme.fontFamily
-        font.pixelSize: 12
+        font.pixelSize: Theme.fontSize(12)
         Layout.fillWidth: true
         wrapMode: Text.WordWrap
         visible: text !== ""

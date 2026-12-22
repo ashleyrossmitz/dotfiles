@@ -1,6 +1,6 @@
 # MacOS theme improvement plan
 
-Updated: 2026-12-21
+Updated: 2026-12-22
 Source: user's Obsidian note about fixing the MacOS theme and the local
 `macOS_reference.jpg` reference screenshot (macOS desktop with a unified
 translucent menu bar, frosted rounded window chrome and a translucent dock).
@@ -105,7 +105,7 @@ broad visual redesign comes before optional new surfaces.
 | ID | Priority | Item | Why / acceptance |
 | --- | --- | --- | --- |
 | P0-1a | P0 | Font roles (done) | Separate UI font from monospace/terminal/editor font, use JetBrainsMono Nerd Font Mono for Mac terminal/code, route Fontconfig Mono/monospace vs UI patterns, map VSCodium UI/editor fields with `workbench.experimental.fontFamily`. Ash single-role output stays byte-identical. |
-| P0-1b | P0 | UI font size scaling | Scale UI text up about 2 px in the Mac theme via a validated style token (control sizes and typography hierarchy included). Ash stays unchanged. |
+| P0-1b | P0 | UI font size scaling (done) | Scale UI text up about 2 px in the Mac theme via a validated style token (control sizes and typography hierarchy included). Ash stays unchanged. |
 | P0-2 | P0 | Fuzzel selection contrast | Selected row must stand out clearly with both mouse and keyboard while keeping text readable. |
 | P0-3 | P0 | Niri overview focus ring | Reproduce the lagging partial blue border, isolate radius/clip/blur/focus-ring interaction, fix or document an upstream limitation. |
 | P1-1 | P1 | Waybar token foundation | Add and validate `bar_style`, `bar_radius`, `bar_opacity`, `bar_padding`, `module_spacing`, `module_background`; Ash defaults reproduce the current separated look. |
@@ -137,7 +137,7 @@ broad visual redesign comes before optional new surfaces.
 ## Progress
 
 - [x] P0-1a Font roles (UI vs monospace, Fontconfig routing, VSCodium mapping)
-- [ ] P0-1b UI font size scaling
+- [x] P0-1b UI font size scaling
 - [ ] P0-2 Fuzzel selection contrast
 - [ ] P0-3 Niri overview focus ring
 - [ ] P1-1 Waybar token foundation
@@ -166,3 +166,15 @@ broad visual redesign comes before optional new surfaces.
   static checks, isolated `fc-match`/VSCodium tests, live apply/reset round
   trip with byte-identical Ash baseline. Awaiting user evaluation; next is
   P0-1b (UI size scaling).
+- 2026-12-22: P0-1b done — added style token `font_size_delta`
+  (`fontSizeDelta` in `Theme.qml`; default 0, range 0..8, Mac 2) and
+  `Theme.fontSize(base)` for Control Center text, previews use the previewed
+  theme delta, and fixed text containers/buttons scale so text does not
+  clip. Native renderers add the delta to Waybar/nwg-bar/gtklock CSS (px),
+  Fuzzel/mako/Waybar calendar (pt, 0.75 × px), and VSCodium
+  `workbench.experimental.fontSize` (13 + delta, key omitted at 0).
+  Validated all targets; verified static checks, isolated rendering and
+  validation tests, transactional rollback, live Mac↔Ash round trip
+  byte-identical baseline, and offscreen Quickshell layout harness at
+  delta 2 across pages/cards. Awaiting user evaluation; next is P0-2
+  (Fuzzel selection contrast).

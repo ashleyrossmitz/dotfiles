@@ -46,7 +46,7 @@ Flickable {
                     text: "Mute audio"
                     color: Theme.fgMuted
                     font.family: Theme.fontFamily
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontSize(12)
                     Layout.fillWidth: true
                     Layout.alignment: Qt.AlignVCenter
                 }
@@ -55,7 +55,7 @@ Flickable {
                     text: AudioService.outputMuted ? "audio muted" : "audio on"
                     color: AudioService.outputMuted ? Theme.accent : Theme.fgSubtle
                     font.family: Theme.fontFamily
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.fontSize(11)
                     Layout.alignment: Qt.AlignVCenter
                 }
 
@@ -91,7 +91,7 @@ Flickable {
                     text: "No output devices found"
                     color: Theme.fgSubtle
                     font.family: Theme.fontFamily
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontSize(12)
                     Layout.fillWidth: true
                     Layout.preferredHeight: Theme.rowHeight
                     verticalAlignment: Text.AlignVCenter
@@ -122,7 +122,7 @@ Flickable {
                     text: "Mute microphone"
                     color: Theme.fgMuted
                     font.family: Theme.fontFamily
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontSize(12)
                     Layout.fillWidth: true
                     Layout.alignment: Qt.AlignVCenter
                 }
@@ -131,7 +131,7 @@ Flickable {
                     text: AudioService.inputMuted ? "microphone muted" : "microphone on"
                     color: AudioService.inputMuted ? Theme.accent : Theme.fgSubtle
                     font.family: Theme.fontFamily
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.fontSize(11)
                     Layout.alignment: Qt.AlignVCenter
                 }
 
@@ -167,7 +167,7 @@ Flickable {
                     text: "No input devices found"
                     color: Theme.fgSubtle
                     font.family: Theme.fontFamily
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontSize(12)
                     Layout.fillWidth: true
                     Layout.preferredHeight: Theme.rowHeight
                     verticalAlignment: Text.AlignVCenter

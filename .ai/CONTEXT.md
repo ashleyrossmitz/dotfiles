@@ -1,6 +1,6 @@
 # Project context
 
-Updated: 2026-12-21
+Updated: 2026-12-22
 Repository: `~/dotfiles` (`git@github.com:ashleyrossmitz/dotfiles.git`), branch `main`.
 Memory: `.ai/` is versioned in git and available after cloning.
 
@@ -260,10 +260,19 @@ separately for a quick color check.
   role from `Theme.qml` and the mono role from Alacritty. VSCodium 1.143
   was inspected to confirm `workbench.experimental.fontFamily` feeds the
   workbench UI font variable.
+- UI font size scaling: style token `font_size_delta` (`fontSizeDelta` in
+  `Theme.qml`, default 0, Mac 2) adds pixels to interface typography.
+  `Theme.fontSize(base)` applies it to Control Center text (the page title
+  already uses `titleSize` and is not wrapped), theme previews use the
+  previewed theme's delta, and card/button heights grow with the delta so
+  text does not clip. Native renderers add the same delta: Waybar/nwg-bar/
+  gtklock CSS in px, Fuzzel/mako/calendar in points (px × 0.75), and
+  VSCodium `workbench.experimental.fontSize` (13 + delta). At delta 0 all
+  outputs, including the omitted VSCodium key, match the Ash baseline.
 - The Control Center theme takes colors from `palette.toml` and style tokens
   from `Theme.qml` (checked by `palette-check` and style validation); the
   default font is Departure Mono. `Theme` color properties, `fontFamily` and
-  the 31 style tokens are writable so `PersonalizationService` updates the UI
+  the 32 style tokens are writable so `PersonalizationService` updates the UI
   immediately from action results; derived surfaces, `accentSoft`, `hover`,
   `overlay` and `accentText` adapt controls. `shell.qml` uses a transparent
   `FloatingWindow` with a rounded surface backdrop, rounded mask/blur region

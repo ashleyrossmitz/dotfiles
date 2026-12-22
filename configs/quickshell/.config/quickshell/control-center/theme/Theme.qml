@@ -34,6 +34,7 @@ Singleton {
     property int animationDuration: 120
     property int windowAnimationDuration: 300
     property int titleSize: 28
+    property int fontSizeDelta: 0
     property bool pillControls: false
     property bool monochromeIcons: false
     property int notificationPadding: 5
@@ -65,4 +66,8 @@ Singleton {
     readonly property color altSurface: Qt.rgba(bgAlt.r, bgAlt.g, bgAlt.b, surfaceOpacity)
     readonly property color raisedSurface: Qt.rgba(bgRaised.r, bgRaised.g, bgRaised.b, surfaceOpacity)
     readonly property color insetSurface: Qt.rgba(bg.r, bg.g, bg.b, Math.min(1, surfaceOpacity + 0.08))
+
+    function fontSize(base) {
+        return Math.round(Number(base)) + fontSizeDelta;
+    }
 }

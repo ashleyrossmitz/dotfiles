@@ -9,7 +9,7 @@ Text {
     color: !root.enabled ? Theme.fgSubtle
         : mouseArea.containsMouse ? Theme.fg : Theme.accent
     font.family: Theme.fontFamily
-    font.pixelSize: 12
+    font.pixelSize: Theme.fontSize(12)
     font.underline: mouseArea.containsMouse && root.enabled
 
     Behavior on color {

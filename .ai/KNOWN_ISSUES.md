@@ -1,6 +1,6 @@
 # Known issues and tech debt
 
-Updated: 2026-12-21
+Updated: 2026-12-22
 Statuses: `[open]`, `[resolved]`, `[intentional]`, `[low]`, `[?]`.
 
 ## Environment
@@ -247,6 +247,25 @@ override.
 **Remaining:** the VSCodium mapping was verified in the generated settings and
 bundled 1.143 workbench source, not in a live editor window; restart/reload
 VSCodium after applying a theme to see the new UI font.
+
+### [resolved] Mac theme UI font size scaling
+
+The Mac theme used the same small UI text sizes as Ash and had no style
+token for typography scaling. `font_size_delta` (`fontSizeDelta`, default 0,
+Mac 2) now drives Control Center `Theme.fontSize(base)` text and previews,
+fixed card/button heights, native Waybar/nwg-bar/gtklock CSS px sizes,
+Fuzzel/mako/calendar pt sizes (0.75 × px) and VSCodium
+`workbench.experimental.fontSize` (13 + delta, omitted at 0). Validators
+check every target, and delta 0 regenerates the tracked Ash baseline
+byte-identically. Verified via static checks, isolated rendering/validation
+tests, transactional rollback, live Mac↔Ash round trip and an offscreen
+Quickshell harness at delta 2 across all pages and fixed cards without
+overflow.
+**Remaining:** confirm the +2 px look in the live Control Center and after
+restarting VSCodium; local Fuzzel 1.15 `--check-config` also rejects the
+pre-existing `selection-radius` option in `[main]` (baseline and Mac alike;
+copying the config without that line passes with
+`font=Inter:size15.5`).
 
 ### [low] Cursor theme switching was tested only with Adwaita
 

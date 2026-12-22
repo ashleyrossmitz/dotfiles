@@ -37,6 +37,8 @@ Rectangle {
         ? root.style.controlBorderWidth : Theme.controlBorderWidth
     readonly property bool previewPill: root.style.pillControls !== undefined
         ? root.style.pillControls : Theme.pillControls
+    readonly property int previewFontSizeDelta: root.style.fontSizeDelta !== undefined
+        ? root.style.fontSizeDelta : Theme.fontSizeDelta
 
     function withAlpha(color, alpha) {
         return Qt.rgba(color.r, color.g, color.b, alpha);
@@ -93,7 +95,7 @@ Rectangle {
             text: "Ash"
             color: root.paletteFgMuted
             font.family: root.previewFont
-            font.pixelSize: 8
+            font.pixelSize: 8 + root.previewFontSizeDelta
         }
     }
 
@@ -149,7 +151,7 @@ Rectangle {
             text: "Personalization"
             color: root.paletteFg
             font.family: root.previewFont
-            font.pixelSize: root.previewPill ? 10 : 9
+            font.pixelSize: (root.previewPill ? 10 : 9) + root.previewFontSizeDelta
             font.weight: Font.DemiBold
         }
 

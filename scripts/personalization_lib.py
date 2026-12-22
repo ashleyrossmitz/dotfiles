@@ -550,6 +550,7 @@ def update_vscodium_settings(
     text: str,
     ui_family: str,
     mono_family: str,
+    font_size_delta: int = 0,
 ) -> str:
     try:
         data = json.loads(text)
@@ -581,13 +582,15 @@ def update_vscodium_settings(
     else:
         data.pop("workbench.experimental.fontFamily", None)
 
-    return json.dumps(data, indent=4, ensure_ascii=False) + "\n"
+    rendered = json.dumps(data, indent=4, ensure_ascii=False) + "\n"
+    return ps.update_vscodium_font_size(rendered, font_size_delta)
 
 
 def write_font_files(
     ui_family: str,
     mono_family: str,
     tx: pp.FileTransaction,
+    font_size_delta: int = 0,
 ) -> None:
     paths = {relpath: ROOT / relpath for relpath in FONT_FILES}
     for path in paths.values():
@@ -658,6 +661,7 @@ def write_font_files(
             pp.read_text(settings),
             ui_family,
             mono_family,
+            font_size_delta,
         ),
     )
 
@@ -1209,7 +1213,9 @@ def apply_theme(theme_id: str) -> dict:
 
     def write(tx: pp.FileTransaction) -> None:
         pp.apply_palette(palette["path"], tx)
-        write_font_files(font, mono_font, tx)
+        write_font_files(
+            font, mono_font, tx, theme["style"]["font_size_delta"]
+        )
         ps.apply_style(theme["style"], palette["palette"], tx)
         write_cursor_include(cursor, cursor_size, tx)
         state.update(
@@ -1242,7 +1248,9 @@ def apply_font(family: str) -> dict:
     palette = read_active_palette()["palette"]
 
     def write(tx: pp.FileTransaction) -> None:
-        write_font_files(family, family, tx)
+        write_font_files(
+            family, family, tx, style["font_size_delta"]
+        )
         state["font"] = family
         state["mono_font"] = family
         write_state(state, tx)

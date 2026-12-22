@@ -1,6 +1,6 @@
 # Architecture
 
-Updated: 2026-12-21
+Updated: 2026-12-22
 
 ## Layers
 
@@ -97,23 +97,27 @@ theme manifest contains `name`, `description`, `palette`, `font`, optional
 `mono_font` (defaults to `font`), `wallpaper`,
 `cursor`, `cursor_size`, optional `fit` and optional `[style]`. Style tokens
 cover corners, borders, shadows, blur, surface/window/terminal/overlay
-opacity, spacing, animation timing, pill controls and monochrome icons; Ash
-omits `[style]` and uses the defaults that reproduce its original square,
-opaque geometry. `font` selects interface text and `mono_font` selects the
-monospace family for Alacritty, VSCodium editor/terminal/debug/notebook
-fields and Fontconfig `Mono`/`monospace` patterns; when they differ, VSCodium
-also receives `workbench.experimental.fontFamily` and UI text fields use
-`font`. `personalization_style.py` renders those tokens into marker
-blocks in niri, Alacritty, Fuzzel, mako, Waybar/nwg-bar/gtklock CSS, the
-Waybar calendar and `Theme.qml`, and validates the resulting files. Imported
+opacity, spacing, animation timing, pill controls, monochrome icons,
+notification geometry, calendar padding and a `font_size_delta` UI size
+increase (default 0; Mac 2); Ash omits `[style]` and uses the defaults that
+reproduce its original square, opaque geometry. `font` selects interface text
+and `mono_font` selects the monospace family for Alacritty, VSCodium
+editor/terminal/debug/notebook fields and Fontconfig `Mono`/`monospace`
+patterns; when they differ, VSCodium also receives
+`workbench.experimental.fontFamily` and UI text fields use `font`.
+`personalization_style.py` renders those tokens into marker blocks in niri,
+Alacritty, Fuzzel, mako, Waybar/nwg-bar/gtklock CSS, the Waybar calendar and
+`Theme.qml`, updates Fuzzel/mako/VSCodium UI font sizes (VSCodium
+`workbench.experimental.fontSize = 13 + delta`, omitted at 0; Pango/GTK
+sizes converted from px to pt), and validates the resulting files. Imported
 wallpapers are copied to `~/.local/share/ash/wallpapers/`; cursor previews
 are rendered to `~/.cache/ash/cursors/`.
 
 Palette changes copy the chosen palette into `palette.toml`, rewrite every
 checked config plus `Theme.qml` and the VSCodium theme source in one file
-transaction, and re-apply the current style markers with the new palette
-colors. Font changes rewrite every family reference and validate the family
-with `fc-list`, leaving the style intact. When `font` and `mono_font` differ,
+transaction, and re-apply the current style markers and UI font sizes with
+the new palette colors. Font changes rewrite every family reference and
+validate the family with `fc-list`, preserving the active style sizes. When `font` and `mono_font` differ,
 interface configs (Waybar, Fuzzel, nwg-bar, gtklock, mako, calendar popup,
 `Theme.qml`, VSCodium markdown/scm/workbench) use `font`, while Alacritty,
 VSCodium editor/chat/terminal/debug/notebook fields and Fontconfig
@@ -318,11 +322,15 @@ dependencies and uses no secrets. Runtime checks (`niri validate`,
 - `control-center/theme/` — colors from `palette.toml` and shared sizes;
   `Theme.qml` holds the active palette values, font family and writable
   style tokens (radii, borders, opacity, blur, shadows, spacing, animation,
-  pill controls, monochrome icons) and derives surfaces, `accentSoft`,
-  `hover`, `overlay`, `shadowColor` and `accentText`. Hex values are not
-  duplicated in pages. Ash defaults set `radius`, `radiusSmall` and
-  `windowRadius` to 0 with opaque surfaces and no shadows/blur; non-zero
-  values and translucent surfaces come from theme `[style]` tables.
+  title size, UI font-size delta, pill controls, monochrome icons) and derives
+  surfaces, `accentSoft`, `hover`, `overlay`, `shadowColor` and `accentText`.
+  `Theme.fontSize(base)` adds the active `fontSizeDelta` to Control Center
+  text; fixed text containers and buttons grow with the delta, and
+  `ThemePreview` applies the previewed theme's delta to its miniature label.
+  Hex values are not duplicated in pages. Ash defaults set `radius`,
+  `radiusSmall` and `windowRadius` to 0 with opaque surfaces and no
+  shadows/blur; non-zero values and translucent surfaces come from theme
+  `[style]` tables.
 - Personalization is a backend CLI/service boundary: pages call
   `PersonalizationService`, which calls `scripts/personalization`; pages do
   not read or rewrite configs. New files under `control-center` require
@@ -416,11 +424,13 @@ dependencies and uses no secrets. Runtime checks (`niri validate`,
 - Themes are `themes/<id>/theme.toml` with `name`, `description`, `palette`,
   `font`, `wallpaper`, `cursor`, `cursor_size`, optional `fit` and optional
   `[style]`. Style keys cover radii, border widths, shadows, blur, opacity,
-  spacing, animations, title size, pill controls, monochrome icons,
-  notification geometry and calendar padding; Ash omits `[style]` so the
-  defaults reproduce the original Ash look. Marker blocks
+  spacing, animations, title size, UI font-size delta, pill controls,
+  monochrome icons, notification geometry and calendar padding; Ash omits
+  `[style]` so the defaults reproduce the original Ash look. Marker blocks
   (`BEGIN/END theme-style`) in native configs are rendered from these tokens
-  and the active palette.
+  and the active palette; Fuzzel/mako font sizes and VSCodium
+  `workbench.experimental.fontSize` are validated alongside them and omitted
+  or reset to baseline at delta 0.
 - Adding a built-in preset is data only; `scripts/personalization validate`
   checks references to built-in palettes and wallpapers, validates style keys
   and renders every theme style, without requiring installed fonts or

@@ -34,6 +34,7 @@ sidebar_width = 280
 animation_ms = 180
 window_animation_ms = 260
 title_size = 30
+font_size_delta = 2
 pill_controls = true
 monochrome_icons = true
 notification_padding = 12

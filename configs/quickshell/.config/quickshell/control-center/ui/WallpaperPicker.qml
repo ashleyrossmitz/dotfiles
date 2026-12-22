@@ -136,7 +136,7 @@ Item {
                         text: "Import wallpaper"
                         color: Theme.fg
                         font.family: Theme.fontFamily
-                        font.pixelSize: 16
+                        font.pixelSize: Theme.fontSize(16)
                         font.weight: Font.DemiBold
                         Layout.fillWidth: true
                     }
@@ -145,7 +145,7 @@ Item {
                         text: "PNG, JPEG, WebP, BMP or GIF"
                         color: Theme.fgSubtle
                         font.family: Theme.fontFamily
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.fontSize(10)
                     }
 
                     TextButton {
@@ -183,7 +183,7 @@ Item {
                         text: root.currentPath
                         color: Theme.fgMuted
                         font.family: Theme.fontFamily
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.fontSize(10)
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignRight
                         elide: Text.ElideMiddle
@@ -256,7 +256,7 @@ Item {
                                     text: entry.fileIsDir ? "DIR" : "IMG"
                                     color: entry.fileIsDir ? Theme.accent : Theme.fgSubtle
                                     font.family: Theme.fontFamily
-                                    font.pixelSize: 8
+                                    font.pixelSize: Theme.fontSize(8)
                                     font.letterSpacing: 0.8
                                     Layout.preferredWidth: 26
                                 }
@@ -265,7 +265,7 @@ Item {
                                     text: entry.fileName
                                     color: entry.selected ? Theme.accent : Theme.fg
                                     font.family: Theme.fontFamily
-                                    font.pixelSize: 12
+                                    font.pixelSize: Theme.fontSize(12)
                                     Layout.fillWidth: true
                                     elide: Text.ElideRight
                                 }
@@ -275,7 +275,7 @@ Item {
                                     text: "›"
                                     color: Theme.fgSubtle
                                     font.family: Theme.fontFamily
-                                    font.pixelSize: 14
+                                    font.pixelSize: Theme.fontSize(14)
                                 }
                             }
 
@@ -302,7 +302,7 @@ Item {
                         text: "No images in this folder"
                         color: Theme.fgSubtle
                         font.family: Theme.fontFamily
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontSize(11)
                     }
                 }
 
@@ -337,7 +337,7 @@ Item {
                             ? root.selectedPath : "Select an image to import"
                         color: root.selectedPath !== "" ? Theme.fg : Theme.fgSubtle
                         font.family: Theme.fontFamily
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontSize(11)
                         Layout.fillWidth: true
                         elide: Text.ElideMiddle
                         wrapMode: Text.NoWrap

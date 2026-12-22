@@ -1,6 +1,6 @@
 # Roadmap
 
-Updated: 2026-12-21
+Updated: 2026-12-22
 
 ## Done
 
@@ -81,6 +81,15 @@ Updated: 2026-12-21
   editor/chat/terminal/debug/notebook mono; state syncs both roles; Ash
   single-role output remains byte-identical. Verified via static checks,
   isolated Fontconfig/VSCodium tests, live theme apply and reset round trip.
+- [x] 2026-12-22: Mac theme UI font-size scaling: validated
+  `font_size_delta` style token (`fontSizeDelta`, default 0, Mac 2) drives
+  Control Center `Theme.fontSize(base)` text, previews, and scaled
+  card/button heights, plus Waybar/nwg-bar/gtklock CSS px, Fuzzel/mako/
+  calendar pt (0.75 × px) and VSCodium `workbench.experimental.fontSize`
+  (13 + delta, omitted at 0). Verified static checks, isolated rendering/
+  validation, transactional rollback, live Mac↔Ash round trip and
+  offscreen Quickshell page/card layout harness at delta 2; Ash baseline
+  remains byte-identical.
 
 ## In progress
 

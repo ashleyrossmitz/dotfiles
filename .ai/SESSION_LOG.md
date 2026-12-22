@@ -2,6 +2,50 @@
 
 New entries on top. Each entry: goal, done, unfinished, next step.
 
+## 2026-12-22 — Mac theme P0-1b: UI font-size scaling
+
+**Goal:** increase Mac UI typography by about 2 px via a validated style
+token across the Control Center and native UI surfaces while keeping Ash
+unchanged, then wait for explicit user evaluation before advancing to P0-2.
+
+**Done:**
+- Added `font_size_delta` (`fontSizeDelta`, int, default 0, range 0..8) to
+  `STYLE_SPEC`/theme validation and rendering into `Theme.qml`; state,
+  payload and `PersonalizationService` sync the live value, and theme
+  cards receive the normalized style delta. Mac sets `font_size_delta = 2`.
+- Wrapped Control Center text `font.pixelSize` expressions with
+  `Theme.fontSize(base)`; the page title stays on `Theme.titleSize` and
+  `ThemePreview` scales miniature labels by the previewed theme's delta.
+  Fixed text containers scale where needed (theme card/description and
+  `PushButton`) to avoid clipping.
+- `personalization_style.py` updates native UI sizes: Waybar/nwg-bar/
+  gtklock CSS in px, Fuzzel/mako/Waybar calendar in pt (0.75 × px), and
+  VSCodium `workbench.experimental.fontSize = 13 + delta` (removed at 0).
+  Validators check every target alongside style markers/alphas;
+  `apply_style` writes VSCodium sizes inside the shared transaction, and
+  `apply_theme`/`apply_font` pass the active delta. Palette/font changes
+  preserve it.
+- Verified: `scripts/check`, `palette-check`, `personalization validate`;
+  isolated rendering/validation tests for Fuzzel `size15.5`, mako `12.5`,
+  calendar `12.5pt`, gtklock/nwg-bar/Waybar +2 px, VSCodium 15/removal at
+  0 and rejected invalid inputs; style-only delta 3/0 applies and
+  `apply_font`/palette changes preserve the active delta; transactional
+  rollback with forced validation failure; offscreen Quickshell layout
+  harness at delta 2 across all Control Center pages and fixed cards (no
+  clipped text or card overflow); live Mac↔Ash round trip restores
+  tracked generated configs byte-identically (with `fontSizeDelta: 0` and
+  helper in `Theme.qml`).
+
+**Unfinished / notes:**
+- User visual evaluation of the +2 px layout in the real Control Center
+  and VSCodium window remains; restart VSCodium to pick up the new UI size.
+- Local Fuzzel 1.15 rejects the pre-existing `selection-radius` option in
+  `[main]` (both baseline and Mac); a copy without that line passes
+  `--check-config` with `font=Inter:size15.5`. QML still has no CI check.
+
+**Next:** wait for explicit user yes/no evaluation of P0-1b, fix if asked,
+then advance to P0-2 (Fuzzel selection contrast).
+
 ## 2026-12-21 — Mac theme P0-1a: separate UI and monospace font roles
 
 **Goal:** fix broken Mac terminal typography (proportional Inter in

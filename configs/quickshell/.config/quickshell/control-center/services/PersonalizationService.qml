@@ -230,6 +230,7 @@ Singleton {
         if (style.animationDuration !== undefined) Theme.animationDuration = style.animationDuration;
         if (style.windowAnimationDuration !== undefined) Theme.windowAnimationDuration = style.windowAnimationDuration;
         if (style.titleSize !== undefined) Theme.titleSize = style.titleSize;
+        if (style.fontSizeDelta !== undefined) Theme.fontSizeDelta = style.fontSizeDelta;
         if (style.pillControls !== undefined) Theme.pillControls = style.pillControls;
         if (style.monochromeIcons !== undefined) Theme.monochromeIcons = style.monochromeIcons;
         if (style.notificationPadding !== undefined) Theme.notificationPadding = style.notificationPadding;

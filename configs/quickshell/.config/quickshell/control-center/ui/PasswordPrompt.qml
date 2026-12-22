@@ -40,7 +40,7 @@ Rectangle {
             text: "Password for " + root.networkName
             color: Theme.fg
             font.family: Theme.fontFamily
-            font.pixelSize: 12
+            font.pixelSize: Theme.fontSize(12)
             Layout.fillWidth: true
             elide: Text.ElideRight
         }
@@ -55,7 +55,7 @@ Rectangle {
             selectionColor: Theme.accent
             selectedTextColor: Theme.accentText
             font.family: Theme.fontFamily
-            font.pixelSize: 12
+            font.pixelSize: Theme.fontSize(12)
             leftPadding: 10
             rightPadding: 10
             topPadding: 6

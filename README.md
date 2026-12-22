@@ -83,8 +83,9 @@ Beyond the configs there are a few custom pieces:
   look is saved in `~/.config/ash/personalization.json`. Built-in looks are
   Ash — square corners, opaque surfaces and Departure Mono — and Mac —
   frosted translucent graphite layers, rounded corners, soft shadows, compact
-  pill controls, monochrome icons, Inter interface text and JetBrainsMono
-  Nerd Font Mono for terminal/editor text — both driven by the same style
+  pill controls, monochrome icons, a slightly larger (2 px) UI font size,
+  Inter interface text and JetBrainsMono Nerd Font Mono for terminal/editor
+  text — both driven by the same style
   tokens, so every page adapts. The UI is entirely in English. Bluetooth,
   Desktop, Input Devices, Notifications, Applications, Updates and About are
   still placeholders.
@@ -232,8 +233,12 @@ and Mac ship built in); user presets live in `~/.config/ash/palettes/` and
 `cursor`, `cursor_size`, optional `fit` and an optional `[style]` table; Ash
 omits `[style]` and gets the defaults that reproduce the original square,
 opaque look. Style tokens cover corners, borders, shadows, blur,
-surface/window/terminal/overlay opacity, spacing, animations, pill controls
-and monochrome icons. `font` selects interface text; `mono_font` selects the
+surface/window/terminal/overlay opacity, spacing, animations, pill controls,
+monochrome icons and a UI font-size delta (`font_size_delta`). The size delta
+adds pixels to interface text in the Control Center, Waybar/nwg-bar/gtklock
+CSS, the Waybar calendar, Fuzzel and mako; VSCodium receives the equivalent
+`workbench.experimental.fontSize`. Ash uses the default 0 and stays
+unchanged. `font` selects interface text; `mono_font` selects the
 monospace family for Alacritty, VSCodium's editor, terminal, debug and
 notebook fields, and Fontconfig `Mono`/`monospace` requests. When the two
 roles differ, VSCodium's `workbench.experimental.fontFamily` also switches
@@ -303,13 +308,15 @@ opaque surfaces, Departure Mono, the lain wallpaper, the Adwaita cursor, 24 px
 cursor size and fill fit — is the default and reset target. The built-in `Mac`
 theme (`themes/mac/theme.toml`, palette `palettes/mac.toml`) adds neutral
 graphite surfaces, frosted translucent layers, rounded corners, soft shadows,
-thin borders, compact pill controls, monochrome icons, Inter interface text
-and JetBrainsMono Nerd Font Mono for terminal/editor text on the
+thin borders, compact pill controls, monochrome icons, Inter interface text,
+a 2 px UI font-size increase (`font_size_delta = 2`) and
+JetBrainsMono Nerd Font Mono for terminal/editor text on the
 `mac-wallpaper.jpeg` wallpaper (`mac-graphite.png` remains available as an
 alternative). Its `[style]` tokens and the Ash defaults are
 rendered into the configs by `scripts/personalization_style.py`, so switching
 themes updates Waybar, mako, niri, Fuzzel, nwg-bar, gtklock, the Waybar
-calendar, Alacritty, VSCodium and the Control Center together. Palettes are
+calendar, Alacritty, VSCodium (font family and UI size) and the Control
+Center together. Palettes are
 stored as TOML in `palettes/` (`ash.toml`, `mac.toml`), and themes in
 `themes/<name>/theme.toml` (`ash`, `mac`).
 

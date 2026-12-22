@@ -690,3 +690,30 @@ duplicating per-theme config trees — conflicts with the token/marker
 architecture and Ash byte-identical reset; only setting Alacritty/VSCodium
 explicit fonts without Fontconfig routing — GTK/Electron/Qt apps would still
 fall back to incorrect fonts.
+
+## 2026-12-22 — UI font-size delta as a validated style token
+
+**Decision:** add `font_size_delta` (`fontSizeDelta` in `Theme.qml`, int,
+default 0, range 0..8) to the style schema and set it to 2 in the Mac theme.
+Control Center text sizes go through `Theme.fontSize(base)` (rounds base and
+adds the active delta); the page title keeps `Theme.titleSize`, and
+`ThemePreview` scales miniature labels by the previewed theme's
+`fontSizeDelta`. Fixed text containers and `PushButton` grow with the delta
+to avoid clipping. Native renderers add the same delta in `Theme`-owned
+writes: Waybar/nwg-bar/gtklock CSS in pixels, Fuzzel/mako/Waybar calendar in
+points (0.75 × pixels), and VSCodium
+`workbench.experimental.fontSize = 13 + delta` (key removed at 0). Style
+blocks are still emitted only when tokens differ from Ash defaults, so at
+delta 0 every generated file stays byte-identical to the previous Ash
+baseline. `apply_style` owns the native size writes inside the shared
+transaction; theme and font applies pass the active delta and palette/font
+changes preserve it.
+**Why:** the Mac reference asks for slightly larger interface text; one
+validated token drives the Control Center, bar, launcher, notifications,
+lock screen, calendar and editor UI consistently, including live reloads and
+theme cards, without per-theme code paths or breaking the Ash reset.
+**Rejected:** hard-coding larger sizes in Mac-only QML/CSS branches —
+bypasses validation and drifts between surfaces; changing Qt/Wayland global
+scale or font DPI — also enlarges terminals/code and changes tiling
+geometry; scaling only QML — leaves native app chrome and VSCodium
+inconsistent with the Control Center.

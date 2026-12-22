@@ -119,7 +119,7 @@ Flickable {
                     text: "Wi-Fi"
                     color: Theme.fgMuted
                     font.family: Theme.fontFamily
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontSize(12)
                     Layout.fillWidth: true
                     Layout.alignment: Qt.AlignVCenter
                 }
@@ -128,7 +128,7 @@ Flickable {
                     text: NetworkService.wifiStateText
                     color: NetworkService.wifiActive ? Theme.accent : Theme.fgSubtle
                     font.family: Theme.fontFamily
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.fontSize(11)
                     Layout.alignment: Qt.AlignVCenter
                 }
 
@@ -197,7 +197,7 @@ Flickable {
                 visible: NetworkService.wiredDevices.length === 0
                 color: Theme.fgSubtle
                 font.family: Theme.fontFamily
-                font.pixelSize: 12
+                font.pixelSize: Theme.fontSize(12)
                 Layout.fillWidth: true
                 Layout.preferredHeight: Theme.rowHeight
                 verticalAlignment: Text.AlignVCenter
@@ -213,7 +213,7 @@ Flickable {
                 visible: text !== ""
                 color: Theme.error
                 font.family: Theme.fontFamily
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontSize(11)
                 Layout.fillWidth: true
                 Layout.bottomMargin: 8
                 wrapMode: Text.WordWrap
@@ -254,7 +254,7 @@ Flickable {
                 visible: NetworkService.wifiNetworks.length === 0
                 color: Theme.fgSubtle
                 font.family: Theme.fontFamily
-                font.pixelSize: 12
+                font.pixelSize: Theme.fontSize(12)
                 Layout.fillWidth: true
                 Layout.preferredHeight: Theme.rowHeight
                 verticalAlignment: Text.AlignVCenter

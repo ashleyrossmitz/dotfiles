@@ -49,14 +49,14 @@ Flickable {
                         text: "•"
                         color: Theme.accent
                         font.family: Theme.fontFamily
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.fontSize(12)
                     }
 
                     Text {
                         text: modelData
                         color: Theme.fg
                         font.family: Theme.fontFamily
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.fontSize(12)
                         Layout.fillWidth: true
                         elide: Text.ElideRight
                     }
