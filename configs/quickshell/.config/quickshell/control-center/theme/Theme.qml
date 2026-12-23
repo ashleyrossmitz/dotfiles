@@ -27,6 +27,12 @@ Singleton {
     property real accentSoftOpacity: 0.14
     property real selectionTint: 0.0
     property real hoverOpacity: 0.045
+    property string barStyle: "separated"
+    property int barRadius: 0
+    property real barOpacity: 1.0
+    property int barPadding: 0
+    property int moduleSpacing: 8
+    property bool moduleBackground: true
     property int pagePadding: 28
     property int cardPadding: 18
     property int rowHeight: 44

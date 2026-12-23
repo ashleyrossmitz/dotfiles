@@ -98,10 +98,12 @@ theme manifest contains `name`, `description`, `palette`, `font`, optional
 `cursor`, `cursor_size`, optional `fit` and optional `[style]`. Style tokens
 cover corners, borders, shadows, blur, surface/window/terminal/overlay
 opacity, spacing, animation timing, pill controls, monochrome icons,
-notification geometry, calendar padding, a `font_size_delta` UI size
-increase (default 0; Mac 2) and a `selection_tint` Fuzzel highlight blend
-(default 0; Mac 0.45, maximum 0.5); Ash omits `[style]` and uses the
-defaults that reproduce its original square, opaque geometry. `font` selects interface text
+notification geometry, calendar padding, Waybar composition (enum
+`bar_style`, `bar_radius`, `bar_opacity`, `bar_padding`, `module_spacing`,
+`module_background`), a `font_size_delta` UI size increase (default 0; Mac 2)
+and a `selection_tint` Fuzzel highlight blend (default 0; Mac 0.45, maximum
+0.5); Ash omits `[style]` and uses the defaults that reproduce its original
+square, opaque geometry and separated modules. `font` selects interface text
 and `mono_font` selects the monospace family for Alacritty, VSCodium
 editor/terminal/debug/notebook fields and Fontconfig `Mono`/`monospace`
 patterns; when they differ, VSCodium also receives
@@ -328,8 +330,8 @@ dependencies and uses no secrets. Runtime checks (`niri validate`,
 - `control-center/theme/` — colors from `palette.toml` and shared sizes;
   `Theme.qml` holds the active palette values, font family and writable
   style tokens (radii, borders, opacity, blur, shadows, spacing, animation,
-  title size, UI font-size delta, selection tint, pill controls, monochrome
-  icons) and derives
+  title size, UI font-size delta, selection tint, Waybar composition tokens,
+  pill controls, monochrome icons) and derives
   surfaces, `accentSoft`, `hover`, `overlay`, `shadowColor` and `accentText`.
   `Theme.fontSize(base)` adds the active `fontSizeDelta` to Control Center
   text; fixed text containers and buttons grow with the delta, and
@@ -433,9 +435,12 @@ dependencies and uses no secrets. Runtime checks (`niri validate`,
 - Themes are `themes/<id>/theme.toml` with `name`, `description`, `palette`,
   `font`, `wallpaper`, `cursor`, `cursor_size`, optional `fit` and optional
   `[style]`. Style keys cover radii, border widths, shadows, blur, opacity,
-  spacing, animations, title size, UI font-size delta, selection tint, pill
-  controls, monochrome icons, notification geometry and calendar padding; Ash
-  omits `[style]` so the defaults reproduce the original Ash look. Marker
+  spacing, animations, title size, UI font-size delta, selection tint,
+  Waybar composition tokens (`bar_style` enum `separated`/`unified`,
+  `bar_radius`, `bar_opacity`, `bar_padding`, `module_spacing`,
+  `module_background`), pill controls, monochrome icons, notification
+  geometry and calendar padding; Ash omits `[style]` so the defaults
+  reproduce the original Ash look and separated modules. Marker
   blocks (`BEGIN/END theme-style`) in native configs are rendered from these
   tokens and the active palette; Fuzzel selection color/alpha, Fuzzel/mako
   font sizes and VSCodium `workbench.experimental.fontSize` are validated

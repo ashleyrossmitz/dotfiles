@@ -2,6 +2,41 @@
 
 New entries on top. Each entry: goal, done, unfinished, next step.
 
+## 2026-12-23 — Mac theme P1-1: Waybar token foundation
+
+**Goal:** add and validate explicit Waybar composition tokens
+(`bar_style`, `bar_radius`, `bar_opacity`, `bar_padding`, `module_spacing`,
+`module_background`) so Ash's defaults reproduce the current separated bar and
+P1-2 can opt Mac into a unified panel; stop after verification and await user
+evaluation.
+
+**Done:**
+- Added the six tokens to `STYLE_SPEC` with defaults `separated`, 0, 1.0, 0,
+  8 and true; string enum support in style validation, QML serialization
+  (`property string barStyle: "separated"`), `Theme.qml` parsing, payload and
+  `PersonalizationService` live-style sync.
+- `waybar_style_body` now keeps the existing separated module CSS unchanged
+  at defaults; unified mode emits a `window#waybar` panel from `bar_radius`,
+  `bar_opacity`, `bar_padding` and theme border/shadow tokens, while
+  `module_spacing` overrides module `margin-left` and `module_background =
+  false` removes per-module background, border color and shadow.
+- Updated README, `.ai/CONTEXT.md`, `.ai/ARCHITECTURE.md`, `.ai/DECISIONS.md`,
+  `.ai/MAC_THEME_PLAN.md`, `.ai/ROADMAP.md` and this log. Mac did not opt into
+  unified mode yet; that remains P1-2.
+- Verified: `./scripts/check`, `./scripts/palette-check`,
+  `./scripts/personalization validate`, `py_compile`, `git diff --check`;
+  schema/enum/bounds/QML round-trip tests; Mac's existing Waybar CSS body is
+  byte-identical and Ash's remains empty; a temporary unified probe theme
+  applied, validated and rendered all six tokens into Waybar CSS, then
+  `theme ash` restored the baseline byte-identically.
+
+**Unfinished / notes:**
+- User evaluation of P1-1 remains before P1-2. QML is still not checked in
+  CI.
+
+**Next:** wait for explicit user yes/no evaluation of P1-1, fix if asked,
+then advance to P1-2 (unified Mac top bar).
+
 ## 2026-12-23 — Mac theme P0-3: Niri overview focus ring
 
 **Goal:** reproduce the overview (`Mod+Tab`) focus-ring bug where the blue

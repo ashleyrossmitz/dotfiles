@@ -223,6 +223,12 @@ Singleton {
         if (style.accentSoftOpacity !== undefined) Theme.accentSoftOpacity = style.accentSoftOpacity;
         if (style.selectionTint !== undefined) Theme.selectionTint = style.selectionTint;
         if (style.hoverOpacity !== undefined) Theme.hoverOpacity = style.hoverOpacity;
+        if (style.barStyle !== undefined) Theme.barStyle = style.barStyle;
+        if (style.barRadius !== undefined) Theme.barRadius = style.barRadius;
+        if (style.barOpacity !== undefined) Theme.barOpacity = style.barOpacity;
+        if (style.barPadding !== undefined) Theme.barPadding = style.barPadding;
+        if (style.moduleSpacing !== undefined) Theme.moduleSpacing = style.moduleSpacing;
+        if (style.moduleBackground !== undefined) Theme.moduleBackground = style.moduleBackground;
         if (style.pagePadding !== undefined) Theme.pagePadding = style.pagePadding;
         if (style.cardPadding !== undefined) Theme.cardPadding = style.cardPadding;
         if (style.rowHeight !== undefined) Theme.rowHeight = style.rowHeight;

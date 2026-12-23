@@ -108,7 +108,7 @@ broad visual redesign comes before optional new surfaces.
 | P0-1b | P0 | UI font size scaling (done) | Scale UI text up about 2 px in the Mac theme via a validated style token (control sizes and typography hierarchy included). Ash stays unchanged. |
 | P0-2 | P0 | Fuzzel selection contrast (done) | Selected row stands out clearly with mouse and keyboard while keeping text readable; validated `selection_tint` blends palette `bg-alt` toward `accent`, Ash stays unchanged. |
 | P0-3 | P0 | Niri overview focus ring (done) | Overview scales windows ~0.5×, turning a 1 px ring into a sub-pixel stroke with only bottom/right edges; radius/clip/blur/shadow ruled out. `niri_focus_ring_body` now raises an enabled 1 px ring to 2 px; Ash stays byte-identical. |
-| P1-1 | P1 | Waybar token foundation | Add and validate `bar_style`, `bar_radius`, `bar_opacity`, `bar_padding`, `module_spacing`, `module_background`; Ash defaults reproduce the current separated look. |
+| P1-1 | P1 | Waybar token foundation (done) | Added validated `bar_style` (`separated`/`unified`), `bar_radius`, `bar_opacity`, `bar_padding`, `module_spacing` and `module_background`; defaults reproduce Ash's separated look and Mac's CSS stays unchanged until P1-2. |
 | P1-2 | P1 | Unified Mac top bar | Thicker translucent panel, slight rounding, no per-module frames; workspaces left, clock centre, tray/sound/network/Control Center right. |
 | P1-3 | P1 | Official macOS palette | Use Apple's dark-mode system palette (for example systemBlue `#0A84FF`, systemGray steps) with checked contrast and updated palette docs. |
 | P1-4 | P1 | Frosted glass and radius hierarchy | Stronger surface translucency/blur where supported, subtle highlights, and outer window radius larger than card radius. |
@@ -140,7 +140,7 @@ broad visual redesign comes before optional new surfaces.
 - [x] P0-1b UI font size scaling
 - [x] P0-2 Fuzzel selection contrast
 - [x] P0-3 Niri overview focus ring
-- [ ] P1-1 Waybar token foundation
+- [x] P1-1 Waybar token foundation
 - [ ] P1-2 Unified Mac top bar
 - [ ] P1-3 Official macOS palette
 - [ ] P1-4 Frosted glass and radius hierarchy
@@ -155,6 +155,16 @@ broad visual redesign comes before optional new surfaces.
 
 ### Work log
 
+- 2026-12-23: P1-1 done — added validated Waybar composition tokens
+  `bar_style` (string enum `separated`/`unified`, default `separated`),
+  `bar_radius` (0..40, default 0), `bar_opacity` (0.25..1.0, default 1.0),
+  `bar_padding` (0..32, default 0), `module_spacing` (0..32, default 8) and
+  `module_background` (default true). The style schema now handles string
+  enums in manifests, `Theme.qml`, payload and live QML sync.
+  `waybar_style_body` emits a unified `window#waybar` panel only for
+  `bar_style = unified`, applies `module_spacing` to module `margin-left`, and
+  removes module cards when `module_background = false`; defaults keep Ash
+  byte-identical and leave Mac's separated CSS unchanged pending P1-2.
 - 2026-12-21: captured the user's note and reference, defined the ordered plan
   and priorities; starting with P0-1.
 - 2026-12-21: P0-1a done — theme manifests accept optional `mono_font`; Mac

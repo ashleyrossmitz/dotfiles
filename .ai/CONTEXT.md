@@ -231,7 +231,8 @@ separately for a quick color check.
   optional `fit` and optional `[style]` (radii,
   border widths, shadow, blur, surface/window/terminal/overlay opacity,
   spacing, animations, title size, pill controls, monochrome icons,
-  notification geometry, calendar padding, Fuzzel selection tint). Ash omits
+  notification geometry, calendar padding, Fuzzel selection tint, Waybar
+  composition). Ash omits
   `[style]` and uses
   defaults that reproduce the original square opaque look; Mac sets rounded
   corners, translucent layers, soft shadows, blur, pill controls and
@@ -286,10 +287,23 @@ separately for a quick color check.
   0.5, and a 1 px ring loses its top and left edges there; the Mac theme keeps
   its other CSS borders at 1 px while its window ring uses 2 px, and Ash
   already uses 2 px.
+- Waybar composition tokens: `bar_style` (`barStyle`, string enum
+  `separated`/`unified`, default `separated`), `bar_radius` (`barRadius`,
+  0..40, default 0), `bar_opacity` (`barOpacity`, 0.25..1.0, default 1.0),
+  `bar_padding` (`barPadding`, 0..32, default 0), `module_spacing`
+  (`moduleSpacing`, 0..32, default 8) and `module_background`
+  (`moduleBackground`, bool, default true). `bar_style = unified` emits one
+  `window#waybar` panel from `bar_radius`, `bar_opacity`, `bar_padding` and
+  the theme border/shadow tokens; `module_spacing` overrides the modules'
+  `margin-left`; `module_background = false` makes the module cards
+  transparent with no border/shadow. Defaults reproduce Ash's separated
+  modules byte-identically, and Mac currently keeps the same separated CSS
+  until P1-2 opts in. String tokens are validated against `STYLE_CHOICES` and
+  serialized as quoted QML strings.
 - The Control Center theme takes colors from `palette.toml` and style tokens
   from `Theme.qml` (checked by `palette-check` and style validation); the
   default font is Departure Mono. `Theme` color properties, `fontFamily` and
-  the 33 style tokens are writable so `PersonalizationService` updates the UI
+  the 39 style tokens are writable so `PersonalizationService` updates the UI
   immediately from action results; derived surfaces, `accentSoft`, `hover`,
   `overlay` and `accentText` adapt controls. `shell.qml` uses a transparent
   `FloatingWindow` with a rounded surface backdrop, rounded mask/blur region

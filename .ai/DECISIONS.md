@@ -779,3 +779,31 @@ and makes the Mac selection visibly rounded without adding a new token.
 the tracked config stayed invalid; hard-coding a Mac-only radius — drifts
 from `radius_small` and breaks the Ash square baseline; removing
 `selection-radius` entirely — loses the Mac rounding.
+
+
+## 2026-12-23 — Explicit Waybar composition tokens
+
+**Decision:** add six Waybar style tokens with Ash-compatible defaults:
+`bar_style` (`barStyle`, string enum `separated`/`unified`, default
+`separated`), `bar_radius` (`barRadius`, int 0..40, default 0),
+`bar_opacity` (`barOpacity`, real 0.25..1.0, default 1.0), `bar_padding`
+(`barPadding`, int 0..32, default 0), `module_spacing` (`moduleSpacing`, int
+0..32, default 8) and `module_background` (`moduleBackground`, bool, default
+true). The style schema now supports validated string enums, serialized as
+quoted QML strings and parsed back from `Theme.qml`, exposed in the state
+payload and synced by `PersonalizationService`. `waybar_style_body` keeps the
+existing separated module CSS when all bar tokens are at defaults; unified
+mode emits a `window#waybar` panel from `bar_radius`, `bar_opacity`,
+`bar_padding` and the theme border/shadow tokens, while `module_spacing`
+overrides the modules' `margin-left` and `module_background = false` makes
+module cards transparent without border or shadow. Mac keeps the defaults for
+now; P1-2 will opt it into the unified panel and layout.
+**Why:** the previous renderer always styled separate module rectangles, so
+the planned unified macOS menu bar could not be expressed without Mac-only
+CSS branches. Explicit bar tokens decouple Waybar composition from card
+tokens and keep Ash's familiar separated square bar byte-identical.
+**Rejected:** reusing `radius`/`surface_opacity` for the bar panel — couples
+the top bar to card geometry and opacity; hard-coding a Mac-only unified CSS
+block — bypasses theme tokens, validation and future presets; encoding
+`bar_style` as a number or boolean — a validated string enum keeps manifests
+and `Theme.qml` self-documenting.

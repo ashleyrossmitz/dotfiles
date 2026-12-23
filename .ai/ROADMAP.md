@@ -97,6 +97,13 @@ Updated: 2026-12-23
   tint, `palette-check` and style validation verify the derived color, and
   Ash at 0 keeps `2a1d33ff` byte-identically. Verified static checks,
   isolated rendering/rollback and live Fuzzel screenshot.
+- [x] 2026-12-23: Waybar token foundation: validated `bar_style` string enum
+  (`separated`/`unified`), `bar_radius`, `bar_opacity`, `bar_padding`,
+  `module_spacing` and `module_background` style tokens in manifests,
+  `Theme.qml`, state payload and QML live sync; renderer keeps Ash's
+  separated look byte-identical and supports a unified `window#waybar` panel
+  plus transparent modules. Verified static checks and isolated
+  rendering/validation tests.
 
 ## In progress
 

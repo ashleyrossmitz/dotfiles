@@ -65,7 +65,8 @@ CALENDAR_BASE_FONT_SIZE = 11
 VSCODIUM_BASE_FONT_SIZE = 13
 PX_TO_POINT = 0.75
 
-# key, QML property, QML type, default, minimum, maximum
+# key, QML property, QML type, default, minimum, maximum.
+# String tokens are enums; their accepted values live in STYLE_CHOICES.
 STYLE_SPEC = (
     ("radius", "radius", "int", 0, 0, 40),
     ("radius_small", "radiusSmall", "int", 0, 0, 40),
@@ -85,6 +86,12 @@ STYLE_SPEC = (
     ("accent_soft_opacity", "accentSoftOpacity", "real", 0.14, 0.0, 1.0),
     ("selection_tint", "selectionTint", "real", 0.0, 0.0, 0.5),
     ("hover_opacity", "hoverOpacity", "real", 0.045, 0.0, 1.0),
+    ("bar_style", "barStyle", "string", "separated", None, None),
+    ("bar_radius", "barRadius", "int", 0, 0, 40),
+    ("bar_opacity", "barOpacity", "real", 1.0, 0.25, 1.0),
+    ("bar_padding", "barPadding", "int", 0, 0, 32),
+    ("module_spacing", "moduleSpacing", "int", 8, 0, 32),
+    ("module_background", "moduleBackground", "bool", True, None, None),
     ("page_padding", "pagePadding", "int", 28, 16, 64),
     ("card_padding", "cardPadding", "int", 18, 8, 40),
     ("row_height", "rowHeight", "int", 44, 32, 72),
@@ -101,6 +108,10 @@ STYLE_SPEC = (
     ("notification_outer_margin", "notificationOuterMargin", "int", 0, 0, 48),
     ("calendar_padding", "calendarPadding", "int", 8, 0, 32),
 )
+
+STYLE_CHOICES = {
+    "bar_style": ("separated", "unified"),
+}
 
 STYLE_DEFAULTS = {entry[0]: entry[3] for entry in STYLE_SPEC}
 QML_PROPERTIES = {entry[1]: entry[0] for entry in STYLE_SPEC}
@@ -183,6 +194,14 @@ def _coerce_value(key: str, value, label: str):
         if not isinstance(value, bool):
             raise StyleError(f"{label}: style.{key} must be a boolean")
         return value
+    if kind == "string":
+        choices = STYLE_CHOICES[key]
+        if not isinstance(value, str) or value not in choices:
+            raise StyleError(
+                f"{label}: style.{key} must be one of: "
+                + ", ".join(choices)
+            )
+        return value
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise StyleError(f"{label}: style.{key} must be a number")
     if kind == "int":
@@ -232,6 +251,8 @@ def style_equal(first: dict, second: dict) -> bool:
 def format_qml_value(key: str, value) -> str:
     if STYLE_TYPES[key] == "bool":
         return "true" if value else "false"
+    if STYLE_TYPES[key] == "string":
+        return json.dumps(value, ensure_ascii=False)
     if STYLE_TYPES[key] == "int":
         return str(int(value))
     return repr(float(value))
@@ -258,8 +279,8 @@ def parse_qml_style(text: str) -> dict:
         if line.strip() == "":
             continue
         match = re.fullmatch(
-            r"    property (int|real|bool) ([A-Za-z][A-Za-z0-9]*): "
-            r"([^\s]+)",
+            r"    property (int|real|bool|string) "
+            r"([A-Za-z][A-Za-z0-9]*): ([^\s]+)",
             line,
         )
         if match is None:
@@ -276,6 +297,18 @@ def parse_qml_style(text: str) -> dict:
                     f"Theme.qml: invalid boolean for {prop}: {raw!r}"
                 )
             found[key] = raw == "true"
+        elif kind == "string":
+            try:
+                parsed = json.loads(raw)
+            except json.JSONDecodeError as exc:
+                raise StyleError(
+                    f"Theme.qml: invalid string for {prop}: {raw!r}"
+                ) from exc
+            if not isinstance(parsed, str):
+                raise StyleError(
+                    f"Theme.qml: invalid string for {prop}: {raw!r}"
+                )
+            found[key] = parsed
         elif kind == "int":
             try:
                 found[key] = int(raw)
@@ -547,9 +580,24 @@ def mako_style_body(style: dict, palette: dict) -> str:
 # ---------------------------------------------------------------- Waybar
 
 
-def waybar_style_body(style: dict) -> str:
-    if not native_style_needed(style):
-        return ""
+WAYBAR_MODULE_SELECTOR = (
+    "#network,\n#wireplumber,\n#clock,\n#memory,\n#cpu,\n#tray,\n"
+    "#custom-power,\n#workspaces,\n#volume"
+)
+
+
+def waybar_tokens_changed(style: dict) -> bool:
+    return (
+        style["bar_style"] != STYLE_DEFAULTS["bar_style"]
+        or style["bar_radius"] != STYLE_DEFAULTS["bar_radius"]
+        or abs(style["bar_opacity"] - STYLE_DEFAULTS["bar_opacity"]) > 1e-9
+        or style["bar_padding"] != STYLE_DEFAULTS["bar_padding"]
+        or style["module_spacing"] != STYLE_DEFAULTS["module_spacing"]
+        or style["module_background"] != STYLE_DEFAULTS["module_background"]
+    )
+
+
+def waybar_native_style_body(style: dict) -> str:
     surface = css_alpha("@pal_bg", style["surface_opacity"])
     border_color = (
         css_alpha("@pal_border", 0.72)
@@ -582,8 +630,7 @@ def waybar_style_body(style: dict) -> str:
         f"\tfont-size: {font_px}px;\n"
         "}\n"
         "\n"
-        "#network,\n#wireplumber,\n#clock,\n#memory,\n#cpu,\n#tray,\n"
-        "#custom-power,\n#workspaces,\n#volume {\n"
+        f"{WAYBAR_MODULE_SELECTOR} {{\n"
         f"\tbackground-color: {surface};\n"
         f"\tborder-width: {border}px;\n"
         "\tborder-style: solid;\n"
@@ -630,6 +677,56 @@ def waybar_style_body(style: dict) -> str:
         f"\tborder-radius: {volume_track_radius}px;\n"
         "}\n"
     )
+
+
+def waybar_bar_style_body(style: dict) -> str:
+    if not waybar_tokens_changed(style):
+        return ""
+    parts = []
+    if style["bar_style"] == "unified":
+        surface = css_alpha("@pal_bg", style["bar_opacity"])
+        border_color = (
+            css_alpha("@pal_border", 0.72)
+            if style["blur"]
+            else "@pal_border"
+        )
+        shadow = css_shadow(style, offset=min(style["shadow_offset"], 6.0))
+        parts.append(
+            "window#waybar {\n"
+            f"\tbackground-color: {surface};\n"
+            f"\tborder-width: {style['border_width']}px;\n"
+            "\tborder-style: solid;\n"
+            f"\tborder-color: {border_color};\n"
+            f"\tborder-radius: {style['bar_radius']}px;\n"
+            f"\tpadding: {style['bar_padding']}px;\n"
+            f"\tbox-shadow: {shadow};\n"
+            "}\n"
+        )
+    if style["module_spacing"] != STYLE_DEFAULTS["module_spacing"]:
+        parts.append(
+            f"{WAYBAR_MODULE_SELECTOR} {{\n"
+            f"\tmargin-left: {style['module_spacing']}px;\n"
+            "}\n"
+        )
+    if not style["module_background"]:
+        parts.append(
+            f"{WAYBAR_MODULE_SELECTOR} {{\n"
+            "\tbackground-color: transparent;\n"
+            "\tborder-color: transparent;\n"
+            "\tbox-shadow: none;\n"
+            "}\n"
+        )
+    return "\n".join(parts)
+
+
+def waybar_style_body(style: dict) -> str:
+    native = waybar_native_style_body(style) if native_style_needed(style) else ""
+    bar = waybar_bar_style_body(style)
+    if native == "":
+        return bar
+    if bar == "":
+        return native
+    return native + "\n" + bar
 
 
 # ---------------------------------------------------------------- nwg-bar
