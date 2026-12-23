@@ -2,6 +2,42 @@
 
 New entries on top. Each entry: goal, done, unfinished, next step.
 
+## 2026-12-23 — Mac theme P1-2 follow-up: bar margins and module spacing
+
+**Goal:** address the P1-2 feedback: make the Mac top bar's distance from
+the top/left/right screen edges match the niri window gaps, and tighten the
+empty spacing between modules inside the unified panel; stop after
+verification and await evaluation.
+
+**Done:**
+- Added validated style token `bar_margin` (`barMargin`, int 0..48, default
+  0) after `bar_padding`, synced by `PersonalizationService`; Mac sets
+  `bar_margin = 16` to match niri's default 16 px window gaps.
+- `waybar_layout_body` emits `"margin": "16 16 0 16"` at the start of the
+  generated layout when `bar_margin` is non-zero, leaving Ash's separated
+  layout without a margin key. Live Waybar/gtk-layer-shell confirms the
+  layer margin is part of the exclusive zone: the bar spans a 16 px inset
+  on top/left/right and windows keep a 16 px gap below it.
+- Unified CSS now sets module horizontal padding to half `bar_padding`
+  (Mac 4 px) instead of the inherited 10 px, reducing right-cluster spacing
+  from about 32 px to 16 px and keeping the panel edge inset proportional.
+- Updated README, `.ai/CONTEXT.md`, `.ai/ARCHITECTURE.md`,
+  `.ai/DECISIONS.md`, `.ai/MAC_THEME_PLAN.md`, `.ai/ROADMAP.md` and this
+  log.
+- Verified: live Mac screenshot with uniform 16 px outer gaps aligned to
+  window edges; `./scripts/check`, `./scripts/palette-check`,
+  `./scripts/personalization validate`, `py_compile`, `niri validate`,
+  `git diff --check`; isolated schema/layout/QML tests, transactional
+  rollback, GTK CSS parsing, Mac-to-Ash byte-identical baseline restore.
+
+**Unfinished / notes:**
+- Awaiting user evaluation; wide empty areas between the left, centre and
+  right zones remain inherent to the agreed full-width unified bar with a
+  centred clock. QML is still not checked in CI.
+
+**Next:** wait for explicit user yes/no evaluation of this P1-2 follow-up,
+fix if asked, then advance to P1-3 (official macOS palette).
+
 ## 2026-12-23 — Mac theme P1-2: Unified Mac top bar
 
 **Goal:** replace Mac's separated bar modules with one thicker, slightly

@@ -839,3 +839,29 @@ adding a separate layout token — the six P1-1 tokens already describe the
 composition and `bar_style = unified` owns the Mac layout; keeping CPU,
 memory and power in the unified bar — conflicts with the requested macOS
 layout; padding `window#waybar` — did not thicken the bar in live Waybar.
+
+## 2026-12-23 — Floating Mac bar margins and tighter module padding
+
+**Decision:** add `bar_margin` (`barMargin`, int 0..48, default 0) to the
+style schema and set Mac to 16. `waybar_layout_body` emits it as Waybar's
+layout-level `"margin": "16 16 0 16"` (top/right/left, zero bottom) before
+the module lists when non-zero; at 0 the generated layout is unchanged for
+Ash. Unified CSS now sets module horizontal padding to half `bar_padding`
+(Mac 4 px), replacing the inherited 10 px so adjacent right-side modules are
+separated by 8 px spacing plus 8 px padding instead of about 32 px, while
+`window#waybar > box` keeps `bar_padding` and the panel retains its edges.
+`PersonalizationService` syncs `barMargin` with the other style properties.
+**Why:** a bar touching the top/left/right screen edges next to windows with
+16 px gaps looked misaligned at every edge. Waybar's own layout margin is
+supported by gtk-layer-shell and is included in the exclusive zone, so
+windows still keep a 16 px gap below the bar and all four outer gaps match
+niri's default window gaps. The inherited per-module horizontal padding made
+the right cluster look loose; halving `bar_padding` keeps the inset in
+proportion to the bar's inner padding and module spacing.
+**Rejected:** hard-coding margin 16 in the unified layout — bypasses style
+validation and makes other themes unable to float the bar; trying to set
+margins through CSS — CSS padding on `window#waybar` did not grow the layer
+surface and GTK CSS margins do not position the layer surface; shrinking the
+bar or moving the centred clock to remove the wide gaps between the left,
+centre and right zones — conflicts with the agreed unified full-width
+left/centre/right composition.

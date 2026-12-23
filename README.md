@@ -246,19 +246,22 @@ the defaults 0 and 0 and stays unchanged. Niri focus rings use at least 2 px
 when enabled because the overview scales windows down and a 1 px ring loses
 its top and left edges; `border_width = 0` still disables the ring. Waybar
 composition has its own tokens: `bar_style` (`separated` or `unified`),
-`bar_radius`, `bar_opacity`, `bar_padding`, `module_spacing` and
-`module_background`. Their defaults (`separated`, 0, 1.0, 0, 8 and enabled)
-reproduce the existing separated modules. Unified mode paints one rounded
-`window#waybar` panel with `bar_padding` inside it, resets the first
-modules' left margins, and `module_background = false` removes per-module
-frames. `bar_style` also selects the generated Waybar layout in
-`layout.jsonc` (included by `config.jsonc`): `separated` keeps workspaces,
-CPU, memory and tray left, clock centre, and network, volume and power right;
-`unified` keeps workspaces left, clock centre, and tray, volume, network and
-Control Center right. Mac opts into the unified look
-(`bar_style = "unified"`, radius 12, opacity 0.76, padding 8, spacing 8 and
-no module background) while Ash keeps the defaults. `font` selects interface
-text; `mono_font` selects the
+`bar_radius`, `bar_opacity`, `bar_padding`, `bar_margin`, `module_spacing`
+and `module_background`. Their defaults (`separated`, 0, 1.0, 0, 0, 8 and
+enabled) reproduce the existing separated modules. Unified mode paints one
+rounded `window#waybar` panel with `bar_padding` inside it at half that value
+as module horizontal padding, resets the first modules' left margins, and
+`module_background = false` removes per-module frames. A non-zero
+`bar_margin` adds that top/left/right gap around the bar through the
+generated layout; Mac uses 16 px to match niri's default window gaps.
+`bar_style` also
+selects the generated Waybar layout in `layout.jsonc` (included by
+`config.jsonc`): `separated` keeps workspaces, CPU, memory and tray left,
+clock centre, and network, volume and power right; `unified` keeps workspaces
+left, clock centre, and tray, volume, network and Control Center right. Mac
+opts into the unified look (`bar_style = "unified"`, radius 12, opacity 0.76,
+padding 8, margin 16, spacing 8 and no module background) while Ash keeps the
+defaults. `font` selects interface text; `mono_font` selects the
 monospace family for Alacritty, VSCodium's editor, terminal, debug and
 notebook fields, and Fontconfig `Mono`/`monospace` requests. When the two
 roles differ, VSCodium's `workbench.experimental.fontFamily` also switches
@@ -331,7 +334,8 @@ theme (`themes/mac/theme.toml`, palette `palettes/mac.toml`) adds neutral
 graphite surfaces, frosted translucent layers, rounded corners, soft shadows,
 thin borders, compact pill controls, monochrome icons, Inter interface text,
 a 2 px UI font-size increase (`font_size_delta = 2`), a blue-tinted Fuzzel
-selection (`selection_tint = 0.45`), a unified translucent top bar
+selection (`selection_tint = 0.45`), a unified translucent top bar floating
+16 px from the top, left and right edges like the niri window gaps
 (workspaces left, clock centre, tray, sound, network and Control Center right)
 and JetBrainsMono Nerd Font Mono for terminal/editor text on the
 `mac-wallpaper.jpeg` wallpaper (`mac-graphite.png` remains available as an

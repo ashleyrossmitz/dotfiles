@@ -99,8 +99,9 @@ theme manifest contains `name`, `description`, `palette`, `font`, optional
 cover corners, borders, shadows, blur, surface/window/terminal/overlay
 opacity, spacing, animation timing, pill controls, monochrome icons,
 notification geometry, calendar padding, Waybar composition (enum
-`bar_style`, `bar_radius`, `bar_opacity`, `bar_padding`, `module_spacing`,
-`module_background`), a `font_size_delta` UI size increase (default 0; Mac 2)
+`bar_style`, `bar_radius`, `bar_opacity`, `bar_padding`, `bar_margin`,
+`module_spacing`, `module_background`), a `font_size_delta` UI size increase
+(default 0; Mac 2)
 and a `selection_tint` Fuzzel highlight blend (default 0; Mac 0.45, maximum
 0.5); Ash omits `[style]` and uses the defaults that reproduce its original
 square, opaque geometry and separated modules. `font` selects interface text
@@ -111,7 +112,8 @@ patterns; when they differ, VSCodium also receives
 `personalization_style.py` renders those tokens into marker blocks in niri,
 Alacritty, Fuzzel, mako, Waybar/nwg-bar/gtklock CSS, the Waybar calendar and
 `Theme.qml`, writes the generated Waybar `layout.jsonc` (included by
-`config.jsonc`) from `bar_style`, updates Fuzzel/mako/VSCodium UI font sizes
+`config.jsonc`) from `bar_style` and `bar_margin`, updates
+Fuzzel/mako/VSCodium UI font sizes
 (VSCodium `workbench.experimental.fontSize = 13 + delta`, omitted at 0;
 Pango/GTK sizes converted from px to pt), derives Fuzzel's selection color
 by blending palette `bg-alt` toward `accent` with `selection_tint`, renders
@@ -119,7 +121,9 @@ Fuzzel's `[border]` block with `width`, `radius` and `selection-radius`
 (`radius_small`), raises an enabled 1 px niri focus ring to 2 px so the
 overview does not drop its top/left edges, and validates the resulting files
 including the layout file. In unified mode the bar pads its inner box,
-because CSS padding on `window#waybar` does not grow Waybar's layer surface.
+because CSS padding on `window#waybar` does not grow Waybar's layer surface,
+sets module horizontal padding to half `bar_padding`, and emits Waybar's
+outer `margin` from `bar_margin` so the bar aligns with the niri window gaps.
 Imported
 wallpapers are copied to `~/.local/share/ash/wallpapers/`; cursor previews
 are rendered to `~/.cache/ash/cursors/`.
@@ -442,15 +446,15 @@ dependencies and uses no secrets. Runtime checks (`niri validate`,
   `[style]`. Style keys cover radii, border widths, shadows, blur, opacity,
   spacing, animations, title size, UI font-size delta, selection tint,
   Waybar composition tokens (`bar_style` enum `separated`/`unified`,
-  `bar_radius`, `bar_opacity`, `bar_padding`, `module_spacing`,
+  `bar_radius`, `bar_opacity`, `bar_padding`, `bar_margin`, `module_spacing`,
   `module_background`), pill controls, monochrome icons, notification
   geometry and calendar padding; Ash omits `[style]` so the defaults
   reproduce the original Ash look and separated modules. Marker
   blocks (`BEGIN/END theme-style`) in native configs are rendered from these
   tokens and the active palette; `bar_style = unified` selects the unified
   Waybar layout (generated `layout.jsonc`, Mac opts in with radius 12,
-  opacity 0.76, padding 8, spacing 8 and transparent modules) while
-  `separated` keeps Ash's original layout. Fuzzel selection color/alpha,
+  opacity 0.76, padding 8, margin 16, spacing 8 and transparent modules)
+  while `separated` keeps Ash's original layout. Fuzzel selection color/alpha,
   Fuzzel/mako font sizes, VSCodium `workbench.experimental.fontSize` and the
   Waybar layout are validated alongside them and reset to baseline defaults
   at their Ash values.

@@ -227,6 +227,7 @@ Singleton {
         if (style.barRadius !== undefined) Theme.barRadius = style.barRadius;
         if (style.barOpacity !== undefined) Theme.barOpacity = style.barOpacity;
         if (style.barPadding !== undefined) Theme.barPadding = style.barPadding;
+        if (style.barMargin !== undefined) Theme.barMargin = style.barMargin;
         if (style.moduleSpacing !== undefined) Theme.moduleSpacing = style.moduleSpacing;
         if (style.moduleBackground !== undefined) Theme.moduleBackground = style.moduleBackground;
         if (style.pagePadding !== undefined) Theme.pagePadding = style.pagePadding;

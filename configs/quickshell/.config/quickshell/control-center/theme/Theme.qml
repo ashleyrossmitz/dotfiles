@@ -31,6 +31,7 @@ Singleton {
     property int barRadius: 0
     property real barOpacity: 1.0
     property int barPadding: 0
+    property int barMargin: 0
     property int moduleSpacing: 8
     property bool moduleBackground: true
     property int pagePadding: 28

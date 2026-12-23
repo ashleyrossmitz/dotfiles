@@ -109,7 +109,7 @@ broad visual redesign comes before optional new surfaces.
 | P0-2 | P0 | Fuzzel selection contrast (done) | Selected row stands out clearly with mouse and keyboard while keeping text readable; validated `selection_tint` blends palette `bg-alt` toward `accent`, Ash stays unchanged. |
 | P0-3 | P0 | Niri overview focus ring (done) | Overview scales windows ~0.5×, turning a 1 px ring into a sub-pixel stroke with only bottom/right edges; radius/clip/blur/shadow ruled out. `niri_focus_ring_body` now raises an enabled 1 px ring to 2 px; Ash stays byte-identical. |
 | P1-1 | P1 | Waybar token foundation (done) | Added validated `bar_style` (`separated`/`unified`), `bar_radius`, `bar_opacity`, `bar_padding`, `module_spacing` and `module_background`; defaults reproduce Ash's separated look and Mac's CSS stays unchanged until P1-2. |
-| P1-2 | P1 | Unified Mac top bar (done) | Unified translucent panel with slight rounding and no module frames; workspaces left, clock centre, tray/sound/network/Control Center right. `bar_style` selects the generated Waybar layout; Ash keeps its separated baseline. |
+| P1-2 | P1 | Unified Mac top bar (done) | Unified translucent panel with slight rounding and no module frames; workspaces left, clock centre, tray/sound/network/Control Center right. `bar_style` selects the generated Waybar layout; `bar_margin` floats it 16 px from the top/left/right edges like niri's window gaps; Ash keeps its separated baseline. |
 | P1-3 | P1 | Official macOS palette | Use Apple's dark-mode system palette (for example systemBlue `#0A84FF`, systemGray steps) with checked contrast and updated palette docs. |
 | P1-4 | P1 | Frosted glass and radius hierarchy | Stronger surface translucency/blur where supported, subtle highlights, and outer window radius larger than card radius. |
 | P2-1 | P2 | Control Center refinement | Token-driven lighter sidebar with monochrome icons, grouped cards with separators, typography hierarchy, unified controls and restrained animations. |
@@ -155,6 +155,13 @@ broad visual redesign comes before optional new surfaces.
 
 ### Work log
 
+- 2026-12-23: P1-2 follow-up — added validated `bar_margin` token (0..48,
+  default 0; Mac 16) emitted as the generated layout's top/right/left margin
+  so the bar floats with the same 16 px gap as niri's default windows; unified
+  CSS halves inherited module horizontal padding from `bar_padding` (Mac 4 px)
+  to tighten gaps between right-side modules. Verified live geometry, GTK CSS
+  parsing, isolated layout/QML/rollback tests, static checks and Ash baseline
+  restore; awaiting evaluation.
 - 2026-12-23: P1-2 done — opted Mac into the unified top bar
   (`bar_style = "unified"`, `bar_radius = 12`, `bar_opacity = 0.76`,
   `bar_padding = 8`, `module_spacing = 8`, `module_background = false`).

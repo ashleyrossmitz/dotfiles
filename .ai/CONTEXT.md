@@ -293,22 +293,26 @@ separately for a quick color check.
 - Waybar composition tokens: `bar_style` (`barStyle`, string enum
   `separated`/`unified`, default `separated`), `bar_radius` (`barRadius`,
   0..40, default 0), `bar_opacity` (`barOpacity`, 0.25..1.0, default 1.0),
-  `bar_padding` (`barPadding`, 0..32, default 0), `module_spacing`
-  (`moduleSpacing`, 0..32, default 8) and `module_background`
-  (`moduleBackground`, bool, default true). `bar_style = unified` emits one
-  `window#waybar` panel from `bar_radius`, `bar_opacity`, `bar_padding` (as
-  padding on `window#waybar > box`, since window padding does not grow the
-  layer surface) and the theme border/shadow tokens, emits `module_spacing`
-  as module `margin-left` with zero margins for workspaces/clock/tray, and
-  `module_background = false` makes module cards transparent with no
-  border/shadow. `bar_style` also selects the generated
+  `bar_padding` (`barPadding`, 0..32, default 0), `bar_margin` (`barMargin`,
+  0..48, default 0), `module_spacing` (`moduleSpacing`, 0..32, default 8) and
+  `module_background` (`moduleBackground`, bool, default true).
+  `bar_style = unified` emits one `window#waybar` panel from `bar_radius`,
+  `bar_opacity`, `bar_padding` (as padding on `window#waybar > box`, since
+  window padding does not grow the layer surface) and the theme border/shadow
+  tokens, emits `module_spacing` as module `margin-left` with zero margins for
+  workspaces/clock/tray, sets module horizontal padding to half
+  `bar_padding`, and `module_background = false` makes module cards
+  transparent with no border/shadow. `bar_style` also selects the generated
   `configs/waybar/.config/waybar/layout.jsonc` included by `config.jsonc`:
   `separated` keeps Ash's original modules, `unified` uses workspaces left,
-  clock centre and tray/volume/network/Control Center right. Mac opts into
+  clock centre and tray/volume/network/Control Center right. A non-zero
+  `bar_margin` adds `"margin": "<n> <n> 0 <n>"` at the start of the generated
+  layout, floating the bar from the top/left/right edges. Mac opts into
   unified mode (`bar_style = "unified"`, radius 12, opacity 0.76, padding 8,
-  spacing 8, transparent modules); Ash defaults reproduce its separated
-  modules byte-identically with an empty marker block and separated layout.
-  Style validation rejects a stale layout and rejects invalid enum values;
+  margin 16 matching niri's default window gaps, spacing 8, transparent
+  modules); Ash defaults reproduce its separated modules byte-identically
+  with an empty marker block, separated layout and no margin. Style
+  validation rejects a stale layout and rejects invalid enum values;
   rollback restores it with the other style files. String tokens are
   validated against `STYLE_CHOICES` and serialized as quoted QML strings.
 - The Control Center theme takes colors from `palette.toml` and style tokens

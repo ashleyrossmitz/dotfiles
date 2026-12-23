@@ -92,6 +92,7 @@ STYLE_SPEC = (
     ("bar_radius", "barRadius", "int", 0, 0, 40),
     ("bar_opacity", "barOpacity", "real", 1.0, 0.25, 1.0),
     ("bar_padding", "barPadding", "int", 0, 0, 32),
+    ("bar_margin", "barMargin", "int", 0, 0, 48),
     ("module_spacing", "moduleSpacing", "int", 8, 0, 32),
     ("module_background", "moduleBackground", "bool", True, None, None),
     ("page_padding", "pagePadding", "int", 28, 16, 64),
@@ -621,11 +622,17 @@ WAYBAR_LAYOUT_UNIFIED = {
 
 
 def waybar_layout_body(style: dict) -> str:
-    layout = (
+    layout = dict(
         WAYBAR_LAYOUT_UNIFIED
         if style["bar_style"] == "unified"
         else WAYBAR_LAYOUT_SEPARATED
     )
+    margin = style["bar_margin"]
+    if margin:
+        layout = {
+            "margin": f"{margin} {margin} 0 {margin}",
+            **layout,
+        }
     return json.dumps(layout, indent=4, ensure_ascii=False) + "\n"
 
 
@@ -635,6 +642,7 @@ def waybar_tokens_changed(style: dict) -> bool:
         or style["bar_radius"] != STYLE_DEFAULTS["bar_radius"]
         or abs(style["bar_opacity"] - STYLE_DEFAULTS["bar_opacity"]) > 1e-9
         or style["bar_padding"] != STYLE_DEFAULTS["bar_padding"]
+        or style["bar_margin"] != STYLE_DEFAULTS["bar_margin"]
         or style["module_spacing"] != STYLE_DEFAULTS["module_spacing"]
         or style["module_background"] != STYLE_DEFAULTS["module_background"]
     )
@@ -749,11 +757,14 @@ def waybar_bar_style_body(style: dict) -> str:
             f"\tpadding: {style['bar_padding']}px;\n"
             "}\n"
         )
+        module_padding = style["bar_padding"] // 2
         parts.append(
             f"{WAYBAR_MODULE_SELECTOR} {{\n"
             "\tmargin-top: 0;\n"
             "\tmargin-bottom: 0;\n"
             f"\tmargin-left: {style['module_spacing']}px;\n"
+            f"\tpadding-left: {module_padding}px;\n"
+            f"\tpadding-right: {module_padding}px;\n"
             "}\n"
         )
         parts.append(

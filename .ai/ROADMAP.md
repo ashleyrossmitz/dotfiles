@@ -111,6 +111,12 @@ Updated: 2026-12-23
   network/Control Center right), with a `custom/control-center` module and
   validated CSS/rollback. Verified isolated style tests, GTK CSS parsing,
   live Mac/Ash screenshots and static checks.
+- [x] 2026-12-23: Mac top bar spacing follow-up: added validated `bar_margin`
+  token (default 0, Mac 16) emitted through the generated Waybar layout so
+  the bar floats 16 px from the top/left/right edges like niri's window gaps,
+  and halved unified module horizontal padding from `bar_padding` (Mac 4 px)
+  to tighten module spacing. Verified live geometry/screenshots, GTK CSS
+  parsing, isolated layout/QML/rollback tests and Ash baseline restore.
 
 ## In progress
 

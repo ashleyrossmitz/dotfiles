@@ -31,6 +31,8 @@ bar_style = "unified"
 bar_radius = 12
 bar_opacity = 0.76
 bar_padding = 8
+# Match niri's default 16 px window gaps around the floating bar.
+bar_margin = 16
 module_spacing = 8
 module_background = false
 page_padding = 32
