@@ -262,10 +262,8 @@ tests, transactional rollback, live Mac↔Ash round trip and an offscreen
 Quickshell harness at delta 2 across all pages and fixed cards without
 overflow.
 **Remaining:** confirm the +2 px look in the live Control Center and after
-restarting VSCodium; local Fuzzel 1.15 `--check-config` also rejects the
-pre-existing `selection-radius` option in `[main]` (baseline and Mac alike;
-copying the config without that line passes with
-`font=Inter:size15.5`).
+restarting VSCodium. The Fuzzel `selection-radius` placement issue noted
+earlier was fixed separately (see below).
 
 ### [resolved] Mac theme Fuzzel selection contrast
 
@@ -280,9 +278,20 @@ shared transaction, palette applies re-render and preserve the tint, and
 `2a1d33ff` byte-identically. Verified with isolated tests, transactional
 rollback and a live Fuzzel screenshot (mouse hover and keyboard selection use
 the same Fuzzel `selection` style).
-**Remaining:** local Fuzzel 1.15 still rejects the pre-existing
-`selection-radius` option in `[main]` (Ash and Mac alike); preview copies must
-move it to `[border]` or remove it. That issue predates P0-2 and is unchanged.
+
+### [resolved] Fuzzel selection corners were not rounded
+
+The style renderer emitted `selection-radius` in Fuzzel's `[main]` block,
+where Fuzzel 1.15 does not accept it (`[main].selection-radius: not a valid
+option`), so `--check-config` failed and the fixed selection rendered with
+square corners. `fuzzel_border_body` now writes `selection-radius` alongside
+`width` and `radius` in `[border]`; the obsolete `theme-style:main` block is
+removed from the tracked Fuzzel config. Mac (`radius_small = 7`) now draws a
+rounded selected row, Ash keeps `selection-radius=0` (square), and both
+generated configs pass `fuzzel --check-config`. Verified live on Mac with the
+tracked config: the selected row's horizontal extent narrows over the top and
+bottom 7 rows as expected, and the Ash round trip is byte-identical to the
+updated baseline.
 
 ### [low] Cursor theme switching was tested only with Adwaita
 

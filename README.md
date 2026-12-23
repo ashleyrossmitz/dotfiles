@@ -239,8 +239,9 @@ selection tint (`selection_tint`). The size delta adds pixels to interface
 text in the Control Center, Waybar/nwg-bar/gtklock CSS, the Waybar calendar,
 Fuzzel and mako; VSCodium receives the equivalent
 `workbench.experimental.fontSize`. `selection_tint` blends Fuzzel's
-selection background from palette `bg-alt` toward `accent` (0–0.5); Ash uses
-the default 0 and stays unchanged. `font` selects interface text;
+selection background from palette `bg-alt` toward `accent` (0–0.5) and
+`radius_small` sets its corner radius in Fuzzel's `[border]` block; Ash uses
+the defaults 0 and 0 and stays unchanged. `font` selects interface text;
 `mono_font` selects the
 monospace family for Alacritty, VSCodium's editor, terminal, debug and
 notebook fields, and Fontconfig `Mono`/`monospace` requests. When the two

@@ -166,6 +166,10 @@ broad visual redesign comes before optional new surfaces.
   static checks, isolated `fc-match`/VSCodium tests, live apply/reset round
   trip with byte-identical Ash baseline. Awaiting user evaluation; next is
   P0-1b (UI size scaling).
+- 2026-12-23: P0-2 follow-up — moved Fuzzel `selection-radius` from the
+  invalid `[main]` block to `[border]` (rendered from `radius_small`), fixing
+  `fuzzel --check-config` and rounding the Mac selected row (Ash stays
+  `selection-radius=0`). Verified live screenshot with rounded corners.
 - 2026-12-23: P0-2 done — added validated style token `selection_tint`
   (`selectionTint` in `Theme.qml`, real 0..0.5, default 0, Mac 0.45) that
   blends Fuzzel's selected-row background from palette `bg-alt` toward

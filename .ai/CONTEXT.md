@@ -278,7 +278,9 @@ separately for a quick color check.
   rejects stale RGB/alpha. Applying a palette re-renders the style, so the
   tint survives palette changes. At 0 the color is `bg-alt`, keeping Ash
   byte-identical; Mac renders `selection=455f87e5` while `fg` and `match`
-  stay readable.
+  stay readable. Fuzzel's `[border]` block carries `width`, `radius` and
+  `selection-radius` (from `radius_small`); `selection-radius` must not be
+  placed in `[main]` because Fuzzel rejects it there.
 - The Control Center theme takes colors from `palette.toml` and style tokens
   from `Theme.qml` (checked by `palette-check` and style validation); the
   default font is Departure Mono. `Theme` color properties, `fontFamily` and

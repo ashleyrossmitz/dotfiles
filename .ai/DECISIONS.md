@@ -743,3 +743,21 @@ palettes or the future official macOS palette change; changing Mac `bg-alt`
 — would lighten unrelated VSCodium, Niri and GTK surfaces; increasing
 selection alpha alone — the base color itself remains too close to the
 panel.
+
+## 2026-12-23 — Fuzzel `selection-radius` belongs in `[border]`
+
+**Decision:** emit `selection-radius=<radius_small>` in Fuzzel's
+`theme-style:border` block together with `width` and `radius`, and drop the
+obsolete `theme-style:main` block from the tracked config. `radius_small`
+remains the single source (Mac 7, Ash 0), so the selected row's corners match
+the theme's inner radius and Ash stays square. The renderer still writes the
+Fuzzel selection color/alpha and the style validator still checks the border
+block.
+**Why:** Fuzzel 1.15 places `selection-radius` in `[border]`; emitting it in
+`[main]` made `fuzzel --check-config` fail and left the selection square even
+though Fuzzel had rounded the panel itself. Moving the key fixes validation
+and makes the Mac selection visibly rounded without adding a new token.
+**Rejected:** keeping the key in `[main]` and relying on preview copies —
+the tracked config stayed invalid; hard-coding a Mac-only radius — drifts
+from `radius_small` and breaks the Ash square baseline; removing
+`selection-radius` entirely — loses the Mac rounding.

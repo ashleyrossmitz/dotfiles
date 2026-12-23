@@ -395,14 +395,11 @@ def fuzzel_selection_color(style: dict, palette: dict) -> str:
     )
 
 
-def fuzzel_main_body(style: dict) -> str:
-    return f"selection-radius={style['radius_small']}\n"
-
-
 def fuzzel_border_body(style: dict) -> str:
     return (
         f"width={style['border_width']}\n"
         f"radius={style['radius']}\n"
+        f"selection-radius={style['radius_small']}\n"
     )
 
 
@@ -1058,12 +1055,6 @@ def render_blocks(style: dict, palette: dict) -> dict[str, list[Block]]:
     ]
 
     blocks[FUZZEL_FILE] = [
-        Block(
-            "main",
-            "# BEGIN theme-style:main",
-            "# END theme-style:main",
-            fuzzel_main_body(style),
-        ),
         Block(
             "border",
             "# BEGIN theme-style:border",

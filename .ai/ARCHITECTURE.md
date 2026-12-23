@@ -111,8 +111,9 @@ Alacritty, Fuzzel, mako, Waybar/nwg-bar/gtklock CSS, the Waybar calendar and
 `Theme.qml`, updates Fuzzel/mako/VSCodium UI font sizes (VSCodium
 `workbench.experimental.fontSize = 13 + delta`, omitted at 0; Pango/GTK
 sizes converted from px to pt), derives Fuzzel's selection color by blending
-palette `bg-alt` toward `accent` with `selection_tint`, and validates the
-resulting files. Imported
+palette `bg-alt` toward `accent` with `selection_tint`, renders Fuzzel's
+`[border]` block with `width`, `radius` and `selection-radius`
+(`radius_small`), and validates the resulting files. Imported
 wallpapers are copied to `~/.local/share/ash/wallpapers/`; cursor previews
 are rendered to `~/.cache/ash/cursors/`.
 

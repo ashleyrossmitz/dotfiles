@@ -2,6 +2,37 @@
 
 New entries on top. Each entry: goal, done, unfinished, next step.
 
+## 2026-12-23 — Mac theme P0-2 follow-up: rounded Fuzzel selection
+
+**Goal:** round the Fuzzel selected-row corners in the Mac theme (user
+follow-up to P0-2); stop after verification and await evaluation.
+
+**Done:**
+- Root cause: `selection-radius` was emitted inside Fuzzel's `[main]` block,
+  where Fuzzel 1.15 rejects it; the tracked config failed
+  `fuzzel --check-config` and the selection stayed square.
+- Moved `selection-radius` into `fuzzel_border_body` so the
+  `theme-style:border` block renders `width`, `radius` and
+  `selection-radius=<radius_small>` (Mac 7, Ash 0); removed the obsolete
+  `theme-style:main` block and helper from `personalization_style.py` and
+  the tracked Fuzzel config.
+- Updated README, PALETTE.md, `.ai/CONTEXT.md`, `.ai/ARCHITECTURE.md`,
+  `.ai/DECISIONS.md`, `.ai/KNOWN_ISSUES.md`, `.ai/MAC_THEME_PLAN.md` and
+  this log.
+- Verified: `./scripts/check`, `./scripts/palette-check`,
+  `./scripts/personalization validate`, `py_compile`, `git diff --check`;
+  live `theme ash` round trip matches the updated baseline (with
+  `selection-radius=0` under `[border]`) and passes `fuzzel
+  --check-config`; live Mac Fuzzel screenshot with the tracked config shows
+  the selected row narrowing across the top and bottom 7 rows as expected.
+
+**Unfinished / notes:**
+- User evaluation of the rounded selection remains; P0-2 evaluation still
+  pending. QML is still not checked in CI.
+
+**Next:** wait for explicit user yes/no evaluation of this follow-up (and
+P0-2), then advance to P0-3 (Niri overview focus ring) if approved.
+
 ## 2026-12-23 — Mac theme P0-2: Fuzzel selection contrast
 
 **Goal:** make the Fuzzel selected row clearly visible with pointer hover and
