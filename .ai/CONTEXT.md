@@ -281,6 +281,11 @@ separately for a quick color check.
   stay readable. Fuzzel's `[border]` block carries `width`, `radius` and
   `selection-radius` (from `radius_small`); `selection-radius` must not be
   placed in `[main]` because Fuzzel rejects it there.
+- Niri focus ring: rendered from `border_width` with a minimum of 2 px when
+  enabled (`border_width = 0` stays 0). The overview scales windows by about
+  0.5, and a 1 px ring loses its top and left edges there; the Mac theme keeps
+  its other CSS borders at 1 px while its window ring uses 2 px, and Ash
+  already uses 2 px.
 - The Control Center theme takes colors from `palette.toml` and style tokens
   from `Theme.qml` (checked by `palette-check` and style validation); the
   default font is Departure Mono. `Theme` color properties, `fontFamily` and

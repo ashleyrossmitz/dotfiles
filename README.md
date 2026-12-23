@@ -241,7 +241,9 @@ Fuzzel and mako; VSCodium receives the equivalent
 `workbench.experimental.fontSize`. `selection_tint` blends Fuzzel's
 selection background from palette `bg-alt` toward `accent` (0–0.5) and
 `radius_small` sets its corner radius in Fuzzel's `[border]` block; Ash uses
-the defaults 0 and 0 and stays unchanged. `font` selects interface text;
+the defaults 0 and 0 and stays unchanged. Niri focus rings use at least 2 px
+when enabled because the overview scales windows down and a 1 px ring loses
+its top and left edges; `border_width = 0` still disables the ring. `font` selects interface text;
 `mono_font` selects the
 monospace family for Alacritty, VSCodium's editor, terminal, debug and
 notebook fields, and Fontconfig `Mono`/`monospace` requests. When the two

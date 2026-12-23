@@ -113,7 +113,9 @@ Alacritty, Fuzzel, mako, Waybar/nwg-bar/gtklock CSS, the Waybar calendar and
 sizes converted from px to pt), derives Fuzzel's selection color by blending
 palette `bg-alt` toward `accent` with `selection_tint`, renders Fuzzel's
 `[border]` block with `width`, `radius` and `selection-radius`
-(`radius_small`), and validates the resulting files. Imported
+(`radius_small`), raises an enabled 1 px niri focus ring to 2 px so the
+overview does not drop its top/left edges, and validates the resulting files.
+Imported
 wallpapers are copied to `~/.local/share/ash/wallpapers/`; cursor previews
 are rendered to `~/.cache/ash/cursors/`.
 

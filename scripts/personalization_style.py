@@ -889,7 +889,12 @@ def niri_animations_body(style: dict) -> str:
 
 
 def niri_focus_ring_body(style: dict) -> str:
-    return f"        width {style['border_width']}\n"
+    width = style["border_width"]
+    if width == 1:
+        # Niri scales windows down in the overview; a 1 px ring becomes a
+        # sub-pixel stroke and loses its top and left edges there.
+        width = 2
+    return f"        width {width}\n"
 
 
 def niri_layout_body(style: dict, palette: dict) -> str:

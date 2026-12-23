@@ -2,6 +2,46 @@
 
 New entries on top. Each entry: goal, done, unfinished, next step.
 
+## 2026-12-23 — Mac theme P0-3: Niri overview focus ring
+
+**Goal:** reproduce the overview (`Mod+Tab`) focus-ring bug where the blue
+border lags and appears only on the bottom and right edges, isolate the
+interaction with radius/clip/blur/focus-ring, and fix it or document an
+upstream limitation; then await explicit user evaluation before P1-1.
+
+**Done:**
+- Reproduced live with niri 26.04: the focused window's overview ring had
+  exact accent pixels only on the right vertical and bottom horizontal edges;
+  top and left were absent after settling.
+- Isolated variants by loading temporary niri configs live
+  (`/tmp/opencode/niri-*.kdl`): `geometry-corner-radius 0`, removing
+  `clip-to-geometry true`, emulating no clip/radius, blur off, shadow off and
+  removing the whole window rule all still produced the partial ring.
+  `focus-ring width 2` and `3` restored all four edges. niri 26.04 has no
+  separate overview focus-ring width setting; its overview config only covers
+  zoom, backdrop, workspace shadow and previews.
+- Cause: overview scales windows by about 0.5, so a 1 px ring becomes a
+  sub-pixel stroke and loses its top/left edges. `niri_focus_ring_body` now
+  emits `width 2` when `border_width == 1`; width 0 stays 0 and widths 2–4 are
+  unchanged. Mac (`border_width = 1`) now renders a 2 px ring in normal and
+  overview views; Ash already used 2 px.
+- Updated README, `.ai/CONTEXT.md`, `.ai/ARCHITECTURE.md`,
+  `.ai/DECISIONS.md`, `.ai/KNOWN_ISSUES.md`, `.ai/MAC_THEME_PLAN.md` and this
+  log.
+- Verified: `./scripts/check`, `./scripts/palette-check`,
+  `./scripts/personalization validate`, `py_compile`, `git diff --check`;
+  validation rejects the stale 1 px Mac block before re-render; live niri
+  config reload and screenshots show all four ring edges in the overview and
+  a 2 px border in normal view; Ash round trip matches the tracked baseline
+  byte-identically.
+
+**Unfinished / notes:**
+- User visual evaluation of the 2 px Mac focus ring remains; P0-3 approval
+  still required before P1-1. QML is still not checked in CI.
+
+**Next:** wait for explicit user yes/no evaluation of P0-3, fix if asked,
+then advance to P1-1 (Waybar token foundation).
+
 ## 2026-12-23 — Mac theme P0-2 follow-up: rounded Fuzzel selection
 
 **Goal:** round the Fuzzel selected-row corners in the Mac theme (user

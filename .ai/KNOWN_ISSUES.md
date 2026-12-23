@@ -279,6 +279,23 @@ shared transaction, palette applies re-render and preserve the tint, and
 rollback and a live Fuzzel screenshot (mouse hover and keyboard selection use
 the same Fuzzel `selection` style).
 
+### [resolved] Niri overview focus ring was missing top and left edges
+
+The Mac theme (`border_width = 1`) showed the overview focus ring only on
+the bottom and right edges of the focused window; the top and left edges were
+missing. Isolated live tests with niri 26.04 ruled out the rest of the window
+rule: `geometry-corner-radius 0`, removing `clip-to-geometry true`, disabling
+blur, disabling the shadow, and removing the window rule entirely all kept the
+partial ring. The ring width was the cause: the overview scales windows by
+about 0.5, so a 1 px ring becomes a sub-pixel stroke and loses two edges.
+`focus-ring width 2` or `3` rendered all four edges, and niri 26.04 has no
+separate overview focus-ring width setting. `niri_focus_ring_body` now emits
+2 px for an enabled 1 px ring (0 stays 0; widths 2–4 are unchanged). Mac gets
+a 2 px ring in both normal and overview views; Ash already rendered 2 px and
+its baseline is byte-identical. Verified with live niri overview and normal
+screenshots, config reload, `scripts/check`, `palette-check` and
+`personalization validate`.
+
 ### [resolved] Fuzzel selection corners were not rounded
 
 The style renderer emitted `selection-radius` in Fuzzel's `[main]` block,

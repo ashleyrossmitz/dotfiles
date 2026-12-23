@@ -744,6 +744,24 @@ palettes or the future official macOS palette change; changing Mac `bg-alt`
 selection alpha alone — the base color itself remains too close to the
 panel.
 
+## 2026-12-23 — Niri focus ring minimum width 2 px
+
+**Decision:** `niri_focus_ring_body` raises an enabled 1 px focus ring to
+2 px; `border_width = 0` stays 0 and widths 2–4 pass through unchanged. The
+shared `border_width` token stays at 1 for the Mac theme so CSS surfaces keep
+their thin borders while the niri window ring remains visible.
+**Why:** niri 26.04's overview scales windows by roughly 0.5, so a 1 px ring
+is drawn as a sub-pixel stroke and loses its top and left edges (only bottom
+and right edges were visible). Live tests ruled out `geometry-corner-radius`,
+`clip-to-geometry`, blur, shadow and the window rule; width 2 or 3 restores
+all four edges, and niri 26.04 has no separate overview ring-width option.
+**Rejected:** bumping Mac `border_width` to 2 — would thicken Waybar, Fuzzel,
+mako, nwg-bar and gtklock borders beyond the restrained Mac look; adding a
+dedicated focus-ring token just for Mac — one extra token would still have to
+be at least 2 for the overview, while the renderer floor fixes every theme
+using a thin ring and leaves Ash byte-identical; removing the ring in the
+overview — not configurable in niri 26.04 and loses focus indication.
+
 ## 2026-12-23 — Fuzzel `selection-radius` belongs in `[border]`
 
 **Decision:** emit `selection-radius=<radius_small>` in Fuzzel's
