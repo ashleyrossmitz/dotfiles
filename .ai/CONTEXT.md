@@ -1,6 +1,6 @@
 # Project context
 
-Updated: 2026-12-22
+Updated: 2026-12-23
 Repository: `~/dotfiles` (`git@github.com:ashleyrossmitz/dotfiles.git`), branch `main`.
 Memory: `.ai/` is versioned in git and available after cloning.
 
@@ -231,7 +231,8 @@ separately for a quick color check.
   optional `fit` and optional `[style]` (radii,
   border widths, shadow, blur, surface/window/terminal/overlay opacity,
   spacing, animations, title size, pill controls, monochrome icons,
-  notification geometry, calendar padding). Ash omits `[style]` and uses
+  notification geometry, calendar padding, Fuzzel selection tint). Ash omits
+  `[style]` and uses
   defaults that reproduce the original square opaque look; Mac sets rounded
   corners, translucent layers, soft shadows, blur, pill controls and
   monochrome icons, with Inter for interface and JetBrainsMono Nerd Font
@@ -269,10 +270,19 @@ separately for a quick color check.
   gtklock CSS in px, Fuzzel/mako/calendar in points (px × 0.75), and
   VSCodium `workbench.experimental.fontSize` (13 + delta). At delta 0 all
   outputs, including the omitted VSCodium key, match the Ash baseline.
+- Fuzzel selection contrast: style token `selection_tint` (`selectionTint`,
+  real 0..0.5, default 0, Mac 0.45) blends palette `bg-alt` toward palette
+  `accent` in sRGB. `apply_style` writes the derived RGB plus the existing
+  opacity-derived alpha for Fuzzel `selection`; `palette-check` reads
+  `selectionTint` from `Theme.qml` and checks the blend, and style validation
+  rejects stale RGB/alpha. Applying a palette re-renders the style, so the
+  tint survives palette changes. At 0 the color is `bg-alt`, keeping Ash
+  byte-identical; Mac renders `selection=455f87e5` while `fg` and `match`
+  stay readable.
 - The Control Center theme takes colors from `palette.toml` and style tokens
   from `Theme.qml` (checked by `palette-check` and style validation); the
   default font is Departure Mono. `Theme` color properties, `fontFamily` and
-  the 32 style tokens are writable so `PersonalizationService` updates the UI
+  the 33 style tokens are writable so `PersonalizationService` updates the UI
   immediately from action results; derived surfaces, `accentSoft`, `hover`,
   `overlay` and `accentText` adapt controls. `shell.qml` uses a transparent
   `FloatingWindow` with a rounded surface backdrop, rounded mask/blur region

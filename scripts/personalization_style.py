@@ -83,6 +83,7 @@ STYLE_SPEC = (
     ("terminal_opacity", "terminalOpacity", "real", 0.85, 0.5, 1.0),
     ("overlay_opacity", "overlayOpacity", "real", 0.55, 0.0, 0.9),
     ("accent_soft_opacity", "accentSoftOpacity", "real", 0.14, 0.0, 1.0),
+    ("selection_tint", "selectionTint", "real", 0.0, 0.0, 0.5),
     ("hover_opacity", "hoverOpacity", "real", 0.045, 0.0, 1.0),
     ("page_padding", "pagePadding", "int", 28, 16, 64),
     ("card_padding", "cardPadding", "int", 18, 8, 40),
@@ -386,6 +387,14 @@ def fuzzel_alpha_values(style: dict) -> dict[str, float]:
     }
 
 
+def fuzzel_selection_color(style: dict, palette: dict) -> str:
+    """Blend the palette selection background toward the accent."""
+    colors = palette["colors"]
+    return pp.blend_hex(
+        colors["bg-alt"], colors["accent"], style["selection_tint"]
+    )
+
+
 def fuzzel_main_body(style: dict) -> str:
     return f"selection-radius={style['radius_small']}\n"
 
@@ -438,8 +447,9 @@ def fuzzel_font_size_value(line: str) -> str | None:
     return None
 
 
-def apply_fuzzel_alphas(text: str, style: dict) -> str:
+def apply_fuzzel_alphas(text: str, style: dict, palette: dict) -> str:
     values = fuzzel_alpha_values(style)
+    selection = fuzzel_selection_color(style, palette)[1:]
     lines = text.splitlines()
     section = None
     result = []
@@ -455,12 +465,18 @@ def apply_fuzzel_alphas(text: str, style: dict) -> str:
                 line,
             )
             if match is not None and match.group(2) in values:
+                key = match.group(2)
                 alpha = max(
-                    0, min(255, round(values[match.group(2)] * 255))
+                    0, min(255, round(values[key] * 255))
+                )
+                base = (
+                    selection
+                    if key == "selection"
+                    else match.group(3).lower()
                 )
                 line = (
                     match.group(1)
-                    + match.group(3).lower()
+                    + base
                     + f"{alpha:02x}"
                     + match.group(5)
                 )
@@ -1147,7 +1163,7 @@ def apply_style(style: dict, palette: dict, tx: pp.FileTransaction) -> None:
         for block in file_blocks:
             text = replace_marker_block(text, block)
         if relpath == FUZZEL_FILE:
-            text = apply_fuzzel_alphas(text, style)
+            text = apply_fuzzel_alphas(text, style, palette)
             text = update_fuzzel_font_size(text, style)
         elif relpath == MAKO_FILE:
             text = update_mako_font_size(text, style)
@@ -1163,7 +1179,9 @@ def apply_style(style: dict, palette: dict, tx: pp.FileTransaction) -> None:
     )
 
 
-def _validate_fuzzel_alphas(text: str, style: dict) -> list[str]:
+def _validate_fuzzel_alphas(
+    text: str, style: dict, palette: dict
+) -> list[str]:
     values = fuzzel_alpha_values(style)
     errors = []
     section = None
@@ -1180,10 +1198,20 @@ def _validate_fuzzel_alphas(text: str, style: dict) -> list[str]:
             stripped,
         )
         if match is not None:
-            found[match.group(1)] = match.group(3)
+            found[match.group(1)] = (
+                match.group(2).lower(),
+                match.group(3),
+            )
+    expected_selection = fuzzel_selection_color(style, palette)[1:]
+    actual_selection = found.get("selection", (None, None))[0]
+    if actual_selection != expected_selection:
+        errors.append(
+            f"{FUZZEL_FILE}: [colors] selection color is "
+            f"{actual_selection or 'missing'}, expected {expected_selection}"
+        )
     for key, opacity in values.items():
         expected = f"{max(0, min(255, round(opacity * 255))):02x}"
-        actual = found.get(key)
+        actual = found.get(key, (None, None))[1]
         if actual != expected:
             errors.append(
                 f"{FUZZEL_FILE}: [colors] {key} alpha is "
@@ -1276,7 +1304,7 @@ def validate_style_files(style: dict, palette: dict) -> None:
                     f"{relpath}: {style_label(block.name)} block is stale"
                 )
         if relpath == FUZZEL_FILE:
-            errors.extend(_validate_fuzzel_alphas(text, style))
+            errors.extend(_validate_fuzzel_alphas(text, style, palette))
             errors.extend(_validate_fuzzel_font_size(text, style))
         elif relpath == MAKO_FILE:
             errors.extend(_validate_mako_font_size(text, style))

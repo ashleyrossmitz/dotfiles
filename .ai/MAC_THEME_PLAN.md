@@ -1,6 +1,6 @@
 # MacOS theme improvement plan
 
-Updated: 2026-12-22
+Updated: 2026-12-23
 Source: user's Obsidian note about fixing the MacOS theme and the local
 `macOS_reference.jpg` reference screenshot (macOS desktop with a unified
 translucent menu bar, frosted rounded window chrome and a translucent dock).
@@ -106,7 +106,7 @@ broad visual redesign comes before optional new surfaces.
 | --- | --- | --- | --- |
 | P0-1a | P0 | Font roles (done) | Separate UI font from monospace/terminal/editor font, use JetBrainsMono Nerd Font Mono for Mac terminal/code, route Fontconfig Mono/monospace vs UI patterns, map VSCodium UI/editor fields with `workbench.experimental.fontFamily`. Ash single-role output stays byte-identical. |
 | P0-1b | P0 | UI font size scaling (done) | Scale UI text up about 2 px in the Mac theme via a validated style token (control sizes and typography hierarchy included). Ash stays unchanged. |
-| P0-2 | P0 | Fuzzel selection contrast | Selected row must stand out clearly with both mouse and keyboard while keeping text readable. |
+| P0-2 | P0 | Fuzzel selection contrast (done) | Selected row stands out clearly with mouse and keyboard while keeping text readable; validated `selection_tint` blends palette `bg-alt` toward `accent`, Ash stays unchanged. |
 | P0-3 | P0 | Niri overview focus ring | Reproduce the lagging partial blue border, isolate radius/clip/blur/focus-ring interaction, fix or document an upstream limitation. |
 | P1-1 | P1 | Waybar token foundation | Add and validate `bar_style`, `bar_radius`, `bar_opacity`, `bar_padding`, `module_spacing`, `module_background`; Ash defaults reproduce the current separated look. |
 | P1-2 | P1 | Unified Mac top bar | Thicker translucent panel, slight rounding, no per-module frames; workspaces left, clock centre, tray/sound/network/Control Center right. |
@@ -138,7 +138,7 @@ broad visual redesign comes before optional new surfaces.
 
 - [x] P0-1a Font roles (UI vs monospace, Fontconfig routing, VSCodium mapping)
 - [x] P0-1b UI font size scaling
-- [ ] P0-2 Fuzzel selection contrast
+- [x] P0-2 Fuzzel selection contrast
 - [ ] P0-3 Niri overview focus ring
 - [ ] P1-1 Waybar token foundation
 - [ ] P1-2 Unified Mac top bar
@@ -166,6 +166,17 @@ broad visual redesign comes before optional new surfaces.
   static checks, isolated `fc-match`/VSCodium tests, live apply/reset round
   trip with byte-identical Ash baseline. Awaiting user evaluation; next is
   P0-1b (UI size scaling).
+- 2026-12-23: P0-2 done — added validated style token `selection_tint`
+  (`selectionTint` in `Theme.qml`, real 0..0.5, default 0, Mac 0.45) that
+  blends Fuzzel's selected-row background from palette `bg-alt` toward
+  `accent` in sRGB while keeping the existing opacity-derived alpha.
+  `apply_style` writes the derived RGB/alpha in the shared transaction and
+  palette changes re-render it; `palette-check` verifies the blend from
+  `Theme.qml` and style validation rejects stale color/alpha. Mac's selection
+  becomes `#455f87e5` (~2.6:1 against `bg`; `fg` ~5.9:1, selection `match`
+  ~3.5:1), clearly visible over the frosted panel for both hover and keyboard
+  selection; Ash keeps `bg-alt` at tint 0 byte-identically. Verified static
+  checks, isolated rendering/validation/rollback and live Fuzzel screenshot.
 - 2026-12-22: P0-1b done — added style token `font_size_delta`
   (`fontSizeDelta` in `Theme.qml`; default 0, range 0..8, Mac 2) and
   `Theme.fontSize(base)` for Control Center text, previews use the previewed

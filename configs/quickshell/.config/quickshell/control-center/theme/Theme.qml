@@ -25,6 +25,7 @@ Singleton {
     property real terminalOpacity: 0.85
     property real overlayOpacity: 0.55
     property real accentSoftOpacity: 0.14
+    property real selectionTint: 0.0
     property real hoverOpacity: 0.045
     property int pagePadding: 28
     property int cardPadding: 18

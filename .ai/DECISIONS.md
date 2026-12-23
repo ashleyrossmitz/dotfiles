@@ -717,3 +717,29 @@ bypasses validation and drifts between surfaces; changing Qt/Wayland global
 scale or font DPI — also enlarges terminals/code and changes tiling
 geometry; scaling only QML — leaves native app chrome and VSCodium
 inconsistent with the Control Center.
+
+## 2026-12-23 — Fuzzel selection contrast via tinted style token
+
+**Decision:** add `selection_tint` (`selectionTint` in `Theme.qml`, real,
+default 0, range 0..0.5) to the style schema and set it to 0.45 in the Mac
+theme. `apply_style` derives Fuzzel's `selection` RGB by mixing palette
+`bg-alt` toward palette `accent` in sRGB and keeps the existing
+opacity-derived selection alpha; the token is exposed in `Theme.qml`, the
+state payload and `PersonalizationService`. `scripts/palette-check` reads
+`selectionTint` from `Theme.qml` and verifies the blend, style validation
+checks RGB and alpha, and palette applies re-render the style so the tint
+survives palette changes. At 0 the derived color is `bg-alt`, so the Ash
+baseline stays byte-identical.
+**Why:** the Mac selected row used `bg-alt` (`#242426`) over the frosted
+panel, roughly 1.1:1 contrast and almost invisible. A 45% accent blend gives
+`#455f87` (~2.6:1 against `bg`), clearly distinguishing the selected row for
+both pointer hover and keyboard selection while keeping selection text
+readable (`fg` ~5.9:1, selection `match` ~3.5:1) and staying restrained and
+palette-driven. The 0..0.5 cap avoids unreadable foreground combinations.
+**Rejected:** full accent background with light text — `fg` on `#6ea8fe` is
+about 2.2:1 and would require inversing selection text colors; fixed
+Mac-only hex in Fuzzel — bypasses palette synchronization and breaks when
+palettes or the future official macOS palette change; changing Mac `bg-alt`
+— would lighten unrelated VSCodium, Niri and GTK surfaces; increasing
+selection alpha alone — the base color itself remains too close to the
+panel.

@@ -1,6 +1,6 @@
 # Architecture
 
-Updated: 2026-12-22
+Updated: 2026-12-23
 
 ## Layers
 
@@ -98,9 +98,10 @@ theme manifest contains `name`, `description`, `palette`, `font`, optional
 `cursor`, `cursor_size`, optional `fit` and optional `[style]`. Style tokens
 cover corners, borders, shadows, blur, surface/window/terminal/overlay
 opacity, spacing, animation timing, pill controls, monochrome icons,
-notification geometry, calendar padding and a `font_size_delta` UI size
-increase (default 0; Mac 2); Ash omits `[style]` and uses the defaults that
-reproduce its original square, opaque geometry. `font` selects interface text
+notification geometry, calendar padding, a `font_size_delta` UI size
+increase (default 0; Mac 2) and a `selection_tint` Fuzzel highlight blend
+(default 0; Mac 0.45, maximum 0.5); Ash omits `[style]` and uses the
+defaults that reproduce its original square, opaque geometry. `font` selects interface text
 and `mono_font` selects the monospace family for Alacritty, VSCodium
 editor/terminal/debug/notebook fields and Fontconfig `Mono`/`monospace`
 patterns; when they differ, VSCodium also receives
@@ -109,7 +110,9 @@ patterns; when they differ, VSCodium also receives
 Alacritty, Fuzzel, mako, Waybar/nwg-bar/gtklock CSS, the Waybar calendar and
 `Theme.qml`, updates Fuzzel/mako/VSCodium UI font sizes (VSCodium
 `workbench.experimental.fontSize = 13 + delta`, omitted at 0; Pango/GTK
-sizes converted from px to pt), and validates the resulting files. Imported
+sizes converted from px to pt), derives Fuzzel's selection color by blending
+palette `bg-alt` toward `accent` with `selection_tint`, and validates the
+resulting files. Imported
 wallpapers are copied to `~/.local/share/ash/wallpapers/`; cursor previews
 are rendered to `~/.cache/ash/cursors/`.
 
@@ -322,7 +325,8 @@ dependencies and uses no secrets. Runtime checks (`niri validate`,
 - `control-center/theme/` — colors from `palette.toml` and shared sizes;
   `Theme.qml` holds the active palette values, font family and writable
   style tokens (radii, borders, opacity, blur, shadows, spacing, animation,
-  title size, UI font-size delta, pill controls, monochrome icons) and derives
+  title size, UI font-size delta, selection tint, pill controls, monochrome
+  icons) and derives
   surfaces, `accentSoft`, `hover`, `overlay`, `shadowColor` and `accentText`.
   `Theme.fontSize(base)` adds the active `fontSizeDelta` to Control Center
   text; fixed text containers and buttons grow with the delta, and
@@ -394,7 +398,9 @@ dependencies and uses no secrets. Runtime checks (`niri validate`,
   tables, then used in a config.
 - Hex is lowercase, `#rrggbb`. Alpha suffixes are allowed only where the format
   requires it (for example Fuzzel), but the base color must come from the
-  palette.
+  palette. The one derived color is Fuzzel's selection background: a blend of
+  palette `bg-alt` toward `accent` controlled by `selection_tint`; `palette-check`
+  reads `selectionTint` from `Theme.qml` and verifies the blend.
 - For key places `palette-check` checks not only the presence of the color but
   also the token match; when a new config is added, the check is extended.
 - The palette is data, not a template: configs remain native and readable
@@ -424,13 +430,13 @@ dependencies and uses no secrets. Runtime checks (`niri validate`,
 - Themes are `themes/<id>/theme.toml` with `name`, `description`, `palette`,
   `font`, `wallpaper`, `cursor`, `cursor_size`, optional `fit` and optional
   `[style]`. Style keys cover radii, border widths, shadows, blur, opacity,
-  spacing, animations, title size, UI font-size delta, pill controls,
-  monochrome icons, notification geometry and calendar padding; Ash omits
-  `[style]` so the defaults reproduce the original Ash look. Marker blocks
-  (`BEGIN/END theme-style`) in native configs are rendered from these tokens
-  and the active palette; Fuzzel/mako font sizes and VSCodium
-  `workbench.experimental.fontSize` are validated alongside them and omitted
-  or reset to baseline at delta 0.
+  spacing, animations, title size, UI font-size delta, selection tint, pill
+  controls, monochrome icons, notification geometry and calendar padding; Ash
+  omits `[style]` so the defaults reproduce the original Ash look. Marker
+  blocks (`BEGIN/END theme-style`) in native configs are rendered from these
+  tokens and the active palette; Fuzzel selection color/alpha, Fuzzel/mako
+  font sizes and VSCodium `workbench.experimental.fontSize` are validated
+  alongside them and reset to baseline defaults at their Ash values.
 - Adding a built-in preset is data only; `scripts/personalization validate`
   checks references to built-in palettes and wallpapers, validates style keys
   and renders every theme style, without requiring installed fonts or

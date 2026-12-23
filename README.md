@@ -234,11 +234,14 @@ and Mac ship built in); user presets live in `~/.config/ash/palettes/` and
 omits `[style]` and gets the defaults that reproduce the original square,
 opaque look. Style tokens cover corners, borders, shadows, blur,
 surface/window/terminal/overlay opacity, spacing, animations, pill controls,
-monochrome icons and a UI font-size delta (`font_size_delta`). The size delta
-adds pixels to interface text in the Control Center, Waybar/nwg-bar/gtklock
-CSS, the Waybar calendar, Fuzzel and mako; VSCodium receives the equivalent
-`workbench.experimental.fontSize`. Ash uses the default 0 and stays
-unchanged. `font` selects interface text; `mono_font` selects the
+monochrome icons, a UI font-size delta (`font_size_delta`) and a Fuzzel
+selection tint (`selection_tint`). The size delta adds pixels to interface
+text in the Control Center, Waybar/nwg-bar/gtklock CSS, the Waybar calendar,
+Fuzzel and mako; VSCodium receives the equivalent
+`workbench.experimental.fontSize`. `selection_tint` blends Fuzzel's
+selection background from palette `bg-alt` toward `accent` (0–0.5); Ash uses
+the default 0 and stays unchanged. `font` selects interface text;
+`mono_font` selects the
 monospace family for Alacritty, VSCodium's editor, terminal, debug and
 notebook fields, and Fontconfig `Mono`/`monospace` requests. When the two
 roles differ, VSCodium's `workbench.experimental.fontFamily` also switches
@@ -309,8 +312,9 @@ cursor size and fill fit — is the default and reset target. The built-in `Mac`
 theme (`themes/mac/theme.toml`, palette `palettes/mac.toml`) adds neutral
 graphite surfaces, frosted translucent layers, rounded corners, soft shadows,
 thin borders, compact pill controls, monochrome icons, Inter interface text,
-a 2 px UI font-size increase (`font_size_delta = 2`) and
-JetBrainsMono Nerd Font Mono for terminal/editor text on the
+a 2 px UI font-size increase (`font_size_delta = 2`), a blue-tinted Fuzzel
+selection (`selection_tint = 0.45`) and JetBrainsMono Nerd Font Mono for
+terminal/editor text on the
 `mac-wallpaper.jpeg` wallpaper (`mac-graphite.png` remains available as an
 alternative). Its `[style]` tokens and the Ash defaults are
 rendered into the configs by `scripts/personalization_style.py`, so switching

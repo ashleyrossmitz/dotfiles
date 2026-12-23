@@ -2,6 +2,51 @@
 
 New entries on top. Each entry: goal, done, unfinished, next step.
 
+## 2026-12-23 — Mac theme P0-2: Fuzzel selection contrast
+
+**Goal:** make the Fuzzel selected row clearly visible with pointer hover and
+keyboard selection in the Mac theme while keeping selection text readable and
+Ash output unchanged, then wait for explicit user evaluation before P0-3.
+
+**Done:**
+- Added validated style token `selection_tint` (`selectionTint` in
+  `Theme.qml`, real 0..0.5, default 0, Mac 0.45) and carried it through the
+  style schema, `Theme.qml`, state payload and `PersonalizationService`
+  live-style sync.
+- Added `blend_hex` in `personalization_palette.py`; `apply_style` now writes
+  Fuzzel's `selection` RGB as a sRGB blend of palette `bg-alt` toward
+  `accent` using `selection_tint`, while keeping the existing
+  opacity-derived selection alpha. At tint 0 the derived color equals
+  `bg-alt`, so Ash stays byte-identical (`2a1d33ff`); Mac renders
+  `selection=455f87e5` (about 2.6:1 against `bg`, `fg` ~5.9:1, selection
+  `match` ~3.5:1).
+- `scripts/palette-check` reads `selectionTint` from `Theme.qml` and checks
+  the derived Fuzzel color instead of requiring plain `bg-alt`; style
+  validation rejects stale selection RGB or alpha. Palette applies re-render
+  style so the tint survives palette switches.
+- Updated README, PALETTE.md usage text, `.ai/CONTEXT.md`,
+  `.ai/ARCHITECTURE.md`, `.ai/DECISIONS.md`, `.ai/MAC_THEME_PLAN.md`,
+  `.ai/ROADMAP.md`, `.ai/KNOWN_ISSUES.md` and this log.
+- Verified: `./scripts/check`, `./scripts/palette-check`,
+  `./scripts/personalization validate`, `py_compile`, `git diff --check`;
+  isolated render/validation for Mac (`#455f87`) and Ash (`#2a1d33`),
+  rejection of invalid `selection_tint` and stale color/alpha, palette
+  changes preserving/re-rendering the tint, forced transactional rollback
+  restoring all style files; live `theme mac`, valid preview copy of the
+  generated Fuzzel config, and screenshot confirming the bright slate-blue
+  selected row with readable text. Mouse hover and keyboard selection share
+  Fuzzel's `selection` style.
+
+**Unfinished / notes:**
+- User visual evaluation of P0-2 remains.
+- Local Fuzzel 1.15 still rejects the pre-existing `selection-radius` option
+  placed in `[main]` (both baseline and Mac); the preview copy moved it to
+  `[border]` to launch. Not fixed here.
+- QML is still not checked in CI.
+
+**Next:** wait for explicit user yes/no evaluation of P0-2, fix if asked,
+then advance to P0-3 (Niri overview focus ring).
+
 ## 2026-12-22 — Mac theme P0-1b: UI font-size scaling
 
 **Goal:** increase Mac UI typography by about 2 px via a validated style

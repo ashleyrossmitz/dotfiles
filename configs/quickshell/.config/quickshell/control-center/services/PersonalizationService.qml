@@ -221,6 +221,7 @@ Singleton {
         if (style.terminalOpacity !== undefined) Theme.terminalOpacity = style.terminalOpacity;
         if (style.overlayOpacity !== undefined) Theme.overlayOpacity = style.overlayOpacity;
         if (style.accentSoftOpacity !== undefined) Theme.accentSoftOpacity = style.accentSoftOpacity;
+        if (style.selectionTint !== undefined) Theme.selectionTint = style.selectionTint;
         if (style.hoverOpacity !== undefined) Theme.hoverOpacity = style.hoverOpacity;
         if (style.pagePadding !== undefined) Theme.pagePadding = style.pagePadding;
         if (style.cardPadding !== undefined) Theme.cardPadding = style.cardPadding;

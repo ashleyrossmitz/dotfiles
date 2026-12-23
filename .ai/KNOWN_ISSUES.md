@@ -1,6 +1,6 @@
 # Known issues and tech debt
 
-Updated: 2026-12-22
+Updated: 2026-12-23
 Statuses: `[open]`, `[resolved]`, `[intentional]`, `[low]`, `[?]`.
 
 ## Environment
@@ -266,6 +266,23 @@ restarting VSCodium; local Fuzzel 1.15 `--check-config` also rejects the
 pre-existing `selection-radius` option in `[main]` (baseline and Mac alike;
 copying the config without that line passes with
 `font=Inter:size15.5`).
+
+### [resolved] Mac theme Fuzzel selection contrast
+
+Fuzzel's selected row used palette `bg-alt` (`#242426`) at 90% alpha over the
+frosted panel, only ~1.1:1 against the Mac background and nearly invisible.
+Style token `selection_tint` (`selectionTint`, real 0..0.5, default 0, Mac
+0.45) now blends palette `bg-alt` toward `accent`; Mac selects rows with
+`#455f87e5` (~2.6:1 against `bg`; `fg` ~5.9:1 and selection `match` ~3.5:1 on
+the 20.7 px launcher text). `apply_style` writes color and alpha inside the
+shared transaction, palette applies re-render and preserve the tint, and
+`palette-check` plus style validation verify the derived color. Ash at 0 keeps
+`2a1d33ff` byte-identically. Verified with isolated tests, transactional
+rollback and a live Fuzzel screenshot (mouse hover and keyboard selection use
+the same Fuzzel `selection` style).
+**Remaining:** local Fuzzel 1.15 still rejects the pre-existing
+`selection-radius` option in `[main]` (Ash and Mac alike); preview copies must
+move it to `[border]` or remove it. That issue predates P0-2 and is unchanged.
 
 ### [low] Cursor theme switching was tested only with Adwaita
 

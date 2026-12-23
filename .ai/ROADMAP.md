@@ -1,6 +1,6 @@
 # Roadmap
 
-Updated: 2026-12-22
+Updated: 2026-12-23
 
 ## Done
 
@@ -90,6 +90,13 @@ Updated: 2026-12-22
   validation, transactional rollback, live Mac↔Ash round trip and
   offscreen Quickshell page/card layout harness at delta 2; Ash baseline
   remains byte-identical.
+- [x] 2026-12-23: Mac theme Fuzzel selection contrast: validated
+  `selection_tint` style token (`selectionTint`, real 0..0.5, default 0, Mac
+  0.45) blends palette `bg-alt` toward `accent`; Mac selects rows with
+  `455f87e5` while `fg`/`match` stay readable, palette changes preserve the
+  tint, `palette-check` and style validation verify the derived color, and
+  Ash at 0 keeps `2a1d33ff` byte-identically. Verified static checks,
+  isolated rendering/rollback and live Fuzzel screenshot.
 
 ## In progress
 

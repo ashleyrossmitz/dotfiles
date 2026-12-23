@@ -7,14 +7,20 @@ import sys
 import tomllib
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import personalization_palette as pp
+
 ROOT = Path(__file__).resolve().parent.parent
 PALETTE_FILE = ROOT / "palette.toml"
 PALETTE_DOC = ROOT / "PALETTE.md"
 
+THEME_QML_FILE = (
+    "configs/quickshell/.config/quickshell/control-center/theme/Theme.qml"
+)
 COLOR_FILES = (
     "configs/alacritty/.config/alacritty/alacritty.toml",
     "configs/niri/.config/niri/config.kdl",
-    "configs/quickshell/.config/quickshell/control-center/theme/Theme.qml",
+    THEME_QML_FILE,
     "configs/waybar/.config/waybar/style.css",
     "modules/waybar/calendar-popup.c",
     "configs/fuzzel/.config/fuzzel/fuzzel.ini",
@@ -350,18 +356,42 @@ def fuzzel_hex(value):
     return f"#{match.group(1).lower()}" if match is not None else None
 
 
-def check_fuzzel(text, palette, allowed, errors):
+def selection_tint_from_theme(text, errors):
+    match = re.search(
+        r"(?m)^\s*property real selectionTint:\s*([0-9]+(?:\.[0-9]+)?)\s*$",
+        text,
+    )
+    if match is None:
+        errors.append(f"{THEME_QML_FILE}: style.selectionTint not found")
+        return 0.0
+    return float(match.group(1))
+
+
+def check_fuzzel(text, palette, allowed, errors, selection_tint):
     relpath = FUZZEL_FILE
     values = parse_fuzzel_colors(text)
+    expected_selection = pp.blend_hex(
+        palette["bg-alt"], palette["accent"], selection_tint
+    )
 
     for key, raw in values.items():
         actual = fuzzel_hex(raw)
         if actual is None:
             errors.append(f"{relpath}: [colors] {key}: expected 6 or 8 hex digits")
-        elif actual not in allowed:
+        elif key != "selection" and actual not in allowed:
             errors.append(
                 f"{relpath}: [colors] {key}: {raw} not found in palette.toml"
             )
+
+    raw = values.get("selection")
+    actual = fuzzel_hex(raw) if raw is not None else None
+    expect(
+        errors,
+        f"{relpath}: [colors] selection",
+        actual,
+        expected_selection,
+        "bg-alt/accent selectionTint",
+    )
 
     roles = {
         "background": "bg",
@@ -371,7 +401,6 @@ def check_fuzzel(text, palette, allowed, errors):
         "placeholder": "border",
         "input": "fg",
         "match": "accent",
-        "selection": "bg-alt",
         "selection-text": "fg",
         "selection-match": "match",
         "counter": "fg-muted",
@@ -539,7 +568,10 @@ def main():
         errors,
     )
     check_niri(texts["configs/niri/.config/niri/config.kdl"], palette, errors)
-    check_fuzzel(texts[FUZZEL_FILE], palette, allowed, errors)
+    selection_tint = selection_tint_from_theme(texts[THEME_QML_FILE], errors)
+    check_fuzzel(
+        texts[FUZZEL_FILE], palette, allowed, errors, selection_tint
+    )
     check_mako(texts[MAKO_FILE], palette, errors)
     check_vscodium_theme(texts[VSCODIUM_THEME_FILE], palette, ansi, errors)
 
