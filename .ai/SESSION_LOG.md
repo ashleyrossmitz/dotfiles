@@ -2,6 +2,326 @@
 
 New entries on top. Each entry: goal, done, unfinished, next step.
 
+## 2026-12-23 — Mac theme P1-2 follow-up: bar margins and module spacing
+
+**Goal:** address the P1-2 feedback: make the Mac top bar's distance from
+the top/left/right screen edges match the niri window gaps, and tighten the
+empty spacing between modules inside the unified panel; stop after
+verification and await evaluation.
+
+**Done:**
+- Added validated style token `bar_margin` (`barMargin`, int 0..48, default
+  0) after `bar_padding`, synced by `PersonalizationService`; Mac sets
+  `bar_margin = 16` to match niri's default 16 px window gaps.
+- `waybar_layout_body` emits `"margin": "16 16 0 16"` at the start of the
+  generated layout when `bar_margin` is non-zero, leaving Ash's separated
+  layout without a margin key. Live Waybar/gtk-layer-shell confirms the
+  layer margin is part of the exclusive zone: the bar spans a 16 px inset
+  on top/left/right and windows keep a 16 px gap below it.
+- Unified CSS now sets module horizontal padding to half `bar_padding`
+  (Mac 4 px) instead of the inherited 10 px, reducing right-cluster spacing
+  from about 32 px to 16 px and keeping the panel edge inset proportional.
+- Updated README, `.ai/CONTEXT.md`, `.ai/ARCHITECTURE.md`,
+  `.ai/DECISIONS.md`, `.ai/MAC_THEME_PLAN.md`, `.ai/ROADMAP.md` and this
+  log.
+- Verified: live Mac screenshot with uniform 16 px outer gaps aligned to
+  window edges; `./scripts/check`, `./scripts/palette-check`,
+  `./scripts/personalization validate`, `py_compile`, `niri validate`,
+  `git diff --check`; isolated schema/layout/QML tests, transactional
+  rollback, GTK CSS parsing, Mac-to-Ash byte-identical baseline restore.
+
+**Unfinished / notes:**
+- Awaiting user evaluation; wide empty areas between the left, centre and
+  right zones remain inherent to the agreed full-width unified bar with a
+  centred clock. QML is still not checked in CI.
+
+**Next:** wait for explicit user yes/no evaluation of this P1-2 follow-up,
+fix if asked, then advance to P1-3 (official macOS palette).
+
+## 2026-12-23 — Mac theme P1-2: Unified Mac top bar
+
+**Goal:** replace Mac's separated bar modules with one thicker, slightly
+rounded translucent panel without per-module frames, workspaces left, clock
+centre and tray/sound/network/Control Center right, while keeping Ash's
+separated baseline byte-identical; stop after verification and await user
+evaluation.
+
+**Done:**
+- Mac now opts into the P1-1 tokens: `bar_style = "unified"`, `bar_radius =
+  12`, `bar_opacity = 0.76`, `bar_padding = 8`, `module_spacing = 8` and
+  `module_background = false`.
+- `configs/waybar/.config/waybar/config.jsonc` includes the generated
+  `layout.jsonc`; `personalization_style.py` writes that file in the shared
+  style transaction and validates it against the active `bar_style`.
+  `separated` keeps Ash's original modules; `unified` uses workspaces left,
+  clock centre and tray, group/volume, network and Control Center right.
+- Added the `custom/control-center` module (`scripts/control-center` on
+  click) and included it in the shared module selector. Unified CSS paints
+  `window#waybar`, applies `bar_padding` to `window#waybar > box` (padding on
+  the window did not grow the layer surface), resets module vertical margins,
+  applies `module_spacing` and zeroes the edge modules' left margins, then
+  makes module backgrounds, borders and shadows transparent.
+- Updated README, `.ai/CONTEXT.md`, `.ai/ARCHITECTURE.md`, `.ai/DECISIONS.md`,
+  `.ai/MAC_THEME_PLAN.md`, `.ai/ROADMAP.md` and this log; added `layout.jsonc`
+  to `scripts/check`.
+
+**Unfinished / notes:**
+- Awaiting user evaluation of P1-2 before P1-3. QML is still not checked in
+  CI. Existing machines need `stow --restow waybar` once for the new
+  `layout.jsonc` symlink (or rerun `install.sh`).
+- Verified: `./scripts/check`, `./scripts/palette-check`,
+  `./scripts/personalization validate`, `py_compile`, `niri validate`,
+  `git diff --check`; isolated schema/layout/validation tests, Mac→Ash
+  byte-identical style-file round trip and transactional rollback restoring
+  `layout.jsonc`; GTK 3 CSS parsing of Mac and Ash Waybar styles with zero
+  errors; live Waybar reload/screenshots for both Mac unified and Ash
+  separated bars.
+
+**Next:** wait for explicit user yes/no evaluation of P1-2, fix if asked,
+then advance to P1-3 (official macOS palette).
+
+## 2026-12-23 — Mac theme P1-1: Waybar token foundation
+
+**Goal:** add and validate explicit Waybar composition tokens
+(`bar_style`, `bar_radius`, `bar_opacity`, `bar_padding`, `module_spacing`,
+`module_background`) so Ash's defaults reproduce the current separated bar and
+P1-2 can opt Mac into a unified panel; stop after verification and await user
+evaluation.
+
+**Done:**
+- Added the six tokens to `STYLE_SPEC` with defaults `separated`, 0, 1.0, 0,
+  8 and true; string enum support in style validation, QML serialization
+  (`property string barStyle: "separated"`), `Theme.qml` parsing, payload and
+  `PersonalizationService` live-style sync.
+- `waybar_style_body` now keeps the existing separated module CSS unchanged
+  at defaults; unified mode emits a `window#waybar` panel from `bar_radius`,
+  `bar_opacity`, `bar_padding` and theme border/shadow tokens, while
+  `module_spacing` overrides module `margin-left` and `module_background =
+  false` removes per-module background, border color and shadow.
+- Updated README, `.ai/CONTEXT.md`, `.ai/ARCHITECTURE.md`, `.ai/DECISIONS.md`,
+  `.ai/MAC_THEME_PLAN.md`, `.ai/ROADMAP.md` and this log. Mac did not opt into
+  unified mode yet; that remains P1-2.
+- Verified: `./scripts/check`, `./scripts/palette-check`,
+  `./scripts/personalization validate`, `py_compile`, `git diff --check`;
+  schema/enum/bounds/QML round-trip tests; Mac's existing Waybar CSS body is
+  byte-identical and Ash's remains empty; a temporary unified probe theme
+  applied, validated and rendered all six tokens into Waybar CSS, then
+  `theme ash` restored the baseline byte-identically.
+
+**Unfinished / notes:**
+- User evaluation of P1-1 remains before P1-2. QML is still not checked in
+  CI.
+
+**Next:** wait for explicit user yes/no evaluation of P1-1, fix if asked,
+then advance to P1-2 (unified Mac top bar).
+
+## 2026-12-23 — Mac theme P0-3: Niri overview focus ring
+
+**Goal:** reproduce the overview (`Mod+Tab`) focus-ring bug where the blue
+border lags and appears only on the bottom and right edges, isolate the
+interaction with radius/clip/blur/focus-ring, and fix it or document an
+upstream limitation; then await explicit user evaluation before P1-1.
+
+**Done:**
+- Reproduced live with niri 26.04: the focused window's overview ring had
+  exact accent pixels only on the right vertical and bottom horizontal edges;
+  top and left were absent after settling.
+- Isolated variants by loading temporary niri configs live
+  (`/tmp/opencode/niri-*.kdl`): `geometry-corner-radius 0`, removing
+  `clip-to-geometry true`, emulating no clip/radius, blur off, shadow off and
+  removing the whole window rule all still produced the partial ring.
+  `focus-ring width 2` and `3` restored all four edges. niri 26.04 has no
+  separate overview focus-ring width setting; its overview config only covers
+  zoom, backdrop, workspace shadow and previews.
+- Cause: overview scales windows by about 0.5, so a 1 px ring becomes a
+  sub-pixel stroke and loses its top/left edges. `niri_focus_ring_body` now
+  emits `width 2` when `border_width == 1`; width 0 stays 0 and widths 2–4 are
+  unchanged. Mac (`border_width = 1`) now renders a 2 px ring in normal and
+  overview views; Ash already used 2 px.
+- Updated README, `.ai/CONTEXT.md`, `.ai/ARCHITECTURE.md`,
+  `.ai/DECISIONS.md`, `.ai/KNOWN_ISSUES.md`, `.ai/MAC_THEME_PLAN.md` and this
+  log.
+- Verified: `./scripts/check`, `./scripts/palette-check`,
+  `./scripts/personalization validate`, `py_compile`, `git diff --check`;
+  validation rejects the stale 1 px Mac block before re-render; live niri
+  config reload and screenshots show all four ring edges in the overview and
+  a 2 px border in normal view; Ash round trip matches the tracked baseline
+  byte-identically.
+
+**Unfinished / notes:**
+- User visual evaluation of the 2 px Mac focus ring remains; P0-3 approval
+  still required before P1-1. QML is still not checked in CI.
+
+**Next:** wait for explicit user yes/no evaluation of P0-3, fix if asked,
+then advance to P1-1 (Waybar token foundation).
+
+## 2026-12-23 — Mac theme P0-2 follow-up: rounded Fuzzel selection
+
+**Goal:** round the Fuzzel selected-row corners in the Mac theme (user
+follow-up to P0-2); stop after verification and await evaluation.
+
+**Done:**
+- Root cause: `selection-radius` was emitted inside Fuzzel's `[main]` block,
+  where Fuzzel 1.15 rejects it; the tracked config failed
+  `fuzzel --check-config` and the selection stayed square.
+- Moved `selection-radius` into `fuzzel_border_body` so the
+  `theme-style:border` block renders `width`, `radius` and
+  `selection-radius=<radius_small>` (Mac 7, Ash 0); removed the obsolete
+  `theme-style:main` block and helper from `personalization_style.py` and
+  the tracked Fuzzel config.
+- Updated README, PALETTE.md, `.ai/CONTEXT.md`, `.ai/ARCHITECTURE.md`,
+  `.ai/DECISIONS.md`, `.ai/KNOWN_ISSUES.md`, `.ai/MAC_THEME_PLAN.md` and
+  this log.
+- Verified: `./scripts/check`, `./scripts/palette-check`,
+  `./scripts/personalization validate`, `py_compile`, `git diff --check`;
+  live `theme ash` round trip matches the updated baseline (with
+  `selection-radius=0` under `[border]`) and passes `fuzzel
+  --check-config`; live Mac Fuzzel screenshot with the tracked config shows
+  the selected row narrowing across the top and bottom 7 rows as expected.
+
+**Unfinished / notes:**
+- User evaluation of the rounded selection remains; P0-2 evaluation still
+  pending. QML is still not checked in CI.
+
+**Next:** wait for explicit user yes/no evaluation of this follow-up (and
+P0-2), then advance to P0-3 (Niri overview focus ring) if approved.
+
+## 2026-12-23 — Mac theme P0-2: Fuzzel selection contrast
+
+**Goal:** make the Fuzzel selected row clearly visible with pointer hover and
+keyboard selection in the Mac theme while keeping selection text readable and
+Ash output unchanged, then wait for explicit user evaluation before P0-3.
+
+**Done:**
+- Added validated style token `selection_tint` (`selectionTint` in
+  `Theme.qml`, real 0..0.5, default 0, Mac 0.45) and carried it through the
+  style schema, `Theme.qml`, state payload and `PersonalizationService`
+  live-style sync.
+- Added `blend_hex` in `personalization_palette.py`; `apply_style` now writes
+  Fuzzel's `selection` RGB as a sRGB blend of palette `bg-alt` toward
+  `accent` using `selection_tint`, while keeping the existing
+  opacity-derived selection alpha. At tint 0 the derived color equals
+  `bg-alt`, so Ash stays byte-identical (`2a1d33ff`); Mac renders
+  `selection=455f87e5` (about 2.6:1 against `bg`, `fg` ~5.9:1, selection
+  `match` ~3.5:1).
+- `scripts/palette-check` reads `selectionTint` from `Theme.qml` and checks
+  the derived Fuzzel color instead of requiring plain `bg-alt`; style
+  validation rejects stale selection RGB or alpha. Palette applies re-render
+  style so the tint survives palette switches.
+- Updated README, PALETTE.md usage text, `.ai/CONTEXT.md`,
+  `.ai/ARCHITECTURE.md`, `.ai/DECISIONS.md`, `.ai/MAC_THEME_PLAN.md`,
+  `.ai/ROADMAP.md`, `.ai/KNOWN_ISSUES.md` and this log.
+- Verified: `./scripts/check`, `./scripts/palette-check`,
+  `./scripts/personalization validate`, `py_compile`, `git diff --check`;
+  isolated render/validation for Mac (`#455f87`) and Ash (`#2a1d33`),
+  rejection of invalid `selection_tint` and stale color/alpha, palette
+  changes preserving/re-rendering the tint, forced transactional rollback
+  restoring all style files; live `theme mac`, valid preview copy of the
+  generated Fuzzel config, and screenshot confirming the bright slate-blue
+  selected row with readable text. Mouse hover and keyboard selection share
+  Fuzzel's `selection` style.
+
+**Unfinished / notes:**
+- User visual evaluation of P0-2 remains.
+- Local Fuzzel 1.15 still rejects the pre-existing `selection-radius` option
+  placed in `[main]` (both baseline and Mac); the preview copy moved it to
+  `[border]` to launch. Not fixed here.
+- QML is still not checked in CI.
+
+**Next:** wait for explicit user yes/no evaluation of P0-2, fix if asked,
+then advance to P0-3 (Niri overview focus ring).
+
+## 2026-12-22 — Mac theme P0-1b: UI font-size scaling
+
+**Goal:** increase Mac UI typography by about 2 px via a validated style
+token across the Control Center and native UI surfaces while keeping Ash
+unchanged, then wait for explicit user evaluation before advancing to P0-2.
+
+**Done:**
+- Added `font_size_delta` (`fontSizeDelta`, int, default 0, range 0..8) to
+  `STYLE_SPEC`/theme validation and rendering into `Theme.qml`; state,
+  payload and `PersonalizationService` sync the live value, and theme
+  cards receive the normalized style delta. Mac sets `font_size_delta = 2`.
+- Wrapped Control Center text `font.pixelSize` expressions with
+  `Theme.fontSize(base)`; the page title stays on `Theme.titleSize` and
+  `ThemePreview` scales miniature labels by the previewed theme's delta.
+  Fixed text containers scale where needed (theme card/description and
+  `PushButton`) to avoid clipping.
+- `personalization_style.py` updates native UI sizes: Waybar/nwg-bar/
+  gtklock CSS in px, Fuzzel/mako/Waybar calendar in pt (0.75 × px), and
+  VSCodium `workbench.experimental.fontSize = 13 + delta` (removed at 0).
+  Validators check every target alongside style markers/alphas;
+  `apply_style` writes VSCodium sizes inside the shared transaction, and
+  `apply_theme`/`apply_font` pass the active delta. Palette/font changes
+  preserve it.
+- Verified: `scripts/check`, `palette-check`, `personalization validate`;
+  isolated rendering/validation tests for Fuzzel `size15.5`, mako `12.5`,
+  calendar `12.5pt`, gtklock/nwg-bar/Waybar +2 px, VSCodium 15/removal at
+  0 and rejected invalid inputs; style-only delta 3/0 applies and
+  `apply_font`/palette changes preserve the active delta; transactional
+  rollback with forced validation failure; offscreen Quickshell layout
+  harness at delta 2 across all Control Center pages and fixed cards (no
+  clipped text or card overflow); live Mac↔Ash round trip restores
+  tracked generated configs byte-identically (with `fontSizeDelta: 0` and
+  helper in `Theme.qml`).
+
+**Unfinished / notes:**
+- User visual evaluation of the +2 px layout in the real Control Center
+  and VSCodium window remains; restart VSCodium to pick up the new UI size.
+- Local Fuzzel 1.15 rejects the pre-existing `selection-radius` option in
+  `[main]` (both baseline and Mac); a copy without that line passes
+  `--check-config` with `font=Inter:size15.5`. QML still has no CI check.
+
+**Next:** wait for explicit user yes/no evaluation of P0-1b, fix if asked,
+then advance to P0-2 (Fuzzel selection contrast).
+
+## 2026-12-21 — Mac theme P0-1a: separate UI and monospace font roles
+
+**Goal:** fix broken Mac terminal typography (proportional Inter in
+Alacritty/editor fields) and make VSCodium UI text follow the Mac theme, while
+keeping Ash's single-font behavior byte-identical.
+
+**Done:**
+- Added optional `mono_font` to theme manifests (defaults to `font`) and
+  `mono_font` to state/payload (`monoFont` in JSON); Mac sets
+  `mono_font = "JetBrainsMono Nerd Font Mono"` (from installed
+  `ttf-jetbrains-mono-nerd`) and keeps `font = "Inter"`. Ash omits it so both
+  roles are Departure Mono.
+- `personalization_lib.py`: `fontconfig_text(ui, mono)` emits the original
+  single-role prepend rule when roles match, or two prepend+strong rules when
+  they differ (Mono/monospace patterns get mono; `qual="all"
+  compare="not_contains" Mono` patterns get UI, so `Fira Code, monospace`
+  routes to the mono family and explicit `Inter, monospace` stays Inter).
+  `write_font_files(ui, mono, tx)` writes UI family to Theme.qml, Waybar/
+  nwg-bar/gtklock CSS, Fuzzel, mako and the calendar C; Alacritty uses mono.
+  `update_vscodium_settings` maps editor/chat/terminal/debug/notebook to the
+  mono family and markdown/scm to UI, sets `workbench.experimental.fontFamily`
+  to UI only when roles differ, and preserves JSON formatting. The old
+  regex string substitution was replaced with parsed JSON rewriting.
+- `sync_state` reads the UI family from `Theme.qml` and the mono family from
+  Alacritty so state/payload follow applied configs. `apply_theme` requires
+  and records both; `apply_font` applies the selected family to both roles.
+  Theme active detection compares both roles.
+- Updated README font/theme docs, `.ai/MAC_THEME_PLAN.md` (P0-1 split into
+  P0-1a done and P0-1b UI size scaling next), CONTEXT, ARCHITECTURE,
+  DECISIONS, KNOWN_ISSUES, ROADMAP.
+- Verified: `./scripts/check`, `./scripts/palette-check`,
+  `./scripts/personalization validate`, `git diff --check`; isolated
+  Fontconfig `fc-match` matrix; VSCodium settings output; empty `mono_font`
+  rejection and omitted fallback; live `theme mac` apply and `reset` round
+  trip restored HEAD baseline byte-for-byte (including `fonts.conf` and
+  VSCodium settings); manual `font Inter` collapse; invalid font rejected
+  without file changes. No packages installed, no sudo, gtklock not run.
+
+**Unfinished:**
+- P0-1b: scale UI font sizes up (about +2 px) for the Mac theme; not started.
+- VSCodium UI font change verified in generated settings and bundled 1.143
+  source, not in a live editor window (restart/reload required).
+
+**Next step:**
+- Wait for user evaluation of P0-1a; if approved, implement P0-1b UI font
+  size scaling as the next micro-point.
+
 ## 2026-12-21 — Fix theme/reset wallpaper and make the Mac wallpaper default
 
 **Goal:** make Mac/Ash/reset from the Control Center reliably show the target

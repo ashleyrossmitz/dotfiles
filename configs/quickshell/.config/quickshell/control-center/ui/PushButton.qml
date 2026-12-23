@@ -10,7 +10,7 @@ Rectangle {
     signal clicked()
 
     implicitWidth: label.implicitWidth + 30
-    implicitHeight: 32
+    implicitHeight: 32 + Theme.fontSizeDelta * 2
     radius: Theme.pillControls ? height / 2 : Theme.radiusSmall
     color: !root.enabled ? Theme.raisedSurface
         : root.primary ? (mouseArea.containsMouse ? Qt.lighter(Theme.accent, 1.1) : Theme.accent)
@@ -31,7 +31,7 @@ Rectangle {
         color: !root.enabled ? Theme.fgSubtle
             : root.primary ? Theme.accentText : Theme.fg
         font.family: Theme.fontFamily
-        font.pixelSize: 12
+        font.pixelSize: Theme.fontSize(12)
         font.weight: root.primary ? Font.DemiBold : Font.Normal
     }
 

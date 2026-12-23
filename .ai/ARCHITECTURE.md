@@ -1,6 +1,6 @@
 # Architecture
 
-Updated: 2026-12-21
+Updated: 2026-12-23
 
 ## Layers
 
@@ -93,22 +93,53 @@ Control Center PersonalizationPage
 State lives in `~/.config/ash/personalization.json`. Built-in presets come
 from `palettes/*.toml` and `themes/*/theme.toml` (Ash and Mac); user presets
 override by id from `~/.config/ash/palettes/` and `~/.config/ash/themes/`. A
-theme manifest contains `name`, `description`, `palette`, `font`, `wallpaper`,
+theme manifest contains `name`, `description`, `palette`, `font`, optional
+`mono_font` (defaults to `font`), `wallpaper`,
 `cursor`, `cursor_size`, optional `fit` and optional `[style]`. Style tokens
 cover corners, borders, shadows, blur, surface/window/terminal/overlay
-opacity, spacing, animation timing, pill controls and monochrome icons; Ash
-omits `[style]` and uses the defaults that reproduce its original square,
-opaque geometry. `personalization_style.py` renders those tokens into marker
-blocks in niri, Alacritty, Fuzzel, mako, Waybar/nwg-bar/gtklock CSS, the
-Waybar calendar and `Theme.qml`, and validates the resulting files. Imported
+opacity, spacing, animation timing, pill controls, monochrome icons,
+notification geometry, calendar padding, Waybar composition (enum
+`bar_style`, `bar_radius`, `bar_opacity`, `bar_padding`, `bar_margin`,
+`module_spacing`, `module_background`), a `font_size_delta` UI size increase
+(default 0; Mac 2)
+and a `selection_tint` Fuzzel highlight blend (default 0; Mac 0.45, maximum
+0.5); Ash omits `[style]` and uses the defaults that reproduce its original
+square, opaque geometry and separated modules. `font` selects interface text
+and `mono_font` selects the monospace family for Alacritty, VSCodium
+editor/terminal/debug/notebook fields and Fontconfig `Mono`/`monospace`
+patterns; when they differ, VSCodium also receives
+`workbench.experimental.fontFamily` and UI text fields use `font`.
+`personalization_style.py` renders those tokens into marker blocks in niri,
+Alacritty, Fuzzel, mako, Waybar/nwg-bar/gtklock CSS, the Waybar calendar and
+`Theme.qml`, writes the generated Waybar `layout.jsonc` (included by
+`config.jsonc`) from `bar_style` and `bar_margin`, updates
+Fuzzel/mako/VSCodium UI font sizes
+(VSCodium `workbench.experimental.fontSize = 13 + delta`, omitted at 0;
+Pango/GTK sizes converted from px to pt), derives Fuzzel's selection color
+by blending palette `bg-alt` toward `accent` with `selection_tint`, renders
+Fuzzel's `[border]` block with `width`, `radius` and `selection-radius`
+(`radius_small`), raises an enabled 1 px niri focus ring to 2 px so the
+overview does not drop its top/left edges, and validates the resulting files
+including the layout file. In unified mode the bar pads its inner box,
+because CSS padding on `window#waybar` does not grow Waybar's layer surface,
+sets module horizontal padding to half `bar_padding`, and emits Waybar's
+outer `margin` from `bar_margin` so the bar aligns with the niri window gaps.
+Imported
 wallpapers are copied to `~/.local/share/ash/wallpapers/`; cursor previews
 are rendered to `~/.cache/ash/cursors/`.
 
 Palette changes copy the chosen palette into `palette.toml`, rewrite every
 checked config plus `Theme.qml` and the VSCodium theme source in one file
-transaction, and re-apply the current style markers with the new palette
-colors. Font changes rewrite every family reference and validate the family
-with `fc-list`, leaving the style intact. If `scripts/palette-check` or
+transaction, and re-apply the current style markers and UI font sizes with
+the new palette colors. Font changes rewrite every family reference and
+validate the family with `fc-list`, preserving the active style sizes. When `font` and `mono_font` differ,
+interface configs (Waybar, Fuzzel, nwg-bar, gtklock, mako, calendar popup,
+`Theme.qml`, VSCodium markdown/scm/workbench) use `font`, while Alacritty,
+VSCodium editor/chat/terminal/debug/notebook fields and Fontconfig
+`Mono`/`monospace` patterns use `mono_font`; when both are equal, the
+generated single-role files are identical to Ash's original baseline.
+`sync_state` syncs the interface family from `Theme.qml` and the mono family
+from Alacritty. If `scripts/palette-check` or
 validation fails, all touched files are rolled back byte-for-byte. Applying
 a theme or reset runs palette, font, style, cursor include, fit, wallpaper
 and GTK settings in one backend action. Cursor theme and size are written to
@@ -135,7 +166,7 @@ back to System; non-theme actions leave file watching enabled.
 ### Control Center
 
 ```text
-Mod+S -> scripts/control-center
+Mod+S / Mac bar Control Center button -> scripts/control-center
       -> niri msg --json windows (focus existing)
       -> qs -c control-center
          -> shell.qml: FloatingWindow + Esc
@@ -239,22 +270,34 @@ assets/.local/share/fonts/Inter-{Regular,Medium,SemiBold,Bold}.ttf
   -> stow -> ~/.local/share/fonts/
   -> fc-cache -f
   -> configs/fontconfig/fonts.conf
-     (prepend + strong for the selected family; Departure Mono by default)
+     (single role: prepend + strong for the selected family;
+      dual role: prepend + strong mono family for Mono/monospace patterns,
+      and prepend + strong UI family for non-Mono patterns)
 ```
 
-Fontconfig prepends the selected family (Departure Mono by default) to the
-start of the list for all patterns, even if the application requested another
-family. Original families remain in the fallback for glyphs missing from the
-selected font. There are no separate GTK font settings: the family comes from
-Fontconfig and the size from system settings. The Mac theme uses Inter 4.1
-(static Regular/Medium/SemiBold/Bold faces, OFL licence in `assets`), an
-SF Pro-style substitute; Personalization lists installed monospace families
-plus the bundled Inter family and the active font. Font switching rewrites
-the family in Fontconfig, Alacritty, Waybar, Fuzzel, nwg-bar, gtklock, mako,
-VSCodium, `Theme.qml` and the Waybar calendar, and validates the family with
+Fontconfig prepends the selected family to the start of the pattern list,
+even if the application requested another family. With a single role (Ash or
+a manual font pick) one rule prepends the family to all patterns. When the
+Mac theme keeps separate roles, the monospace rule prepends `mono_font`
+(Inter's Mac counterpart: JetBrainsMono Nerd Font Mono) to patterns whose
+families contain `Mono` (explicit Nerd/Mono fonts; generic `monospace`
+requests resolve to it as well), and the UI rule prepends `font` to the
+remaining patterns (`qual="all" compare="not_contains" Mono`), while
+explicit families such as `Inter, monospace` stay UI-first. Original families
+remain in the fallback for glyphs missing from the selected font. There are
+no separate GTK font settings: the family comes from Fontconfig and the size
+from system settings. The Mac theme uses Inter 4.1 (static
+Regular/Medium/SemiBold/Bold faces, OFL licence in `assets`), an SF Pro-style
+substitute; Personalization lists installed monospace families plus the
+bundled Inter family and the active fonts. Font switching rewrites the
+families in Fontconfig, Alacritty, Waybar, Fuzzel, nwg-bar, gtklock, mako,
+VSCodium (editor/chat/terminal/debug/notebook = mono; markdown/scm =
+UI; `workbench.experimental.fontFamily` = UI when roles differ),
+`Theme.qml` and the Waybar calendar, and validates the families with
 `fc-list`. Long-running Pango/Fontconfig helpers cache `fonts.conf` at process
 start, so font/theme applies restart a running Waybar and mako to load the new
-rule; other open applications still need a restart.
+rule; other open applications still need a restart (VSCodium picks up its
+settings at reload/restart).
 
 ### Checks
 
@@ -294,17 +337,24 @@ dependencies and uses no secrets. Runtime checks (`niri validate`,
 - `control-center/theme/` — colors from `palette.toml` and shared sizes;
   `Theme.qml` holds the active palette values, font family and writable
   style tokens (radii, borders, opacity, blur, shadows, spacing, animation,
-  pill controls, monochrome icons) and derives surfaces, `accentSoft`,
-  `hover`, `overlay`, `shadowColor` and `accentText`. Hex values are not
-  duplicated in pages. Ash defaults set `radius`, `radiusSmall` and
-  `windowRadius` to 0 with opaque surfaces and no shadows/blur; non-zero
-  values and translucent surfaces come from theme `[style]` tables.
+  title size, UI font-size delta, selection tint, Waybar composition tokens,
+  pill controls, monochrome icons) and derives
+  surfaces, `accentSoft`, `hover`, `overlay`, `shadowColor` and `accentText`.
+  `Theme.fontSize(base)` adds the active `fontSizeDelta` to Control Center
+  text; fixed text containers and buttons grow with the delta, and
+  `ThemePreview` applies the previewed theme's delta to its miniature label.
+  Hex values are not duplicated in pages. Ash defaults set `radius`,
+  `radiusSmall` and `windowRadius` to 0 with opaque surfaces and no
+  shadows/blur; non-zero values and translucent surfaces come from theme
+  `[style]` tables.
 - Personalization is a backend CLI/service boundary: pages call
   `PersonalizationService`, which calls `scripts/personalization`; pages do
   not read or rewrite configs. New files under `control-center` require
   `stow --restow quickshell`.
 - A new file inside `control-center` requires `stow --restow quickshell`:
   stow creates links to existing files, not to the directory as a whole.
+  Likewise a new file in `configs/waybar` (such as the generated
+  `layout.jsonc`) requires `stow --restow waybar` on an existing machine.
 - UI labels are English; technical names, commands and comments are also
   English.
 
@@ -362,7 +412,9 @@ dependencies and uses no secrets. Runtime checks (`niri validate`,
   tables, then used in a config.
 - Hex is lowercase, `#rrggbb`. Alpha suffixes are allowed only where the format
   requires it (for example Fuzzel), but the base color must come from the
-  palette.
+  palette. The one derived color is Fuzzel's selection background: a blend of
+  palette `bg-alt` toward `accent` controlled by `selection_tint`; `palette-check`
+  reads `selectionTint` from `Theme.qml` and verifies the blend.
 - For key places `palette-check` checks not only the presence of the color but
   also the token match; when a new config is added, the check is extended.
 - The palette is data, not a template: configs remain native and readable
@@ -392,11 +444,20 @@ dependencies and uses no secrets. Runtime checks (`niri validate`,
 - Themes are `themes/<id>/theme.toml` with `name`, `description`, `palette`,
   `font`, `wallpaper`, `cursor`, `cursor_size`, optional `fit` and optional
   `[style]`. Style keys cover radii, border widths, shadows, blur, opacity,
-  spacing, animations, title size, pill controls, monochrome icons,
-  notification geometry and calendar padding; Ash omits `[style]` so the
-  defaults reproduce the original Ash look. Marker blocks
-  (`BEGIN/END theme-style`) in native configs are rendered from these tokens
-  and the active palette.
+  spacing, animations, title size, UI font-size delta, selection tint,
+  Waybar composition tokens (`bar_style` enum `separated`/`unified`,
+  `bar_radius`, `bar_opacity`, `bar_padding`, `bar_margin`, `module_spacing`,
+  `module_background`), pill controls, monochrome icons, notification
+  geometry and calendar padding; Ash omits `[style]` so the defaults
+  reproduce the original Ash look and separated modules. Marker
+  blocks (`BEGIN/END theme-style`) in native configs are rendered from these
+  tokens and the active palette; `bar_style = unified` selects the unified
+  Waybar layout (generated `layout.jsonc`, Mac opts in with radius 12,
+  opacity 0.76, padding 8, margin 16, spacing 8 and transparent modules)
+  while `separated` keeps Ash's original layout. Fuzzel selection color/alpha,
+  Fuzzel/mako font sizes, VSCodium `workbench.experimental.fontSize` and the
+  Waybar layout are validated alongside them and reset to baseline defaults
+  at their Ash values.
 - Adding a built-in preset is data only; `scripts/personalization validate`
   checks references to built-in palettes and wallpapers, validates style keys
   and renders every theme style, without requiring installed fonts or

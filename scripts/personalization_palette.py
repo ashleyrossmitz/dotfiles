@@ -118,6 +118,18 @@ def hex_base(raw: str) -> str:
     return f"#{match.group(1).lower()}" if match is not None else ""
 
 
+def blend_hex(first: str, second: str, amount: float) -> str:
+    """Mix two #rrggbb colors in sRGB; 0 returns first and 1 second."""
+    amount = max(0.0, min(1.0, float(amount)))
+    left = [int(first[index : index + 2], 16) for index in (1, 3, 5)]
+    right = [int(second[index : index + 2], 16) for index in (1, 3, 5)]
+    mixed = [
+        round(left[channel] + (right[channel] - left[channel]) * amount)
+        for channel in range(3)
+    ]
+    return "#" + "".join(f"{value:02x}" for value in mixed)
+
+
 def validate_palette_data(data: dict, label: str) -> dict:
     colors = data.get("colors")
     ansi_data = data.get("ansi")

@@ -25,7 +25,15 @@ Singleton {
     property real terminalOpacity: 0.85
     property real overlayOpacity: 0.55
     property real accentSoftOpacity: 0.14
+    property real selectionTint: 0.0
     property real hoverOpacity: 0.045
+    property string barStyle: "separated"
+    property int barRadius: 0
+    property real barOpacity: 1.0
+    property int barPadding: 0
+    property int barMargin: 0
+    property int moduleSpacing: 8
+    property bool moduleBackground: true
     property int pagePadding: 28
     property int cardPadding: 18
     property int rowHeight: 44
@@ -34,6 +42,7 @@ Singleton {
     property int animationDuration: 120
     property int windowAnimationDuration: 300
     property int titleSize: 28
+    property int fontSizeDelta: 0
     property bool pillControls: false
     property bool monochromeIcons: false
     property int notificationPadding: 5
@@ -65,4 +74,8 @@ Singleton {
     readonly property color altSurface: Qt.rgba(bgAlt.r, bgAlt.g, bgAlt.b, surfaceOpacity)
     readonly property color raisedSurface: Qt.rgba(bgRaised.r, bgRaised.g, bgRaised.b, surfaceOpacity)
     readonly property color insetSurface: Qt.rgba(bg.r, bg.g, bg.b, Math.min(1, surfaceOpacity + 0.08))
+
+    function fontSize(base) {
+        return Math.round(Number(base)) + fontSizeDelta;
+    }
 }

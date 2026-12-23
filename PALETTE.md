@@ -64,7 +64,7 @@ Check synchronization:
 | Alacritty | `bg`, `fg`, `accent`, `border`; normal and bright ANSI slots |
 | Niri | `accent` for the active border, `bg-alt` for the inactive one |
 | Waybar | `@pal_bg`, `@pal_bg_alt`, `@pal_bg_raised`, `@pal_fg`, `@pal_accent`, `@pal_accent_dim`, `@pal_border` |
-| Fuzzel | `bg`, `bg-alt`, `fg`, `fg-muted`, `accent`, `border`, `match`; alpha `ff` |
+| Fuzzel | `bg`, `bg-alt`, `fg`, `fg-muted`, `accent`, `border`, `match`; alphas from style opacity tokens; selection blends `bg-alt` toward `accent` by `selection_tint`; rounded corners follow `radius_small` |
 | nwg-bar | `@bar_bg`, `@bar_card`, `@bar_fg`, `@bar_accent`, `@bar_border` |
 | gtklock | `@lock_bg`, `@lock_bg_alt`, `@lock_card`, `@lock_fg`, `@lock_muted`, `@lock_accent`, `@lock_accent_dim`, `@lock_border`, `@lock_warning`, `@lock_error`, `bg-gradient` |
 | Waybar calendar | `@cal_bg`, `@cal_bg_alt`, `@cal_card`, `@cal_fg`, `@cal_fg_subtle`, `@cal_accent`, `@cal_border` |

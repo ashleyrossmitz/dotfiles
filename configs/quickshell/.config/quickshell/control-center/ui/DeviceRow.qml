@@ -51,7 +51,7 @@ Item {
             text: root.title
             color: root.active ? Theme.fg : Theme.fgMuted
             font.family: Theme.fontFamily
-            font.pixelSize: 12
+            font.pixelSize: Theme.fontSize(12)
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignVCenter
             elide: Text.ElideRight
@@ -61,7 +61,7 @@ Item {
             text: root.active ? "selected" : ""
             color: Theme.accent
             font.family: Theme.fontFamily
-            font.pixelSize: 10
+            font.pixelSize: Theme.fontSize(10)
             Layout.alignment: Qt.AlignVCenter
         }
     }

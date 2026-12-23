@@ -221,7 +221,15 @@ Singleton {
         if (style.terminalOpacity !== undefined) Theme.terminalOpacity = style.terminalOpacity;
         if (style.overlayOpacity !== undefined) Theme.overlayOpacity = style.overlayOpacity;
         if (style.accentSoftOpacity !== undefined) Theme.accentSoftOpacity = style.accentSoftOpacity;
+        if (style.selectionTint !== undefined) Theme.selectionTint = style.selectionTint;
         if (style.hoverOpacity !== undefined) Theme.hoverOpacity = style.hoverOpacity;
+        if (style.barStyle !== undefined) Theme.barStyle = style.barStyle;
+        if (style.barRadius !== undefined) Theme.barRadius = style.barRadius;
+        if (style.barOpacity !== undefined) Theme.barOpacity = style.barOpacity;
+        if (style.barPadding !== undefined) Theme.barPadding = style.barPadding;
+        if (style.barMargin !== undefined) Theme.barMargin = style.barMargin;
+        if (style.moduleSpacing !== undefined) Theme.moduleSpacing = style.moduleSpacing;
+        if (style.moduleBackground !== undefined) Theme.moduleBackground = style.moduleBackground;
         if (style.pagePadding !== undefined) Theme.pagePadding = style.pagePadding;
         if (style.cardPadding !== undefined) Theme.cardPadding = style.cardPadding;
         if (style.rowHeight !== undefined) Theme.rowHeight = style.rowHeight;
@@ -230,6 +238,7 @@ Singleton {
         if (style.animationDuration !== undefined) Theme.animationDuration = style.animationDuration;
         if (style.windowAnimationDuration !== undefined) Theme.windowAnimationDuration = style.windowAnimationDuration;
         if (style.titleSize !== undefined) Theme.titleSize = style.titleSize;
+        if (style.fontSizeDelta !== undefined) Theme.fontSizeDelta = style.fontSizeDelta;
         if (style.pillControls !== undefined) Theme.pillControls = style.pillControls;
         if (style.monochromeIcons !== undefined) Theme.monochromeIcons = style.monochromeIcons;
         if (style.notificationPadding !== undefined) Theme.notificationPadding = style.notificationPadding;

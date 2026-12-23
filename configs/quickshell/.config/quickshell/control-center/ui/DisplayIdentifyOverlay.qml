@@ -52,8 +52,8 @@ Variants {
                     text: overlay.number
                     color: Theme.accent
                     font.family: Theme.fontFamily
-                    font.pixelSize: Math.max(120,
-                        Math.min(420, Math.min(overlay.width, overlay.height) * 0.35))
+                    font.pixelSize: Theme.fontSize(Math.max(120,
+                        Math.min(420, Math.min(overlay.width, overlay.height) * 0.35)))
                     font.weight: Font.Bold
                 }
 
@@ -62,7 +62,7 @@ Variants {
                     text: "Monitor " + overlay.number + " · " + overlay.modelData.name
                     color: Theme.fgMuted
                     font.family: Theme.fontFamily
-                    font.pixelSize: 18
+                    font.pixelSize: Theme.fontSize(18)
                 }
             }
         }

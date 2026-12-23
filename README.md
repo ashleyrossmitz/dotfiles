@@ -4,7 +4,7 @@
 
 **Ash and nothing else.** · *A hand-built Arch Linux + niri desktop.*
 
-A monochrome, keyboard-driven Wayland system: one palette, one font, one repository.
+A monochrome, keyboard-driven Wayland system: one palette, one type system, one repository.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-0d0d0d?style=for-the-badge)](LICENSE)
 [![Check](https://github.com/ashleyrossmitz/dotfiles/actions/workflows/check.yml/badge.svg)](https://github.com/ashleyrossmitz/dotfiles/.github/workflows/check.yml)
@@ -30,12 +30,14 @@ A monochrome, keyboard-driven Wayland system: one palette, one font, one reposit
 AshOS is my personal Arch Linux desktop on [niri](https://github.com/YaLTeR/niri),
 a scrollable-tiling Wayland compositor, assembled by hand and kept in this
 repository. Everything shares one machine-readable palette
-([`palette.toml`](palette.toml)) and follows the selected font family
-(Departure Mono by default), so the terminal, bar, launcher, lock screen,
-notifications and editor look like a single surface. Ash is the default
-identity: square corners, opaque surfaces and Departure Mono. The built-in
-Mac theme swaps in graphite colors, frosted translucent layers, rounded
-corners, soft shadows, compact accent controls and Inter typography.
+([`palette.toml`](palette.toml)) and follows the selected font roles
+(Departure Mono for both interface and monospace by default), so the terminal,
+bar, launcher, lock screen, notifications and editor look like a single
+surface. Ash is the default identity: square corners, opaque surfaces and
+Departure Mono. The built-in Mac theme swaps in graphite colors, frosted
+translucent layers, rounded corners, soft shadows, compact accent controls,
+Inter interface typography and JetBrainsMono Nerd Font Mono for terminals,
+editors and code.
 
 Configs are plain files managed with [GNU Stow](https://www.gnu.org/software/stow/):
 they are symlinked into `~`, so any edit you make in your home directory lands
@@ -64,7 +66,8 @@ shell and starts `niri-session` on the first TTY.
 
 Beyond the configs there are a few custom pieces:
 
-- **Control Center** (`Mod+S`, or `qs -c control-center`): three layers
+- **Control Center** (`Mod+S`, the Control Center button on the Mac bar, or
+  `qs -c control-center`): three layers
   — UI, services, system. The UI never runs system commands; only the service
   layer does. The *System* page reads OS, hardware and session data; *Sound*
   controls PipeWire output/input devices, volume and mute natively; *Network*
@@ -81,7 +84,9 @@ Beyond the configs there are a few custom pieces:
   look is saved in `~/.config/ash/personalization.json`. Built-in looks are
   Ash — square corners, opaque surfaces and Departure Mono — and Mac —
   frosted translucent graphite layers, rounded corners, soft shadows, compact
-  pill controls, monochrome icons and Inter — both driven by the same style
+  pill controls, monochrome icons, a slightly larger (2 px) UI font size,
+  Inter interface text and JetBrainsMono Nerd Font Mono for terminal/editor
+  text — both driven by the same style
   tokens, so every page adapts. The UI is entirely in English. Bluetooth,
   Desktop, Input Devices, Notifications, Applications, Updates and About are
   still placeholders.
@@ -225,14 +230,46 @@ standard-library CLI that writes transactional changes into the repository:
 Built-in presets live in `palettes/*.toml` and `themes/*/theme.toml` (Ash
 and Mac ship built in); user presets live in `~/.config/ash/palettes/` and
 `~/.config/ash/themes/`. A theme manifest sets `name`, `description`,
-`palette`, `font`, `wallpaper`, `cursor`, `cursor_size`, optional `fit` and
-an optional `[style]` table; Ash omits `[style]` and gets the defaults that
-reproduce the original square, opaque look. Style tokens cover corners,
-borders, shadows, blur, surface/window/terminal/overlay opacity, spacing,
-animations, pill controls and monochrome icons. Palette, font and style
-writes rewrite the marked blocks in every tracked config and `Theme.qml` in
-one transaction; `scripts/palette-check` and style validation check the
-result, and all touched files are restored if anything fails.
+`palette`, `font`, optional `mono_font` (defaults to `font`), `wallpaper`,
+`cursor`, `cursor_size`, optional `fit` and an optional `[style]` table; Ash
+omits `[style]` and gets the defaults that reproduce the original square,
+opaque look. Style tokens cover corners, borders, shadows, blur,
+surface/window/terminal/overlay opacity, spacing, animations, pill controls,
+monochrome icons, a UI font-size delta (`font_size_delta`) and a Fuzzel
+selection tint (`selection_tint`). The size delta adds pixels to interface
+text in the Control Center, Waybar/nwg-bar/gtklock CSS, the Waybar calendar,
+Fuzzel and mako; VSCodium receives the equivalent
+`workbench.experimental.fontSize`. `selection_tint` blends Fuzzel's
+selection background from palette `bg-alt` toward `accent` (0–0.5) and
+`radius_small` sets its corner radius in Fuzzel's `[border]` block; Ash uses
+the defaults 0 and 0 and stays unchanged. Niri focus rings use at least 2 px
+when enabled because the overview scales windows down and a 1 px ring loses
+its top and left edges; `border_width = 0` still disables the ring. Waybar
+composition has its own tokens: `bar_style` (`separated` or `unified`),
+`bar_radius`, `bar_opacity`, `bar_padding`, `bar_margin`, `module_spacing`
+and `module_background`. Their defaults (`separated`, 0, 1.0, 0, 0, 8 and
+enabled) reproduce the existing separated modules. Unified mode paints one
+rounded `window#waybar` panel with `bar_padding` inside it at half that value
+as module horizontal padding, resets the first modules' left margins, and
+`module_background = false` removes per-module frames. A non-zero
+`bar_margin` adds that top/left/right gap around the bar through the
+generated layout; Mac uses 16 px to match niri's default window gaps.
+`bar_style` also
+selects the generated Waybar layout in `layout.jsonc` (included by
+`config.jsonc`): `separated` keeps workspaces, CPU, memory and tray left,
+clock centre, and network, volume and power right; `unified` keeps workspaces
+left, clock centre, and tray, volume, network and Control Center right. Mac
+opts into the unified look (`bar_style = "unified"`, radius 12, opacity 0.76,
+padding 8, margin 16, spacing 8 and no module background) while Ash keeps the
+defaults. `font` selects interface text; `mono_font` selects the
+monospace family for Alacritty, VSCodium's editor, terminal, debug and
+notebook fields, and Fontconfig `Mono`/`monospace` requests. When the two
+roles differ, VSCodium's `workbench.experimental.fontFamily` also switches
+its interface text (supported by the bundled VSCodium 1.143). Palette, font
+and style writes rewrite the marked blocks and generated Waybar layout in
+every tracked config and `Theme.qml` in one transaction;
+`scripts/palette-check` and style validation check the result, and all
+touched files are restored if anything fails.
 Imported wallpapers are copied to `~/.local/share/ash/wallpapers/`; previews
 for cursor themes are cached as PNGs in `~/.cache/ash/cursors/`. Wallpaper
 startup uses `scripts/personalization wallpaper-start`, and the cursor is
@@ -276,26 +313,37 @@ in the `assets` package (OFL licence included), so there is nothing to download.
 The Mac theme uses [Inter](https://rsms.me/inter/) 4.1 as an SF Pro-style
 substitute: Regular, Medium, SemiBold and Bold static faces are bundled in the
 same package with their OFL licence in
-`assets/.local/share/licenses/Inter/LICENSE.txt`. The selected family is set
-explicitly in alacritty, waybar, fuzzel, nwg-bar, gtklock, mako, VSCodium and
-the Control Center theme, and `fontconfig` prepends it to every pattern for
-everything else, including GTK, Electron and browsers. Original fonts stay as
-fallbacks for missing glyphs (Nerd Font icons, emoji). Switching the font in
-Personalization rewrites these configs and the Fontconfig family and is
-validated with `fc-list`; the Font section lists installed monospace families
-plus the bundled Inter family.
+`assets/.local/share/licenses/Inter/LICENSE.txt`. The selected interface
+family is set explicitly in waybar, fuzzel, nwg-bar, gtklock, mako, VSCodium
+interface and the Control Center theme, and `fontconfig` prepends it to
+non-monospace patterns for everything else, including GTK, Electron and
+browsers. The Mac theme also sets `mono_font = "JetBrainsMono Nerd Font Mono"`
+(from `ttf-jetbrains-mono-nerd` in the desktop profile): it is used by
+Alacritty, VSCodium's editor, terminal, debug and notebook fields, and
+Fontconfig patterns that request a `Mono` family or `monospace`. Original
+fonts stay as fallbacks for missing glyphs (Nerd Font icons, emoji).
+Switching the theme or font in Personalization rewrites these configs and
+the Fontconfig rules and validates families with `fc-list`; the Font section
+lists installed monospace families plus the bundled Inter family. Selecting a
+font there applies it to both roles; theme manifests can keep them separate.
 
 The `Ash` look — warm parchment text and dusty rose accents, square corners,
 opaque surfaces, Departure Mono, the lain wallpaper, the Adwaita cursor, 24 px
 cursor size and fill fit — is the default and reset target. The built-in `Mac`
 theme (`themes/mac/theme.toml`, palette `palettes/mac.toml`) adds neutral
 graphite surfaces, frosted translucent layers, rounded corners, soft shadows,
-thin borders, compact pill controls, monochrome icons and Inter on the
+thin borders, compact pill controls, monochrome icons, Inter interface text,
+a 2 px UI font-size increase (`font_size_delta = 2`), a blue-tinted Fuzzel
+selection (`selection_tint = 0.45`), a unified translucent top bar floating
+16 px from the top, left and right edges like the niri window gaps
+(workspaces left, clock centre, tray, sound, network and Control Center right)
+and JetBrainsMono Nerd Font Mono for terminal/editor text on the
 `mac-wallpaper.jpeg` wallpaper (`mac-graphite.png` remains available as an
 alternative). Its `[style]` tokens and the Ash defaults are
 rendered into the configs by `scripts/personalization_style.py`, so switching
 themes updates Waybar, mako, niri, Fuzzel, nwg-bar, gtklock, the Waybar
-calendar, Alacritty, VSCodium and the Control Center together. Palettes are
+calendar, Alacritty, VSCodium (font family and UI size) and the Control
+Center together. Palettes are
 stored as TOML in `palettes/` (`ash.toml`, `mac.toml`), and themes in
 `themes/<name>/theme.toml` (`ash`, `mac`).
 

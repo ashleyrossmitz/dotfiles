@@ -1,6 +1,6 @@
 # Roadmap
 
-Updated: 2026-12-21
+Updated: 2026-12-23
 
 ## Done
 
@@ -73,6 +73,50 @@ Updated: 2026-12-21
   `assets/Pictures/Wallpapers/mac-wallpaper.jpeg` and make it the default Mac
   theme wallpaper while keeping `mac-graphite.png` as an alternative.
   Verified live via the QML IPC path and CLI round trip.
+- [x] 2026-12-21: split interface and monospace font roles (`mono_font`
+  optional in theme manifests; Mac uses Inter for UI and JetBrainsMono Nerd
+  Font Mono for terminals/editors/code); Fontconfig routes Mono/monospace
+  patterns to the mono family and UI patterns to Inter; VSCodium UI mapping
+  via `workbench.experimental.fontFamily` plus markdown/scm UI and
+  editor/chat/terminal/debug/notebook mono; state syncs both roles; Ash
+  single-role output remains byte-identical. Verified via static checks,
+  isolated Fontconfig/VSCodium tests, live theme apply and reset round trip.
+- [x] 2026-12-22: Mac theme UI font-size scaling: validated
+  `font_size_delta` style token (`fontSizeDelta`, default 0, Mac 2) drives
+  Control Center `Theme.fontSize(base)` text, previews, and scaled
+  card/button heights, plus Waybar/nwg-bar/gtklock CSS px, Fuzzel/mako/
+  calendar pt (0.75 × px) and VSCodium `workbench.experimental.fontSize`
+  (13 + delta, omitted at 0). Verified static checks, isolated rendering/
+  validation, transactional rollback, live Mac↔Ash round trip and
+  offscreen Quickshell page/card layout harness at delta 2; Ash baseline
+  remains byte-identical.
+- [x] 2026-12-23: Mac theme Fuzzel selection contrast: validated
+  `selection_tint` style token (`selectionTint`, real 0..0.5, default 0, Mac
+  0.45) blends palette `bg-alt` toward `accent`; Mac selects rows with
+  `455f87e5` while `fg`/`match` stay readable, palette changes preserve the
+  tint, `palette-check` and style validation verify the derived color, and
+  Ash at 0 keeps `2a1d33ff` byte-identically. Verified static checks,
+  isolated rendering/rollback and live Fuzzel screenshot.
+- [x] 2026-12-23: Waybar token foundation: validated `bar_style` string enum
+  (`separated`/`unified`), `bar_radius`, `bar_opacity`, `bar_padding`,
+  `module_spacing` and `module_background` style tokens in manifests,
+  `Theme.qml`, state payload and QML live sync; renderer keeps Ash's
+  separated look byte-identical and supports a unified `window#waybar` panel
+  plus transparent modules. Verified static checks and isolated
+  rendering/validation tests.
+- [x] 2026-12-23: unified Mac top bar: Mac enables `bar_style = "unified"`
+  (radius 12, opacity 0.76, padding 8, spacing 8, transparent modules);
+  Waybar layout is generated transactionally into `layout.jsonc` (Ash keeps
+  its separated layout; Mac uses workspaces left, clock centre, tray/volume/
+  network/Control Center right), with a `custom/control-center` module and
+  validated CSS/rollback. Verified isolated style tests, GTK CSS parsing,
+  live Mac/Ash screenshots and static checks.
+- [x] 2026-12-23: Mac top bar spacing follow-up: added validated `bar_margin`
+  token (default 0, Mac 16) emitted through the generated Waybar layout so
+  the bar floats 16 px from the top/left/right edges like niri's window gaps,
+  and halved unified module horizontal padding from `bar_padding` (Mac 4 px)
+  to tighten module spacing. Verified live geometry/screenshots, GTK CSS
+  parsing, isolated layout/QML/rollback tests and Ash baseline restore.
 
 ## In progress
 

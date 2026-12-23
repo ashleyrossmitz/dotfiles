@@ -1,6 +1,6 @@
 # Project context
 
-Updated: 2026-12-21
+Updated: 2026-12-23
 Repository: `~/dotfiles` (`git@github.com:ashleyrossmitz/dotfiles.git`), branch `main`.
 Memory: `.ai/` is versioned in git and available after cloning.
 
@@ -25,10 +25,13 @@ remains in the README.
 - Browser: Firefox; power menu: nwg-bar; editor: VSCodium 1.143.17232 with the
   `Ash` theme.
 - Control Center: Quickshell 0.3.2 + Qt 6.12.1, QML; opens with `Mod+S`.
-- Font: Departure Mono 1.500 by default, global via Fontconfig; switchable in
-  Personalization (for example JetBrainsMono Nerd Font). The bundled Inter 4.1
-  family (Regular/Medium/SemiBold/Bold) backs the Mac theme as an SF Pro-style
-  substitute.
+- Fonts: two roles. Interface `font` defaults to Departure Mono; Mac uses
+  Inter 4.1 (Regular/Medium/SemiBold/Bold in `assets`, SF Pro-style
+  substitute) for UI surfaces and `JetBrainsMono Nerd Font Mono` (from
+  `ttf-jetbrains-mono-nerd`) for monospace/terminal/editor text. Fontconfig
+  routes `Mono`/`monospace` requests to `mono_font` and other requests to
+  `font` when the roles differ; otherwise one family applies globally.
+  Switchable in Personalization (a manual font choice applies to both roles).
 - Utilities: Python 3.14.10 (`tomllib`), GNU Stow 2.4.1, git, make, gcc,
   `fc-list`, `gsettings`.
 
@@ -86,11 +89,12 @@ More about layers and rules in `.ai/ARCHITECTURE.md`.
 5. When the clock is clicked, Waybar runs `scripts/calendar-popup`; when the
    source changes, the script builds the binary into
    `$XDG_CACHE_HOME/waybar-calendar/`.
-6. The power button opens nwg-bar; Lock runs gtklock, Logout runs `niri msg
-   action quit`, Reboot/Shutdown use `systemctl`.
-7. `Mod+S` runs `scripts/control-center`: the script looks for the
-   `Ash Control Center` window via `niri msg --json windows`, focuses it or
-   launches `qs -c control-center`; `Esc` closes the window.
+6. The power button in the separated bar opens nwg-bar; Lock runs gtklock,
+   Logout runs `niri msg action quit`, Reboot/Shutdown use `systemctl`.
+7. `Mod+S` or the Control Center button on the unified Mac bar runs
+   `scripts/control-center`: the script looks for the `Ash Control Center`
+   window via `niri msg --json windows`, focuses it or launches
+   `qs -c control-center`; `Esc` closes the window.
 
 ## Deployment
 
@@ -223,18 +227,24 @@ separately for a quick color check.
   copies live under `~/.config/ash/palettes/` and `~/.config/ash/themes/`;
   state is in `~/.config/ash/personalization.json`; imported wallpapers in
   `~/.local/share/ash/wallpapers/`; cursor previews in `~/.cache/ash/cursors/`.
-  Theme manifest keys: `name`, `description`, `palette`, `font`, `wallpaper`,
-  `cursor`, `cursor_size`, optional `fit` and optional `[style]` (radii,
+  Theme manifest keys: `name`, `description`, `palette`, `font`, optional
+  `mono_font` (defaults to `font`), `wallpaper`, `cursor`, `cursor_size`,
+  optional `fit` and optional `[style]` (radii,
   border widths, shadow, blur, surface/window/terminal/overlay opacity,
   spacing, animations, title size, pill controls, monochrome icons,
-  notification geometry, calendar padding). Ash omits `[style]` and uses
+  notification geometry, calendar padding, Fuzzel selection tint, Waybar
+  composition). Ash omits
+  `[style]` and uses
   defaults that reproduce the original square opaque look; Mac sets rounded
-  corners, translucent layers, soft shadows, blur, pill controls and
-  monochrome icons, with Inter and the graphite palette on
-  `mac-wallpaper.jpeg`; `mac-graphite.png` stays as an alternative. Style
+  corners, translucent layers, soft shadows, blur, pill controls,
+  monochrome icons and a unified top bar, with Inter for interface and
+  JetBrainsMono Nerd Font Mono for terminal/editor text, with the graphite
+  palette on `mac-wallpaper.jpeg`; `mac-graphite.png` stays as an
+  alternative. Style
   tokens and palette colors are rendered into marker blocks in niri,
   Alacritty, Fuzzel,
-  mako, Waybar/nwg-bar/gtklock CSS, the Waybar calendar and `Theme.qml`.
+  mako, Waybar/nwg-bar/gtklock CSS, the Waybar calendar, `Theme.qml` and the
+  generated Waybar `layout.jsonc`.
   Palette, font and style writes are transactional, validated by
   `scripts/palette-check`/`fc-list`/style validation, and roll back all files
   on failure. Palette applies re-render the current style markers with the
@@ -244,10 +254,71 @@ separately for a quick color check.
   Palette changes reload Waybar (`SIGUSR2`), mako and niri; font/theme
   changes restart a running Waybar and mako so Pango re-reads Fontconfig (the
   2026-12-18 Waybar font fix).
+- Font roles: `font` drives interface surfaces (Waybar, Fuzzel, mako, nwg-bar,
+  gtklock, Control Center `Theme.qml`, calendar popup, Fontconfig non-Mono
+  patterns and VSCodium markdown/scm plus `workbench.experimental.fontFamily`);
+  `mono_font` drives Alacritty, VSCodium editor/chat/terminal/debug/notebook
+  fields and Fontconfig `Mono`/`monospace` patterns. When both roles are equal
+  (Ash, or a manual font pick) Fontconfig keeps the single prepend rule and
+  VSCodium omits the workbench override; the generated files stay
+  byte-identical to the previous baseline. `sync_state` reads the interface
+  role from `Theme.qml` and the mono role from Alacritty. VSCodium 1.143
+  was inspected to confirm `workbench.experimental.fontFamily` feeds the
+  workbench UI font variable.
+- UI font size scaling: style token `font_size_delta` (`fontSizeDelta` in
+  `Theme.qml`, default 0, Mac 2) adds pixels to interface typography.
+  `Theme.fontSize(base)` applies it to Control Center text (the page title
+  already uses `titleSize` and is not wrapped), theme previews use the
+  previewed theme's delta, and card/button heights grow with the delta so
+  text does not clip. Native renderers add the same delta: Waybar/nwg-bar/
+  gtklock CSS in px, Fuzzel/mako/calendar in points (px × 0.75), and
+  VSCodium `workbench.experimental.fontSize` (13 + delta). At delta 0 all
+  outputs, including the omitted VSCodium key, match the Ash baseline.
+- Fuzzel selection contrast: style token `selection_tint` (`selectionTint`,
+  real 0..0.5, default 0, Mac 0.45) blends palette `bg-alt` toward palette
+  `accent` in sRGB. `apply_style` writes the derived RGB plus the existing
+  opacity-derived alpha for Fuzzel `selection`; `palette-check` reads
+  `selectionTint` from `Theme.qml` and checks the blend, and style validation
+  rejects stale RGB/alpha. Applying a palette re-renders the style, so the
+  tint survives palette changes. At 0 the color is `bg-alt`, keeping Ash
+  byte-identical; Mac renders `selection=455f87e5` while `fg` and `match`
+  stay readable. Fuzzel's `[border]` block carries `width`, `radius` and
+  `selection-radius` (from `radius_small`); `selection-radius` must not be
+  placed in `[main]` because Fuzzel rejects it there.
+- Niri focus ring: rendered from `border_width` with a minimum of 2 px when
+  enabled (`border_width = 0` stays 0). The overview scales windows by about
+  0.5, and a 1 px ring loses its top and left edges there; the Mac theme keeps
+  its other CSS borders at 1 px while its window ring uses 2 px, and Ash
+  already uses 2 px.
+- Waybar composition tokens: `bar_style` (`barStyle`, string enum
+  `separated`/`unified`, default `separated`), `bar_radius` (`barRadius`,
+  0..40, default 0), `bar_opacity` (`barOpacity`, 0.25..1.0, default 1.0),
+  `bar_padding` (`barPadding`, 0..32, default 0), `bar_margin` (`barMargin`,
+  0..48, default 0), `module_spacing` (`moduleSpacing`, 0..32, default 8) and
+  `module_background` (`moduleBackground`, bool, default true).
+  `bar_style = unified` emits one `window#waybar` panel from `bar_radius`,
+  `bar_opacity`, `bar_padding` (as padding on `window#waybar > box`, since
+  window padding does not grow the layer surface) and the theme border/shadow
+  tokens, emits `module_spacing` as module `margin-left` with zero margins for
+  workspaces/clock/tray, sets module horizontal padding to half
+  `bar_padding`, and `module_background = false` makes module cards
+  transparent with no border/shadow. `bar_style` also selects the generated
+  `configs/waybar/.config/waybar/layout.jsonc` included by `config.jsonc`:
+  `separated` keeps Ash's original modules, `unified` uses workspaces left,
+  clock centre and tray/volume/network/Control Center right. A non-zero
+  `bar_margin` adds `"margin": "<n> <n> 0 <n>"` at the start of the generated
+  layout, floating the bar from the top/left/right edges. Mac opts into
+  unified mode (`bar_style = "unified"`, radius 12, opacity 0.76, padding 8,
+  margin 16 matching niri's default window gaps, spacing 8, transparent
+  modules); Ash defaults reproduce its separated modules byte-identically
+  with an empty marker block, separated layout and no margin. Style
+  validation rejects a stale layout and rejects invalid enum values;
+  rollback restores it with the other style files. String tokens are
+  validated against `STYLE_CHOICES` and serialized as quoted QML strings.
 - The Control Center theme takes colors from `palette.toml` and style tokens
   from `Theme.qml` (checked by `palette-check` and style validation); the
   default font is Departure Mono. `Theme` color properties, `fontFamily` and
-  the 31 style tokens are writable so `PersonalizationService` updates the UI
+  the 39 style tokens are writable so `PersonalizationService` updates the UI
   immediately from action results; derived surfaces, `accentSoft`, `hover`,
   `overlay` and `accentText` adapt controls. `shell.qml` uses a transparent
   `FloatingWindow` with a rounded surface backdrop, rounded mask/blur region

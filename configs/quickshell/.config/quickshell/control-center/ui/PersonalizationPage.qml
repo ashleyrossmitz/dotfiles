@@ -88,7 +88,7 @@ Item {
                     text: PersonalizationService.lastError
                     color: Theme.error
                     font.family: Theme.fontFamily
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.fontSize(11)
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
                 }
@@ -106,7 +106,7 @@ Item {
                 text: "• " + PersonalizationService.statusText
                 color: Theme.accent
                 font.family: Theme.fontFamily
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontSize(11)
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
             }
@@ -116,7 +116,7 @@ Item {
                 text: "Applying changes…"
                 color: Theme.fgMuted
                 font.family: Theme.fontFamily
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontSize(11)
                 Layout.fillWidth: true
             }
 
@@ -125,7 +125,7 @@ Item {
                 text: "Loading personalization settings…"
                 color: Theme.fgSubtle
                 font.family: Theme.fontFamily
-                font.pixelSize: 12
+                font.pixelSize: Theme.fontSize(12)
                 Layout.fillWidth: true
                 Layout.preferredHeight: Theme.rowHeight
                 verticalAlignment: Text.AlignVCenter
@@ -137,7 +137,7 @@ Item {
                 text: "No personalization settings available."
                 color: Theme.fgSubtle
                 font.family: Theme.fontFamily
-                font.pixelSize: 12
+                font.pixelSize: Theme.fontSize(12)
                 Layout.fillWidth: true
                 Layout.preferredHeight: Theme.rowHeight
                 verticalAlignment: Text.AlignVCenter
@@ -171,7 +171,7 @@ Item {
                                 readonly property bool active: modelData.active === true
 
                                 width: 372
-                                height: 218
+                                height: 218 + Theme.fontSizeDelta * 8
                                 radius: Theme.radiusSmall
                                 color: themeMouse.containsMouse ? Theme.raisedSurface : Theme.insetSurface
                                 border.width: Theme.cardBorderWidth
@@ -204,7 +204,7 @@ Item {
                                             text: themeCard.modelData.name || ""
                                             color: themeCard.active ? Theme.accent : Theme.fg
                                             font.family: Theme.fontFamily
-                                            font.pixelSize: 13
+                                            font.pixelSize: Theme.fontSize(13)
                                             font.weight: Font.DemiBold
                                             Layout.fillWidth: true
                                             elide: Text.ElideRight
@@ -215,7 +215,7 @@ Item {
                                             text: "ACTIVE"
                                             color: Theme.accent
                                             font.family: Theme.fontFamily
-                                            font.pixelSize: 8
+                                            font.pixelSize: Theme.fontSize(8)
                                             font.letterSpacing: 1
                                         }
                                     }
@@ -224,9 +224,9 @@ Item {
                                         text: themeCard.modelData.description || ""
                                         color: Theme.fgMuted
                                         font.family: Theme.fontFamily
-                                        font.pixelSize: 10
+                                        font.pixelSize: Theme.fontSize(10)
                                         Layout.fillWidth: true
-                                        Layout.preferredHeight: 28
+                                        Layout.preferredHeight: 28 + Theme.fontSizeDelta * 2
                                         wrapMode: Text.WordWrap
                                         maximumLineCount: 2
                                         elide: Text.ElideRight
@@ -239,7 +239,7 @@ Item {
                                             + " px cursor"
                                         color: Theme.fgSubtle
                                         font.family: Theme.fontFamily
-                                        font.pixelSize: 9
+                                        font.pixelSize: Theme.fontSize(9)
                                         Layout.fillWidth: true
                                         elide: Text.ElideRight
                                     }
@@ -265,7 +265,7 @@ Item {
                         text: "No themes found. Add one under ~/.config/ash/themes/<name>/theme.toml."
                         color: Theme.fgSubtle
                         font.family: Theme.fontFamily
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontSize(11)
                         Layout.fillWidth: true
                         wrapMode: Text.WordWrap
                     }
@@ -324,7 +324,7 @@ Item {
                                             text: paletteCard.modelData.name || ""
                                             color: paletteCard.active ? Theme.accent : Theme.fg
                                             font.family: Theme.fontFamily
-                                            font.pixelSize: 13
+                                            font.pixelSize: Theme.fontSize(13)
                                             font.weight: Font.DemiBold
                                             Layout.fillWidth: true
                                             elide: Text.ElideRight
@@ -335,7 +335,7 @@ Item {
                                             text: "ACTIVE"
                                             color: Theme.accent
                                             font.family: Theme.fontFamily
-                                            font.pixelSize: 8
+                                            font.pixelSize: Theme.fontSize(8)
                                             font.letterSpacing: 1
                                         }
                                     }
@@ -344,9 +344,9 @@ Item {
                                         text: paletteCard.modelData.description || ""
                                         color: Theme.fgMuted
                                         font.family: Theme.fontFamily
-                                        font.pixelSize: 10
+                                        font.pixelSize: Theme.fontSize(10)
                                         Layout.fillWidth: true
-                                        Layout.preferredHeight: 26
+                                        Layout.preferredHeight: 26 + Theme.fontSizeDelta * 2
                                         wrapMode: Text.WordWrap
                                         maximumLineCount: 2
                                         elide: Text.ElideRight
@@ -371,7 +371,7 @@ Item {
                                                     text: modelData.label
                                                     color: Theme.fgSubtle
                                                     font.family: Theme.fontFamily
-                                                    font.pixelSize: 8
+                                                    font.pixelSize: Theme.fontSize(8)
                                                     elide: Text.ElideRight
                                                     Layout.fillWidth: true
                                                 }
@@ -389,7 +389,7 @@ Item {
                                                     text: modelData.value
                                                     color: Theme.fgMuted
                                                     font.family: Theme.fontFamily
-                                                    font.pixelSize: 8
+                                                    font.pixelSize: Theme.fontSize(8)
                                                     Layout.fillWidth: true
                                                     elide: Text.ElideRight
                                                 }
@@ -420,7 +420,7 @@ Item {
                         text: "No palettes found. Add presets under palettes/ or ~/.config/ash/palettes/."
                         color: Theme.fgSubtle
                         font.family: Theme.fontFamily
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontSize(11)
                         Layout.fillWidth: true
                         wrapMode: Text.WordWrap
                     }
@@ -429,7 +429,7 @@ Item {
                         text: "Palette changes rewrite every application config, the VSCodium theme and this Control Center. New terminal windows pick up the colors immediately."
                         color: Theme.fgSubtle
                         font.family: Theme.fontFamily
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.fontSize(10)
                         Layout.fillWidth: true
                         wrapMode: Text.WordWrap
                     }
@@ -464,7 +464,7 @@ Item {
                                 color: Theme.fg
                                 font.family: PersonalizationService.currentFont !== ""
                                     ? PersonalizationService.currentFont : Theme.fontFamily
-                                font.pixelSize: 14
+                                font.pixelSize: Theme.fontSize(14)
                                 font.weight: Font.DemiBold
                                 Layout.fillWidth: true
                                 elide: Text.ElideRight
@@ -475,7 +475,7 @@ Item {
                                 color: Theme.fgMuted
                                 font.family: PersonalizationService.currentFont !== ""
                                     ? PersonalizationService.currentFont : Theme.fontFamily
-                                font.pixelSize: 11
+                                font.pixelSize: Theme.fontSize(11)
                                 Layout.fillWidth: true
                                 elide: Text.ElideRight
                             }
@@ -496,7 +496,7 @@ Item {
                         text: "No fonts found."
                         color: Theme.fgSubtle
                         font.family: Theme.fontFamily
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontSize(11)
                         Layout.fillWidth: true
                     }
 
@@ -504,7 +504,7 @@ Item {
                         text: "Monospace families installed on the system and the bundled Inter family. Fontconfig uses the selected family as the global default. Waybar and notifications refresh automatically; restart other open applications to refresh their interface."
                         color: Theme.fgSubtle
                         font.family: Theme.fontFamily
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.fontSize(10)
                         Layout.fillWidth: true
                         wrapMode: Text.WordWrap
                     }
@@ -590,7 +590,7 @@ Item {
                                             text: "ACTIVE"
                                             color: Theme.accentText
                                             font.family: Theme.fontFamily
-                                            font.pixelSize: 8
+                                            font.pixelSize: Theme.fontSize(8)
                                             font.weight: Font.DemiBold
                                             font.letterSpacing: 0.8
                                         }
@@ -609,7 +609,7 @@ Item {
                                         color: wallpaperCard.active
                                             ? Theme.accent : Theme.fg
                                         font.family: Theme.fontFamily
-                                        font.pixelSize: 11
+                                        font.pixelSize: Theme.fontSize(11)
                                         font.weight: Font.DemiBold
                                         Layout.fillWidth: true
                                         elide: Text.ElideRight
@@ -621,7 +621,7 @@ Item {
                                             + " · " + wallpaperCard.modelData.value
                                         color: Theme.fgSubtle
                                         font.family: Theme.fontFamily
-                                        font.pixelSize: 9
+                                        font.pixelSize: Theme.fontSize(9)
                                         Layout.fillWidth: true
                                         elide: Text.ElideRight
                                     }
@@ -647,7 +647,7 @@ Item {
                         text: "No wallpapers found."
                         color: Theme.fgSubtle
                         font.family: Theme.fontFamily
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontSize(11)
                         Layout.fillWidth: true
                     }
 
@@ -666,7 +666,7 @@ Item {
                                 + PersonalizationService.customWallpaperDir
                             color: Theme.fgSubtle
                             font.family: Theme.fontFamily
-                            font.pixelSize: 10
+                            font.pixelSize: Theme.fontSize(10)
                             Layout.fillWidth: true
                             elide: Text.ElideMiddle
                             wrapMode: Text.NoWrap
@@ -683,7 +683,7 @@ Item {
                             text: "Fit mode"
                             color: Theme.fgMuted
                             font.family: Theme.fontFamily
-                            font.pixelSize: 12
+                            font.pixelSize: Theme.fontSize(12)
                             Layout.preferredWidth: 120
                         }
 
@@ -709,7 +709,7 @@ Item {
                         text: "Fill crops the image to cover the screen, Fit shows the whole image, Stretch fills the screen, Center keeps the native size and Tile repeats the image."
                         color: Theme.fgSubtle
                         font.family: Theme.fontFamily
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.fontSize(10)
                         Layout.fillWidth: true
                         wrapMode: Text.WordWrap
                     }
@@ -786,7 +786,7 @@ Item {
                                         text: "No preview"
                                         color: Theme.fgSubtle
                                         font.family: Theme.fontFamily
-                                        font.pixelSize: 9
+                                        font.pixelSize: Theme.fontSize(9)
                                     }
                                 }
 
@@ -804,7 +804,7 @@ Item {
                                         color: cursorCard.active
                                             ? Theme.accent : Theme.fg
                                         font.family: Theme.fontFamily
-                                        font.pixelSize: 12
+                                        font.pixelSize: Theme.fontSize(12)
                                         font.weight: Font.DemiBold
                                         Layout.fillWidth: true
                                         elide: Text.ElideRight
@@ -815,7 +815,7 @@ Item {
                                         text: "ACTIVE"
                                         color: Theme.accent
                                         font.family: Theme.fontFamily
-                                        font.pixelSize: 8
+                                        font.pixelSize: Theme.fontSize(8)
                                         font.letterSpacing: 1
                                     }
                                 }
@@ -843,7 +843,7 @@ Item {
                             text: "Cursor size"
                             color: Theme.fgMuted
                             font.family: Theme.fontFamily
-                            font.pixelSize: 12
+                            font.pixelSize: Theme.fontSize(12)
                             Layout.preferredWidth: 120
                         }
 
@@ -870,7 +870,7 @@ Item {
                         text: "The cursor theme is included by niri and applied to GTK applications. Some applications may need a restart or the pointer to move over the window."
                         color: Theme.fgSubtle
                         font.family: Theme.fontFamily
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.fontSize(10)
                         Layout.fillWidth: true
                         wrapMode: Text.WordWrap
                     }
@@ -924,7 +924,7 @@ Item {
                             text: "Restores the Ash palette, Departure Mono, the lain wallpaper, the Adwaita cursor, 24 px size and fill fit."
                             color: Theme.fgSubtle
                             font.family: Theme.fontFamily
-                            font.pixelSize: 10
+                            font.pixelSize: Theme.fontSize(10)
                             Layout.fillWidth: true
                             wrapMode: Text.WordWrap
                         }
@@ -943,7 +943,7 @@ Item {
                 text: "Changes are written to the dotfiles repository and applied immediately. Open applications pick up new colors and fonts on reload or restart."
                 color: Theme.fgSubtle
                 font.family: Theme.fontFamily
-                font.pixelSize: 10
+                font.pixelSize: Theme.fontSize(10)
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
             }

@@ -46,7 +46,7 @@ ListView {
                 text: option.modelData.label
                 color: option.current ? Theme.accent : Theme.fg
                 font.family: Theme.fontFamily
-                font.pixelSize: 12
+                font.pixelSize: Theme.fontSize(12)
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignVCenter
                 elide: Text.ElideRight
@@ -57,7 +57,7 @@ ListView {
                 visible: text !== ""
                 color: Theme.fgSubtle
                 font.family: Theme.fontFamily
-                font.pixelSize: 10
+                font.pixelSize: Theme.fontSize(10)
                 Layout.alignment: Qt.AlignVCenter
             }
         }

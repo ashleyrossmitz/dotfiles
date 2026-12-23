@@ -658,3 +658,210 @@ under its copyright holder's terms rather than original project artwork.
 default while preserving the earlier original wallpaper as a selectable
 option and keeping all wallpaper references repo-relative and validated by
 `scripts/personalization validate`.
+
+## 2026-12-21 — Separate interface and monospace font roles
+
+**Decision:** theme manifests gain an optional `mono_font` (defaulting to
+`font`), and state/payload carry both `font` and `mono_font`. `font` drives
+interface surfaces (Waybar, Fuzzel, nwg-bar, gtklock, mako, the calendar
+popup, `Theme.qml`, VSCodium markdown/scm/workbench) and non-Mono Fontconfig
+patterns. `mono_font` drives Alacritty, VSCodium editor/chat/terminal/debug/
+notebook fields and Fontconfig `Mono`/`monospace` patterns. Mac sets
+`font = "Inter"` and `mono_font = "JetBrainsMono Nerd Font Mono"`; Ash omits
+it so both roles stay Departure Mono. When the roles are equal, Fontconfig
+keeps the single prepend rule and VSCodium omits
+`workbench.experimental.fontFamily`, so Ash output stays byte-identical to
+the previous baseline. When they differ, Fontconfig prepends the mono family
+for patterns mentioning `Mono` and prepends the UI family for patterns with no
+`Mono` family (`qual="all" compare="not_contains"`), both with
+`mode="prepend"` so original families remain fallback glyph sources. VSCodium
+also receives `workbench.experimental.fontFamily = font`, which feeds
+`--vscode-workbench-font-family` in the bundled VSCodium 1.143. Manual font
+selection applies one family to both roles; only theme manifests keep them
+separate. `sync_state` reads the interface role from `Theme.qml` and the mono
+role from Alacritty.
+**Why:** Unity of Ash stays intact with a single global font, while the Mac
+theme needs proportional Inter in UI chrome and a monospace Nerd Font in
+terminals/editors/code to fix uneven spacing and overlapping glyphs and to
+make VSCodium's UI follow the theme.
+**Rejected:** applying Inter globally in Mac — breaks terminal monospace
+layout; applying a monospace family to Mac UI — wrong look for chrome;
+duplicating per-theme config trees — conflicts with the token/marker
+architecture and Ash byte-identical reset; only setting Alacritty/VSCodium
+explicit fonts without Fontconfig routing — GTK/Electron/Qt apps would still
+fall back to incorrect fonts.
+
+## 2026-12-22 — UI font-size delta as a validated style token
+
+**Decision:** add `font_size_delta` (`fontSizeDelta` in `Theme.qml`, int,
+default 0, range 0..8) to the style schema and set it to 2 in the Mac theme.
+Control Center text sizes go through `Theme.fontSize(base)` (rounds base and
+adds the active delta); the page title keeps `Theme.titleSize`, and
+`ThemePreview` scales miniature labels by the previewed theme's
+`fontSizeDelta`. Fixed text containers and `PushButton` grow with the delta
+to avoid clipping. Native renderers add the same delta in `Theme`-owned
+writes: Waybar/nwg-bar/gtklock CSS in pixels, Fuzzel/mako/Waybar calendar in
+points (0.75 × pixels), and VSCodium
+`workbench.experimental.fontSize = 13 + delta` (key removed at 0). Style
+blocks are still emitted only when tokens differ from Ash defaults, so at
+delta 0 every generated file stays byte-identical to the previous Ash
+baseline. `apply_style` owns the native size writes inside the shared
+transaction; theme and font applies pass the active delta and palette/font
+changes preserve it.
+**Why:** the Mac reference asks for slightly larger interface text; one
+validated token drives the Control Center, bar, launcher, notifications,
+lock screen, calendar and editor UI consistently, including live reloads and
+theme cards, without per-theme code paths or breaking the Ash reset.
+**Rejected:** hard-coding larger sizes in Mac-only QML/CSS branches —
+bypasses validation and drifts between surfaces; changing Qt/Wayland global
+scale or font DPI — also enlarges terminals/code and changes tiling
+geometry; scaling only QML — leaves native app chrome and VSCodium
+inconsistent with the Control Center.
+
+## 2026-12-23 — Fuzzel selection contrast via tinted style token
+
+**Decision:** add `selection_tint` (`selectionTint` in `Theme.qml`, real,
+default 0, range 0..0.5) to the style schema and set it to 0.45 in the Mac
+theme. `apply_style` derives Fuzzel's `selection` RGB by mixing palette
+`bg-alt` toward palette `accent` in sRGB and keeps the existing
+opacity-derived selection alpha; the token is exposed in `Theme.qml`, the
+state payload and `PersonalizationService`. `scripts/palette-check` reads
+`selectionTint` from `Theme.qml` and verifies the blend, style validation
+checks RGB and alpha, and palette applies re-render the style so the tint
+survives palette changes. At 0 the derived color is `bg-alt`, so the Ash
+baseline stays byte-identical.
+**Why:** the Mac selected row used `bg-alt` (`#242426`) over the frosted
+panel, roughly 1.1:1 contrast and almost invisible. A 45% accent blend gives
+`#455f87` (~2.6:1 against `bg`), clearly distinguishing the selected row for
+both pointer hover and keyboard selection while keeping selection text
+readable (`fg` ~5.9:1, selection `match` ~3.5:1) and staying restrained and
+palette-driven. The 0..0.5 cap avoids unreadable foreground combinations.
+**Rejected:** full accent background with light text — `fg` on `#6ea8fe` is
+about 2.2:1 and would require inversing selection text colors; fixed
+Mac-only hex in Fuzzel — bypasses palette synchronization and breaks when
+palettes or the future official macOS palette change; changing Mac `bg-alt`
+— would lighten unrelated VSCodium, Niri and GTK surfaces; increasing
+selection alpha alone — the base color itself remains too close to the
+panel.
+
+## 2026-12-23 — Niri focus ring minimum width 2 px
+
+**Decision:** `niri_focus_ring_body` raises an enabled 1 px focus ring to
+2 px; `border_width = 0` stays 0 and widths 2–4 pass through unchanged. The
+shared `border_width` token stays at 1 for the Mac theme so CSS surfaces keep
+their thin borders while the niri window ring remains visible.
+**Why:** niri 26.04's overview scales windows by roughly 0.5, so a 1 px ring
+is drawn as a sub-pixel stroke and loses its top and left edges (only bottom
+and right edges were visible). Live tests ruled out `geometry-corner-radius`,
+`clip-to-geometry`, blur, shadow and the window rule; width 2 or 3 restores
+all four edges, and niri 26.04 has no separate overview ring-width option.
+**Rejected:** bumping Mac `border_width` to 2 — would thicken Waybar, Fuzzel,
+mako, nwg-bar and gtklock borders beyond the restrained Mac look; adding a
+dedicated focus-ring token just for Mac — one extra token would still have to
+be at least 2 for the overview, while the renderer floor fixes every theme
+using a thin ring and leaves Ash byte-identical; removing the ring in the
+overview — not configurable in niri 26.04 and loses focus indication.
+
+## 2026-12-23 — Fuzzel `selection-radius` belongs in `[border]`
+
+**Decision:** emit `selection-radius=<radius_small>` in Fuzzel's
+`theme-style:border` block together with `width` and `radius`, and drop the
+obsolete `theme-style:main` block from the tracked config. `radius_small`
+remains the single source (Mac 7, Ash 0), so the selected row's corners match
+the theme's inner radius and Ash stays square. The renderer still writes the
+Fuzzel selection color/alpha and the style validator still checks the border
+block.
+**Why:** Fuzzel 1.15 places `selection-radius` in `[border]`; emitting it in
+`[main]` made `fuzzel --check-config` fail and left the selection square even
+though Fuzzel had rounded the panel itself. Moving the key fixes validation
+and makes the Mac selection visibly rounded without adding a new token.
+**Rejected:** keeping the key in `[main]` and relying on preview copies —
+the tracked config stayed invalid; hard-coding a Mac-only radius — drifts
+from `radius_small` and breaks the Ash square baseline; removing
+`selection-radius` entirely — loses the Mac rounding.
+
+
+## 2026-12-23 — Explicit Waybar composition tokens
+
+**Decision:** add six Waybar style tokens with Ash-compatible defaults:
+`bar_style` (`barStyle`, string enum `separated`/`unified`, default
+`separated`), `bar_radius` (`barRadius`, int 0..40, default 0),
+`bar_opacity` (`barOpacity`, real 0.25..1.0, default 1.0), `bar_padding`
+(`barPadding`, int 0..32, default 0), `module_spacing` (`moduleSpacing`, int
+0..32, default 8) and `module_background` (`moduleBackground`, bool, default
+true). The style schema now supports validated string enums, serialized as
+quoted QML strings and parsed back from `Theme.qml`, exposed in the state
+payload and synced by `PersonalizationService`. `waybar_style_body` keeps the
+existing separated module CSS when all bar tokens are at defaults; unified
+mode emits a `window#waybar` panel from `bar_radius`, `bar_opacity`,
+`bar_padding` and the theme border/shadow tokens, while `module_spacing`
+overrides the modules' `margin-left` and `module_background = false` makes
+module cards transparent without border or shadow. Mac keeps the defaults for
+now; P1-2 will opt it into the unified panel and layout.
+**Why:** the previous renderer always styled separate module rectangles, so
+the planned unified macOS menu bar could not be expressed without Mac-only
+CSS branches. Explicit bar tokens decouple Waybar composition from card
+tokens and keep Ash's familiar separated square bar byte-identical.
+**Rejected:** reusing `radius`/`surface_opacity` for the bar panel — couples
+the top bar to card geometry and opacity; hard-coding a Mac-only unified CSS
+block — bypasses theme tokens, validation and future presets; encoding
+`bar_style` as a number or boolean — a validated string enum keeps manifests
+and `Theme.qml` self-documenting.
+
+## 2026-12-23 — Unified Mac top bar with a generated Waybar layout
+
+**Decision:** Mac opts into the P1-1 composition tokens (`bar_style =
+"unified"`, `bar_radius = 12`, `bar_opacity = 0.76`, `bar_padding = 8`,
+`module_spacing = 8`, `module_background = false`). `config.jsonc` includes
+`layout.jsonc`; `apply_style` writes that layout transactionally from
+`bar_style`, and style validation rejects a stale file. `separated` keeps
+Ash's original layout (workspaces, CPU, memory and tray left, clock centre,
+network, volume and power right); `unified` uses workspaces left, clock
+centre and tray, sound, network and Control Center right. The bar adds a
+`custom/control-center` module that runs the existing
+`scripts/control-center` launcher. Unified CSS paints one rounded translucent
+`window#waybar` panel, applies `bar_padding` to `window#waybar > box`,
+zeroes module top/bottom margins, emits `module_spacing` as module
+`margin-left` with zero left margins for workspaces, tray and clock, and
+makes module backgrounds, borders and shadows transparent.
+**Why:** Waybar layout is static JSON, so switching between Ash's separated
+modules and the macOS menu bar composition requires a theme-dependent file;
+including a generated file keeps the shared config readable and lets the
+existing style transaction, validation and rollback cover it. GTK/Waybar
+did not grow the layer surface for padding on `window#waybar`, so the padding
+must sit on the inner box to achieve the requested thicker bar. The existing
+Control Center launcher already handles focus-or-launch, so the module only
+needs an icon and `on-click`.
+**Rejected:** putting theme-specific layout in a `bar_style` CSS branch —
+CSS cannot change Waybar module membership; editing `config.jsonc` per theme
+— would lose the static shared module definitions and break the Ash baseline;
+adding a separate layout token — the six P1-1 tokens already describe the
+composition and `bar_style = unified` owns the Mac layout; keeping CPU,
+memory and power in the unified bar — conflicts with the requested macOS
+layout; padding `window#waybar` — did not thicken the bar in live Waybar.
+
+## 2026-12-23 — Floating Mac bar margins and tighter module padding
+
+**Decision:** add `bar_margin` (`barMargin`, int 0..48, default 0) to the
+style schema and set Mac to 16. `waybar_layout_body` emits it as Waybar's
+layout-level `"margin": "16 16 0 16"` (top/right/left, zero bottom) before
+the module lists when non-zero; at 0 the generated layout is unchanged for
+Ash. Unified CSS now sets module horizontal padding to half `bar_padding`
+(Mac 4 px), replacing the inherited 10 px so adjacent right-side modules are
+separated by 8 px spacing plus 8 px padding instead of about 32 px, while
+`window#waybar > box` keeps `bar_padding` and the panel retains its edges.
+`PersonalizationService` syncs `barMargin` with the other style properties.
+**Why:** a bar touching the top/left/right screen edges next to windows with
+16 px gaps looked misaligned at every edge. Waybar's own layout margin is
+supported by gtk-layer-shell and is included in the exclusive zone, so
+windows still keep a 16 px gap below the bar and all four outer gaps match
+niri's default window gaps. The inherited per-module horizontal padding made
+the right cluster look loose; halving `bar_padding` keeps the inset in
+proportion to the bar's inner padding and module spacing.
+**Rejected:** hard-coding margin 16 in the unified layout — bypasses style
+validation and makes other themes unable to float the bar; trying to set
+margins through CSS — CSS padding on `window#waybar` did not grow the layer
+surface and GTK CSS margins do not position the layer surface; shrinking the
+bar or moving the centred clock to remove the wide gaps between the left,
+centre and right zones — conflicts with the agreed unified full-width
+left/centre/right composition.

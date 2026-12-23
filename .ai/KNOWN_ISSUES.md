@@ -1,6 +1,6 @@
 # Known issues and tech debt
 
-Updated: 2026-12-21
+Updated: 2026-12-23
 Statuses: `[open]`, `[resolved]`, `[intentional]`, `[low]`, `[?]`.
 
 ## Environment
@@ -223,6 +223,93 @@ Fontconfig rule. Palette changes still use `SIGUSR2` and `makoctl reload`.
 Verified live by switching Departure Mono ↔ JetBrainsMonoNL Nerd Font and
 checking the bar and a test notification after the PIDs changed.
 
+### [resolved] Mac theme terminal font and VSCodium UI font mapping
+
+Applying `theme mac` used to write proportional Inter into every font slot,
+including Alacritty and VSCodium editor/terminal fields, which produced uneven
+terminal spacing and overlapping glyphs. `theme.toml` now supports optional
+`mono_font`; Mac sets it to `JetBrainsMono Nerd Font Mono` while `font` stays
+Inter. Fontconfig writes two rules when roles differ: a Mono/monospace rule
+prepending the mono family and a non-Mono rule prepending the UI family, both
+with `mode="prepend"` so icon/emoji fallbacks stay available. VSCodium writes
+editor/chat/terminal/debug/notebook fields from `mono_font`, markdown/scm/
+`workbench.experimental.fontFamily` from `font` (the latter feeds the UI font
+variable in bundled VSCodium 1.143), and omits the workbench override when
+both roles match. State/payload expose both `font` and `monoFont`, syncing
+from `Theme.qml` and Alacritty. Verified by live apply/reset: Fontconfig
+`fc-match` returns Inter for `sans-serif`/`Cantarell`/`system-ui`/`serif`,
+JetBrainsMono Nerd Font Mono for `monospace`/`Mono`/`Fira Code, monospace`,
+and Inter for explicit `Inter, monospace`; Alacritty, CSS/Fuzzel/mako/
+calendar/Theme and VSCodium settings carry the expected split; single-role
+Ash reset is byte-identical to the HEAD baseline; invalid font rejection is
+atomic; manual `font Inter` collapses both roles and drops the workbench
+override.
+**Remaining:** the VSCodium mapping was verified in the generated settings and
+bundled 1.143 workbench source, not in a live editor window; restart/reload
+VSCodium after applying a theme to see the new UI font.
+
+### [resolved] Mac theme UI font size scaling
+
+The Mac theme used the same small UI text sizes as Ash and had no style
+token for typography scaling. `font_size_delta` (`fontSizeDelta`, default 0,
+Mac 2) now drives Control Center `Theme.fontSize(base)` text and previews,
+fixed card/button heights, native Waybar/nwg-bar/gtklock CSS px sizes,
+Fuzzel/mako/calendar pt sizes (0.75 × px) and VSCodium
+`workbench.experimental.fontSize` (13 + delta, omitted at 0). Validators
+check every target, and delta 0 regenerates the tracked Ash baseline
+byte-identically. Verified via static checks, isolated rendering/validation
+tests, transactional rollback, live Mac↔Ash round trip and an offscreen
+Quickshell harness at delta 2 across all pages and fixed cards without
+overflow.
+**Remaining:** confirm the +2 px look in the live Control Center and after
+restarting VSCodium. The Fuzzel `selection-radius` placement issue noted
+earlier was fixed separately (see below).
+
+### [resolved] Mac theme Fuzzel selection contrast
+
+Fuzzel's selected row used palette `bg-alt` (`#242426`) at 90% alpha over the
+frosted panel, only ~1.1:1 against the Mac background and nearly invisible.
+Style token `selection_tint` (`selectionTint`, real 0..0.5, default 0, Mac
+0.45) now blends palette `bg-alt` toward `accent`; Mac selects rows with
+`#455f87e5` (~2.6:1 against `bg`; `fg` ~5.9:1 and selection `match` ~3.5:1 on
+the 20.7 px launcher text). `apply_style` writes color and alpha inside the
+shared transaction, palette applies re-render and preserve the tint, and
+`palette-check` plus style validation verify the derived color. Ash at 0 keeps
+`2a1d33ff` byte-identically. Verified with isolated tests, transactional
+rollback and a live Fuzzel screenshot (mouse hover and keyboard selection use
+the same Fuzzel `selection` style).
+
+### [resolved] Niri overview focus ring was missing top and left edges
+
+The Mac theme (`border_width = 1`) showed the overview focus ring only on
+the bottom and right edges of the focused window; the top and left edges were
+missing. Isolated live tests with niri 26.04 ruled out the rest of the window
+rule: `geometry-corner-radius 0`, removing `clip-to-geometry true`, disabling
+blur, disabling the shadow, and removing the window rule entirely all kept the
+partial ring. The ring width was the cause: the overview scales windows by
+about 0.5, so a 1 px ring becomes a sub-pixel stroke and loses two edges.
+`focus-ring width 2` or `3` rendered all four edges, and niri 26.04 has no
+separate overview focus-ring width setting. `niri_focus_ring_body` now emits
+2 px for an enabled 1 px ring (0 stays 0; widths 2–4 are unchanged). Mac gets
+a 2 px ring in both normal and overview views; Ash already rendered 2 px and
+its baseline is byte-identical. Verified with live niri overview and normal
+screenshots, config reload, `scripts/check`, `palette-check` and
+`personalization validate`.
+
+### [resolved] Fuzzel selection corners were not rounded
+
+The style renderer emitted `selection-radius` in Fuzzel's `[main]` block,
+where Fuzzel 1.15 does not accept it (`[main].selection-radius: not a valid
+option`), so `--check-config` failed and the fixed selection rendered with
+square corners. `fuzzel_border_body` now writes `selection-radius` alongside
+`width` and `radius` in `[border]`; the obsolete `theme-style:main` block is
+removed from the tracked Fuzzel config. Mac (`radius_small = 7`) now draws a
+rounded selected row, Ash keeps `selection-radius=0` (square), and both
+generated configs pass `fuzzel --check-config`. Verified live on Mac with the
+tracked config: the selected row's horizontal extent narrows over the top and
+bottom 7 rows as expected, and the Ash round trip is byte-identical to the
+updated baseline.
+
 ### [low] Cursor theme switching was tested only with Adwaita
 
 The current VM has only the `Adwaita` cursor theme installed. Applying a cursor
@@ -291,11 +378,16 @@ above.
 
 ### [intentional] Fontconfig overrides explicitly requested fonts
 
-The `prepend` + `binding="strong"` rule puts the selected Ash font family
-(Departure Mono by default) above the family requested by the application.
-This is done for a consistent look; original families remain in the fallback
-for icons and emoji. Personalization rewrites the family in the rule and
-validates it with `fc-list`. Do not "fix" without revisiting the decision.
+With a single font role (Ash, or any manual font pick) the `prepend` +
+`binding="strong"` rule puts the selected family (Departure Mono by default)
+above the family requested by the application. With two roles (the Mac theme)
+the monospace rule does the same for patterns mentioning `Mono` or the generic
+monospace, and the UI rule prepends Inter to non-Mono patterns; explicit UI
+families mixed with lowercase generic `monospace` stay UI-first in tested
+patterns. This is done for a consistent look; original families remain in the
+fallback for icons and emoji. Personalization rewrites the families in the
+rules and validates them with `fc-list`. Do not "fix" without revisiting the
+decision.
 
 ### [intentional] Colors are duplicated in configs, synchronization via the checker
 

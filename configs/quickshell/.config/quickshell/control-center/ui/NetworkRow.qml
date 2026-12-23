@@ -83,7 +83,7 @@ Item {
                 text: root.network && root.network.name !== "" ? root.network.name : "Hidden network"
                 color: root.connected ? Theme.fg : Theme.fgMuted
                 font.family: Theme.fontFamily
-                font.pixelSize: 12
+                font.pixelSize: Theme.fontSize(12)
                 Layout.fillWidth: true
                 elide: Text.ElideRight
             }
@@ -92,7 +92,7 @@ Item {
                 text: NetworkService.wifiSubtitle(root.network)
                 color: Theme.fgSubtle
                 font.family: Theme.fontFamily
-                font.pixelSize: 10
+                font.pixelSize: Theme.fontSize(10)
                 Layout.fillWidth: true
                 elide: Text.ElideRight
             }
@@ -102,7 +102,7 @@ Item {
             text: NetworkService.wifiStatusText(root.network)
             color: root.connected ? Theme.accent : Theme.fgSubtle
             font.family: Theme.fontFamily
-            font.pixelSize: 10
+            font.pixelSize: Theme.fontSize(10)
             Layout.alignment: Qt.AlignVCenter
         }
 

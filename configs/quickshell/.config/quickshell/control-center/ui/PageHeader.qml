@@ -26,7 +26,7 @@ ColumnLayout {
         text: root.subtitle
         color: Theme.fgMuted
         font.family: Theme.fontFamily
-        font.pixelSize: 13
+        font.pixelSize: Theme.fontSize(13)
         Layout.fillWidth: true
         wrapMode: Text.WordWrap
         visible: text !== ""

@@ -18,7 +18,7 @@ RowLayout {
         text: root.label
         color: Theme.fgMuted
         font.family: Theme.fontFamily
-        font.pixelSize: 12
+        font.pixelSize: Theme.fontSize(12)
         Layout.preferredWidth: 170
         Layout.alignment: Qt.AlignVCenter
         elide: Text.ElideRight
@@ -84,7 +84,7 @@ RowLayout {
         text: root.muted ? "off" : root.value + " %"
         color: root.muted ? Theme.fgSubtle : Theme.fg
         font.family: Theme.fontFamily
-        font.pixelSize: 12
+        font.pixelSize: Theme.fontSize(12)
         Layout.preferredWidth: 56
         horizontalAlignment: Text.AlignRight
         Layout.alignment: Qt.AlignVCenter

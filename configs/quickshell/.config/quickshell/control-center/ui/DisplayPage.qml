@@ -65,7 +65,7 @@ Flickable {
             visible: text !== ""
             color: Theme.error
             font.family: Theme.fontFamily
-            font.pixelSize: 11
+            font.pixelSize: Theme.fontSize(11)
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
         }
@@ -96,7 +96,7 @@ Flickable {
             visible: DisplayService.outputs.length === 0
             color: Theme.fgSubtle
             font.family: Theme.fontFamily
-            font.pixelSize: 12
+            font.pixelSize: Theme.fontSize(12)
             Layout.fillWidth: true
             Layout.preferredHeight: Theme.rowHeight
             verticalAlignment: Text.AlignVCenter
@@ -107,7 +107,7 @@ Flickable {
             visible: DisplayService.ready
             color: Theme.fgSubtle
             font.family: Theme.fontFamily
-            font.pixelSize: 10
+            font.pixelSize: Theme.fontSize(10)
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
         }

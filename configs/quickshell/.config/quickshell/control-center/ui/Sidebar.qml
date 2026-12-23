@@ -45,7 +45,7 @@ Rectangle {
                     text: "A"
                     color: Theme.accentText
                     font.family: Theme.fontFamily
-                    font.pixelSize: 18
+                    font.pixelSize: Theme.fontSize(18)
                     font.weight: Font.Bold
                 }
             }
@@ -58,7 +58,7 @@ Rectangle {
                     text: "Ash"
                     color: Theme.fg
                     font.family: Theme.fontFamily
-                    font.pixelSize: 15
+                    font.pixelSize: Theme.fontSize(15)
                     font.weight: Font.DemiBold
                 }
 
@@ -66,7 +66,7 @@ Rectangle {
                     text: "Control Center"
                     color: Theme.fgMuted
                     font.family: Theme.fontFamily
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.fontSize(11)
                 }
             }
         }
@@ -77,7 +77,7 @@ Rectangle {
             text: "SETTINGS"
             color: Theme.fgSubtle
             font.family: Theme.fontFamily
-            font.pixelSize: 9
+            font.pixelSize: Theme.fontSize(9)
             font.letterSpacing: 1.2
             Layout.leftMargin: 8
         }
@@ -106,7 +106,7 @@ Rectangle {
             text: "niri + Quickshell"
             color: Theme.fgSubtle
             font.family: Theme.fontFamily
-            font.pixelSize: 10
+            font.pixelSize: Theme.fontSize(10)
             Layout.leftMargin: 6
         }
 
@@ -114,7 +114,7 @@ Rectangle {
             text: "dotfiles"
             color: Theme.fgSubtle
             font.family: Theme.fontFamily
-            font.pixelSize: 10
+            font.pixelSize: Theme.fontSize(10)
             Layout.leftMargin: 6
         }
     }

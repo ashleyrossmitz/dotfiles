@@ -21,6 +21,7 @@ the original values) so resetting to Ash restores its square look exactly.
 
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -34,10 +35,14 @@ ALACRITTY_FILE = pp.ALACRITTY_FILE
 FUZZEL_FILE = pp.FUZZEL_FILE
 MAKO_FILE = pp.MAKO_FILE
 WAYBAR_FILE = pp.WAYBAR_FILE
+WAYBAR_LAYOUT_FILE = "configs/waybar/.config/waybar/layout.jsonc"
 NWG_BAR_FILE = pp.NWG_BAR_FILE
 GTKLOCK_FILE = pp.GTKLOCK_FILE
 CALENDAR_FILE = pp.CALENDAR_FILE
 NIRI_FILE = pp.NIRI_FILE
+VSCODIUM_SETTINGS_FILE = (
+    "configs/vscodium/.config/VSCodium/User/settings.json"
+)
 
 STYLE_FILES = (
     QML_STYLE_FILE,
@@ -45,13 +50,25 @@ STYLE_FILES = (
     FUZZEL_FILE,
     MAKO_FILE,
     WAYBAR_FILE,
+    WAYBAR_LAYOUT_FILE,
     NWG_BAR_FILE,
     GTKLOCK_FILE,
     CALENDAR_FILE,
     NIRI_FILE,
+    VSCODIUM_SETTINGS_FILE,
 )
 
-# key, QML property, QML type, default, minimum, maximum
+# Font sizes that native configs use as their base; the Mac theme adds the
+# size delta in CSS pixels.  Fontconfig/Pango sizes are points (1pt = 4/3 px
+# at 96 dpi), so the same pixel delta converts to 0.75 points.
+FUZZEL_BASE_FONT_SIZE = 14
+MAKO_BASE_FONT_SIZE = 11
+CALENDAR_BASE_FONT_SIZE = 11
+VSCODIUM_BASE_FONT_SIZE = 13
+PX_TO_POINT = 0.75
+
+# key, QML property, QML type, default, minimum, maximum.
+# String tokens are enums; their accepted values live in STYLE_CHOICES.
 STYLE_SPEC = (
     ("radius", "radius", "int", 0, 0, 40),
     ("radius_small", "radiusSmall", "int", 0, 0, 40),
@@ -69,7 +86,15 @@ STYLE_SPEC = (
     ("terminal_opacity", "terminalOpacity", "real", 0.85, 0.5, 1.0),
     ("overlay_opacity", "overlayOpacity", "real", 0.55, 0.0, 0.9),
     ("accent_soft_opacity", "accentSoftOpacity", "real", 0.14, 0.0, 1.0),
+    ("selection_tint", "selectionTint", "real", 0.0, 0.0, 0.5),
     ("hover_opacity", "hoverOpacity", "real", 0.045, 0.0, 1.0),
+    ("bar_style", "barStyle", "string", "separated", None, None),
+    ("bar_radius", "barRadius", "int", 0, 0, 40),
+    ("bar_opacity", "barOpacity", "real", 1.0, 0.25, 1.0),
+    ("bar_padding", "barPadding", "int", 0, 0, 32),
+    ("bar_margin", "barMargin", "int", 0, 0, 48),
+    ("module_spacing", "moduleSpacing", "int", 8, 0, 32),
+    ("module_background", "moduleBackground", "bool", True, None, None),
     ("page_padding", "pagePadding", "int", 28, 16, 64),
     ("card_padding", "cardPadding", "int", 18, 8, 40),
     ("row_height", "rowHeight", "int", 44, 32, 72),
@@ -78,6 +103,7 @@ STYLE_SPEC = (
     ("animation_ms", "animationDuration", "int", 120, 0, 1000),
     ("window_animation_ms", "windowAnimationDuration", "int", 300, 0, 2000),
     ("title_size", "titleSize", "int", 28, 18, 48),
+    ("font_size_delta", "fontSizeDelta", "int", 0, 0, 8),
     ("pill_controls", "pillControls", "bool", False, None, None),
     ("monochrome_icons", "monochromeIcons", "bool", False, None, None),
     ("notification_padding", "notificationPadding", "int", 5, 0, 32),
@@ -85,6 +111,10 @@ STYLE_SPEC = (
     ("notification_outer_margin", "notificationOuterMargin", "int", 0, 0, 48),
     ("calendar_padding", "calendarPadding", "int", 8, 0, 32),
 )
+
+STYLE_CHOICES = {
+    "bar_style": ("separated", "unified"),
+}
 
 STYLE_DEFAULTS = {entry[0]: entry[3] for entry in STYLE_SPEC}
 QML_PROPERTIES = {entry[1]: entry[0] for entry in STYLE_SPEC}
@@ -167,6 +197,14 @@ def _coerce_value(key: str, value, label: str):
         if not isinstance(value, bool):
             raise StyleError(f"{label}: style.{key} must be a boolean")
         return value
+    if kind == "string":
+        choices = STYLE_CHOICES[key]
+        if not isinstance(value, str) or value not in choices:
+            raise StyleError(
+                f"{label}: style.{key} must be one of: "
+                + ", ".join(choices)
+            )
+        return value
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise StyleError(f"{label}: style.{key} must be a number")
     if kind == "int":
@@ -216,6 +254,8 @@ def style_equal(first: dict, second: dict) -> bool:
 def format_qml_value(key: str, value) -> str:
     if STYLE_TYPES[key] == "bool":
         return "true" if value else "false"
+    if STYLE_TYPES[key] == "string":
+        return json.dumps(value, ensure_ascii=False)
     if STYLE_TYPES[key] == "int":
         return str(int(value))
     return repr(float(value))
@@ -242,8 +282,8 @@ def parse_qml_style(text: str) -> dict:
         if line.strip() == "":
             continue
         match = re.fullmatch(
-            r"    property (int|real|bool) ([A-Za-z][A-Za-z0-9]*): "
-            r"([^\s]+)",
+            r"    property (int|real|bool|string) "
+            r"([A-Za-z][A-Za-z0-9]*): ([^\s]+)",
             line,
         )
         if match is None:
@@ -260,6 +300,18 @@ def parse_qml_style(text: str) -> dict:
                     f"Theme.qml: invalid boolean for {prop}: {raw!r}"
                 )
             found[key] = raw == "true"
+        elif kind == "string":
+            try:
+                parsed = json.loads(raw)
+            except json.JSONDecodeError as exc:
+                raise StyleError(
+                    f"Theme.qml: invalid string for {prop}: {raw!r}"
+                ) from exc
+            if not isinstance(parsed, str):
+                raise StyleError(
+                    f"Theme.qml: invalid string for {prop}: {raw!r}"
+                )
+            found[key] = parsed
         elif kind == "int":
             try:
                 found[key] = int(raw)
@@ -323,9 +375,31 @@ def native_style_needed(style: dict) -> bool:
         or style["surface_opacity"] < 0.999
         or style["border_width"] != 2
         or style["animation_ms"] != 120
+        or style["font_size_delta"] != 0
         or style["pill_controls"]
         or abs(style["hover_opacity"] - 0.045) > 1e-9
     )
+
+
+def format_point_size(value: float) -> str:
+    return f"{value:g}"
+
+
+def font_size_px(base: int, style: dict) -> int:
+    return base + style["font_size_delta"]
+
+
+def font_size_pt(base: float, style: dict) -> str:
+    return format_point_size(
+        base + style["font_size_delta"] * PX_TO_POINT
+    )
+
+
+def _sub_once(text: str, pattern: str, replacement, label: str) -> str:
+    updated, count = re.subn(pattern, replacement, text)
+    if count == 0:
+        raise StyleError(f"{label}: pattern not found")
+    return updated
 
 
 # ---------------------------------------------------------------- QML block
@@ -349,19 +423,66 @@ def fuzzel_alpha_values(style: dict) -> dict[str, float]:
     }
 
 
-def fuzzel_main_body(style: dict) -> str:
-    return f"selection-radius={style['radius_small']}\n"
+def fuzzel_selection_color(style: dict, palette: dict) -> str:
+    """Blend the palette selection background toward the accent."""
+    colors = palette["colors"]
+    return pp.blend_hex(
+        colors["bg-alt"], colors["accent"], style["selection_tint"]
+    )
 
 
 def fuzzel_border_body(style: dict) -> str:
     return (
         f"width={style['border_width']}\n"
         f"radius={style['radius']}\n"
+        f"selection-radius={style['radius_small']}\n"
     )
 
 
-def apply_fuzzel_alphas(text: str, style: dict) -> str:
+def update_fuzzel_font_size(text: str, style: dict) -> str:
+    size = font_size_pt(FUZZEL_BASE_FONT_SIZE, style)
+
+    def replacement(match: re.Match) -> str:
+        options = match.group(3)
+        if options.startswith(":"):
+            options = options[1:]
+        original = options.split(":") if options != "" else []
+        updated = []
+        replaced = False
+        for option in original:
+            if re.match(r"^size(?:=|\d|\.)", option):
+                if not replaced:
+                    updated.append("size" + size)
+                    replaced = True
+            elif option != "":
+                updated.append(option)
+        if not replaced:
+            updated.append("size" + size)
+        return match.group(1) + match.group(2) + ":" + ":".join(updated)
+
+    return _sub_once(
+        text,
+        r"(?m)^(font=)([^:\n]*)(.*)$",
+        replacement,
+        FUZZEL_FILE,
+    )
+
+
+def fuzzel_font_size_value(line: str) -> str | None:
+    if not line.startswith("font="):
+        return None
+    for option in line.split(":")[1:]:
+        if option.startswith("size="):
+            return option[len("size=") :]
+        match = re.fullmatch(r"size(\d+(?:\.\d+)?)", option)
+        if match is not None:
+            return match.group(1)
+    return None
+
+
+def apply_fuzzel_alphas(text: str, style: dict, palette: dict) -> str:
     values = fuzzel_alpha_values(style)
+    selection = fuzzel_selection_color(style, palette)[1:]
     lines = text.splitlines()
     section = None
     result = []
@@ -377,12 +498,18 @@ def apply_fuzzel_alphas(text: str, style: dict) -> str:
                 line,
             )
             if match is not None and match.group(2) in values:
+                key = match.group(2)
                 alpha = max(
-                    0, min(255, round(values[match.group(2)] * 255))
+                    0, min(255, round(values[key] * 255))
+                )
+                base = (
+                    selection
+                    if key == "selection"
+                    else match.group(3).lower()
                 )
                 line = (
                     match.group(1)
-                    + match.group(3).lower()
+                    + base
                     + f"{alpha:02x}"
                     + match.group(5)
                 )
@@ -391,6 +518,54 @@ def apply_fuzzel_alphas(text: str, style: dict) -> str:
 
 
 # ------------------------------------------------------------------ Mako
+
+
+def update_mako_font_size(text: str, style: dict) -> str:
+    size = font_size_pt(MAKO_BASE_FONT_SIZE, style)
+
+    def replacement(match: re.Match) -> str:
+        family = match.group(1).strip()
+        parts = family.rsplit(None, 1)
+        if len(parts) == 2 and re.fullmatch(
+            r"\d+(?:\.\d+)?", parts[1]
+        ):
+            family = parts[0]
+        return "font=" + family + " " + size
+
+    return _sub_once(text, r"(?m)^font=(.*)$", replacement, MAKO_FILE)
+
+
+def mako_font_size_value(text: str) -> str | None:
+    for line in text.splitlines():
+        if not line.startswith("font="):
+            continue
+        parts = line[len("font=") :].strip().rsplit(None, 1)
+        if len(parts) == 2 and re.fullmatch(
+            r"\d+(?:\.\d+)?", parts[1]
+        ):
+            return parts[1]
+        return None
+    return None
+
+
+def update_vscodium_font_size(text: str, delta: int) -> str:
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError as exc:
+        raise StyleError(
+            f"{VSCODIUM_SETTINGS_FILE}: invalid JSON: {exc}"
+        ) from exc
+    if not isinstance(data, dict):
+        raise StyleError(
+            f"{VSCODIUM_SETTINGS_FILE}: expected a JSON object"
+        )
+    if delta == 0:
+        data.pop("workbench.experimental.fontSize", None)
+    else:
+        data["workbench.experimental.fontSize"] = (
+            VSCODIUM_BASE_FONT_SIZE + delta
+        )
+    return json.dumps(data, indent=4, ensure_ascii=False) + "\n"
 
 
 def mako_style_body(style: dict, palette: dict) -> str:
@@ -408,9 +583,72 @@ def mako_style_body(style: dict, palette: dict) -> str:
 # ---------------------------------------------------------------- Waybar
 
 
-def waybar_style_body(style: dict) -> str:
-    if not native_style_needed(style):
-        return ""
+WAYBAR_MODULE_SELECTOR = (
+    "#network,\n#wireplumber,\n#clock,\n#memory,\n#cpu,\n#tray,\n"
+    "#custom-power,\n#custom-control-center,\n#workspaces,\n#volume"
+)
+
+WAYBAR_LAYOUT_SEPARATED = {
+    "modules-left": [
+        "niri/workspaces",
+        "cpu",
+        "memory",
+        "tray",
+    ],
+    "modules-center": [
+        "clock",
+    ],
+    "modules-right": [
+        "network",
+        "group/volume",
+        "custom/power",
+    ],
+}
+
+WAYBAR_LAYOUT_UNIFIED = {
+    "modules-left": [
+        "niri/workspaces",
+    ],
+    "modules-center": [
+        "clock",
+    ],
+    "modules-right": [
+        "tray",
+        "group/volume",
+        "network",
+        "custom/control-center",
+    ],
+}
+
+
+def waybar_layout_body(style: dict) -> str:
+    layout = dict(
+        WAYBAR_LAYOUT_UNIFIED
+        if style["bar_style"] == "unified"
+        else WAYBAR_LAYOUT_SEPARATED
+    )
+    margin = style["bar_margin"]
+    if margin:
+        layout = {
+            "margin": f"{margin} {margin} 0 {margin}",
+            **layout,
+        }
+    return json.dumps(layout, indent=4, ensure_ascii=False) + "\n"
+
+
+def waybar_tokens_changed(style: dict) -> bool:
+    return (
+        style["bar_style"] != STYLE_DEFAULTS["bar_style"]
+        or style["bar_radius"] != STYLE_DEFAULTS["bar_radius"]
+        or abs(style["bar_opacity"] - STYLE_DEFAULTS["bar_opacity"]) > 1e-9
+        or style["bar_padding"] != STYLE_DEFAULTS["bar_padding"]
+        or style["bar_margin"] != STYLE_DEFAULTS["bar_margin"]
+        or style["module_spacing"] != STYLE_DEFAULTS["module_spacing"]
+        or style["module_background"] != STYLE_DEFAULTS["module_background"]
+    )
+
+
+def waybar_native_style_body(style: dict) -> str:
     surface = css_alpha("@pal_bg", style["surface_opacity"])
     border_color = (
         css_alpha("@pal_border", 0.72)
@@ -422,6 +660,7 @@ def waybar_style_body(style: dict) -> str:
     radius_small = style["radius_small"]
     shadow = css_shadow(style, offset=min(style["shadow_offset"], 6.0))
     weight = "500" if style["pill_controls"] else "normal"
+    font_px = font_size_px(14, style)
     active_background = "@pal_accent" if style["pill_controls"] else "@pal_bg"
     active_color = "@pal_bg" if style["pill_controls"] else "@pal_fg"
     hover = css_alpha("@pal_fg", style["hover_opacity"])
@@ -438,8 +677,11 @@ def waybar_style_body(style: dict) -> str:
         f"\tbox-shadow: {shadow};\n"
         "}\n"
         "\n"
-        "#network,\n#wireplumber,\n#clock,\n#memory,\n#cpu,\n#tray,\n"
-        "#custom-power,\n#workspaces,\n#volume {\n"
+        "tooltip label {\n"
+        f"\tfont-size: {font_px}px;\n"
+        "}\n"
+        "\n"
+        f"{WAYBAR_MODULE_SELECTOR} {{\n"
         f"\tbackground-color: {surface};\n"
         f"\tborder-width: {border}px;\n"
         "\tborder-style: solid;\n"
@@ -447,12 +689,14 @@ def waybar_style_body(style: dict) -> str:
         f"\tborder-radius: {radius}px;\n"
         f"\tbox-shadow: {shadow};\n"
         f"\tfont-weight: {weight};\n"
+        f"\tfont-size: {font_px}px;\n"
         f"\ttransition: background-color {duration}ms ease-out, "
         f"border-color {duration}ms ease-out;\n"
         "}\n"
         "\n"
         "#workspaces button {\n"
         f"\tborder-radius: {radius_small}px;\n"
+        f"\tfont-size: {font_px}px;\n"
         "\ttransition: background-color "
         f"{duration}ms ease-out, color {duration}ms ease-out;\n"
         "}\n"
@@ -484,6 +728,75 @@ def waybar_style_body(style: dict) -> str:
         f"\tborder-radius: {volume_track_radius}px;\n"
         "}\n"
     )
+
+
+def waybar_bar_style_body(style: dict) -> str:
+    if not waybar_tokens_changed(style):
+        return ""
+    parts = []
+    if style["bar_style"] == "unified":
+        surface = css_alpha("@pal_bg", style["bar_opacity"])
+        border_color = (
+            css_alpha("@pal_border", 0.72)
+            if style["blur"]
+            else "@pal_border"
+        )
+        shadow = css_shadow(style, offset=min(style["shadow_offset"], 6.0))
+        parts.append(
+            "window#waybar {\n"
+            f"\tbackground-color: {surface};\n"
+            f"\tborder-width: {style['border_width']}px;\n"
+            "\tborder-style: solid;\n"
+            f"\tborder-color: {border_color};\n"
+            f"\tborder-radius: {style['bar_radius']}px;\n"
+            f"\tbox-shadow: {shadow};\n"
+            "}\n"
+        )
+        parts.append(
+            "window#waybar > box {\n"
+            f"\tpadding: {style['bar_padding']}px;\n"
+            "}\n"
+        )
+        module_padding = style["bar_padding"] // 2
+        parts.append(
+            f"{WAYBAR_MODULE_SELECTOR} {{\n"
+            "\tmargin-top: 0;\n"
+            "\tmargin-bottom: 0;\n"
+            f"\tmargin-left: {style['module_spacing']}px;\n"
+            f"\tpadding-left: {module_padding}px;\n"
+            f"\tpadding-right: {module_padding}px;\n"
+            "}\n"
+        )
+        parts.append(
+            "#workspaces,\n#tray,\n#clock {\n"
+            "\tmargin-left: 0;\n"
+            "}\n"
+        )
+    elif style["module_spacing"] != STYLE_DEFAULTS["module_spacing"]:
+        parts.append(
+            f"{WAYBAR_MODULE_SELECTOR} {{\n"
+            f"\tmargin-left: {style['module_spacing']}px;\n"
+            "}\n"
+        )
+    if not style["module_background"]:
+        parts.append(
+            f"{WAYBAR_MODULE_SELECTOR} {{\n"
+            "\tbackground-color: transparent;\n"
+            "\tborder-color: transparent;\n"
+            "\tbox-shadow: none;\n"
+            "}\n"
+        )
+    return "\n".join(parts)
+
+
+def waybar_style_body(style: dict) -> str:
+    native = waybar_native_style_body(style) if native_style_needed(style) else ""
+    bar = waybar_bar_style_body(style)
+    if native == "":
+        return bar
+    if bar == "":
+        return native
+    return native + "\n" + bar
 
 
 # ---------------------------------------------------------------- nwg-bar
@@ -528,6 +841,7 @@ def nwg_bar_style_body(style: dict) -> str:
         "\tborder-style: solid;\n"
         "\tborder-color: transparent;\n"
         f"\tborder-radius: {radius_small}px;\n"
+        f"\tfont-size: {font_size_px(14, style)}px;\n"
         "\tpadding: 10px 16px;\n"
         f"\ttransition-duration: {duration}ms;\n"
         "}\n"
@@ -569,6 +883,25 @@ def gtklock_style_body(style: dict) -> str:
     )
     shadow = css_shadow(style, offset=min(style["shadow_offset"], 16.0))
     duration = style["animation_ms"]
+    font_sizes = ""
+    if style["font_size_delta"] != 0:
+        delta = style["font_size_delta"]
+        font_rules = [
+            ("#clock-label", 72),
+            ("#date-label", 14),
+            ("#info-user", 20),
+            ("#input-label", 13),
+            ("#input-field", 16),
+            ("#info-layout", 12),
+            ("#unlock-button", 14),
+            ("#warning-label,\n#error-label", 12),
+        ]
+        font_sizes = "\n" + "\n".join(
+            f"{selector} {{\n"
+            f"\tfont-size: {base + delta}px;\n"
+            "}\n"
+            for selector, base in font_rules
+        )
     return (
         "* {\n"
         f"\tborder-radius: {radius_small}px;\n"
@@ -619,6 +952,7 @@ def gtklock_style_body(style: dict) -> str:
         "\tborder-style: solid;\n"
         f"\tborder-radius: {radius_small}px;\n"
         "}\n"
+        f"{font_sizes}"
     )
 
 
@@ -652,6 +986,11 @@ def calendar_style_body(style: dict) -> str:
     )
     subtle_border = css_alpha("@cal_border", 0.72)
     shadow = css_shadow(style, offset=min(style["shadow_offset"], 12.0))
+    calendar_font = (
+        f"  font-size: {font_size_pt(CALENDAR_BASE_FONT_SIZE, style)}pt;\n"
+        if style["font_size_delta"] != 0
+        else ""
+    )
     css = (
         ".calendar-frame {\n"
         f"  background-color: {surface};\n"
@@ -668,6 +1007,7 @@ def calendar_style_body(style: dict) -> str:
         "calendar {\n"
         f"  border-radius: {radius}px;\n"
         f"  padding: {style['calendar_padding']}px;\n"
+        f"{calendar_font}"
         "}\n"
         "calendar.header {\n"
         f"  background-color: {header};\n"
@@ -716,7 +1056,12 @@ def niri_animations_body(style: dict) -> str:
 
 
 def niri_focus_ring_body(style: dict) -> str:
-    return f"        width {style['border_width']}\n"
+    width = style["border_width"]
+    if width == 1:
+        # Niri scales windows down in the overview; a 1 px ring becomes a
+        # sub-pixel stroke and loses its top and left edges there.
+        width = 2
+    return f"        width {width}\n"
 
 
 def niri_layout_body(style: dict, palette: dict) -> str:
@@ -883,12 +1228,6 @@ def render_blocks(style: dict, palette: dict) -> dict[str, list[Block]]:
 
     blocks[FUZZEL_FILE] = [
         Block(
-            "main",
-            "# BEGIN theme-style:main",
-            "# END theme-style:main",
-            fuzzel_main_body(style),
-        ),
-        Block(
             "border",
             "# BEGIN theme-style:border",
             "# END theme-style:border",
@@ -987,11 +1326,29 @@ def apply_style(style: dict, palette: dict, tx: pp.FileTransaction) -> None:
         for block in file_blocks:
             text = replace_marker_block(text, block)
         if relpath == FUZZEL_FILE:
-            text = apply_fuzzel_alphas(text, style)
+            text = apply_fuzzel_alphas(text, style, palette)
+            text = update_fuzzel_font_size(text, style)
+        elif relpath == MAKO_FILE:
+            text = update_mako_font_size(text, style)
         pp.write_text(path, text)
 
+    layout = ROOT / WAYBAR_LAYOUT_FILE
+    tx.backup(layout)
+    pp.write_text(layout, waybar_layout_body(style))
 
-def _validate_fuzzel_alphas(text: str, style: dict) -> list[str]:
+    settings = ROOT / VSCODIUM_SETTINGS_FILE
+    tx.backup(settings)
+    pp.write_text(
+        settings,
+        update_vscodium_font_size(
+            pp.read_text(settings), style["font_size_delta"]
+        ),
+    )
+
+
+def _validate_fuzzel_alphas(
+    text: str, style: dict, palette: dict
+) -> list[str]:
     values = fuzzel_alpha_values(style)
     errors = []
     section = None
@@ -1008,16 +1365,88 @@ def _validate_fuzzel_alphas(text: str, style: dict) -> list[str]:
             stripped,
         )
         if match is not None:
-            found[match.group(1)] = match.group(3)
+            found[match.group(1)] = (
+                match.group(2).lower(),
+                match.group(3),
+            )
+    expected_selection = fuzzel_selection_color(style, palette)[1:]
+    actual_selection = found.get("selection", (None, None))[0]
+    if actual_selection != expected_selection:
+        errors.append(
+            f"{FUZZEL_FILE}: [colors] selection color is "
+            f"{actual_selection or 'missing'}, expected {expected_selection}"
+        )
     for key, opacity in values.items():
         expected = f"{max(0, min(255, round(opacity * 255))):02x}"
-        actual = found.get(key)
+        actual = found.get(key, (None, None))[1]
         if actual != expected:
             errors.append(
                 f"{FUZZEL_FILE}: [colors] {key} alpha is "
                 f"{actual or 'missing'}, expected {expected}"
             )
     return errors
+
+
+def _validate_fuzzel_font_size(text: str, style: dict) -> list[str]:
+    expected = font_size_pt(FUZZEL_BASE_FONT_SIZE, style)
+    lines = [
+        line for line in text.splitlines() if line.startswith("font=")
+    ]
+    if len(lines) != 1:
+        return [
+            f"{FUZZEL_FILE}: expected one font= line, found {len(lines)}"
+        ]
+    actual = fuzzel_font_size_value(lines[0])
+    if actual != expected:
+        return [
+            f"{FUZZEL_FILE}: font size is {actual or 'missing'}, "
+            f"expected {expected}"
+        ]
+    return []
+
+
+def _validate_mako_font_size(text: str, style: dict) -> list[str]:
+    expected = font_size_pt(MAKO_BASE_FONT_SIZE, style)
+    lines = [
+        line for line in text.splitlines() if line.startswith("font=")
+    ]
+    if len(lines) != 1:
+        return [
+            f"{MAKO_FILE}: expected one font= line, found {len(lines)}"
+        ]
+    actual = mako_font_size_value(text)
+    if actual != expected:
+        return [
+            f"{MAKO_FILE}: font size is {actual or 'missing'}, "
+            f"expected {expected}"
+        ]
+    return []
+
+
+def _validate_vscodium_font_size(text: str, style: dict) -> list[str]:
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError as exc:
+        return [f"{VSCODIUM_SETTINGS_FILE}: invalid JSON: {exc}"]
+    if not isinstance(data, dict):
+        return [f"{VSCODIUM_SETTINGS_FILE}: expected a JSON object"]
+    key = "workbench.experimental.fontSize"
+    delta = style["font_size_delta"]
+    if delta == 0:
+        if key in data:
+            return [
+                f"{VSCODIUM_SETTINGS_FILE}: unexpected {key} = "
+                f"{data[key]!r}"
+            ]
+        return []
+    expected = VSCODIUM_BASE_FONT_SIZE + delta
+    actual = data.get(key)
+    if actual != expected:
+        return [
+            f"{VSCODIUM_SETTINGS_FILE}: {key} is {actual!r}, "
+            f"expected {expected}"
+        ]
+    return []
 
 
 def validate_style_files(style: dict, palette: dict) -> None:
@@ -1042,6 +1471,26 @@ def validate_style_files(style: dict, palette: dict) -> None:
                     f"{relpath}: {style_label(block.name)} block is stale"
                 )
         if relpath == FUZZEL_FILE:
-            errors.extend(_validate_fuzzel_alphas(text, style))
+            errors.extend(_validate_fuzzel_alphas(text, style, palette))
+            errors.extend(_validate_fuzzel_font_size(text, style))
+        elif relpath == MAKO_FILE:
+            errors.extend(_validate_mako_font_size(text, style))
+    layout_path = ROOT / WAYBAR_LAYOUT_FILE
+    try:
+        layout_text = pp.read_text(layout_path)
+    except OSError as exc:
+        errors.append(f"{WAYBAR_LAYOUT_FILE}: {exc}")
+    else:
+        if layout_text != waybar_layout_body(style):
+            errors.append(
+                f"{WAYBAR_LAYOUT_FILE}: Waybar layout is stale"
+            )
+    settings_path = ROOT / VSCODIUM_SETTINGS_FILE
+    try:
+        settings_text = pp.read_text(settings_path)
+    except OSError as exc:
+        errors.append(f"{VSCODIUM_SETTINGS_FILE}: {exc}")
+    else:
+        errors.extend(_validate_vscodium_font_size(settings_text, style))
     if errors:
         raise StyleError("\n".join(errors))

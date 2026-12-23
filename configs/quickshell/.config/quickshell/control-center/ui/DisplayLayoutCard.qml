@@ -269,7 +269,7 @@ ColumnLayout {
                             text: monitor.index + 1
                             color: monitor.selected ? Theme.accentText : Theme.fg
                             font.family: Theme.fontFamily
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.fontSize(11)
                             font.weight: Font.DemiBold
                         }
                     }
@@ -289,7 +289,7 @@ ColumnLayout {
                             text: monitor.modelData.name
                             color: Theme.fg
                             font.family: Theme.fontFamily
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.fontSize(11)
                             elide: Text.ElideRight
                         }
 
@@ -299,7 +299,7 @@ ColumnLayout {
                             visible: monitor.height >= 72
                             color: Theme.fgSubtle
                             font.family: Theme.fontFamily
-                            font.pixelSize: 9
+                            font.pixelSize: Theme.fontSize(9)
                             elide: Text.ElideRight
                         }
                     }
@@ -323,7 +323,7 @@ ColumnLayout {
                         text: monitor.index + 1
                         color: Theme.accent
                         font.family: Theme.fontFamily
-                        font.pixelSize: Math.max(22, Math.min(monitor.width, monitor.height) * 0.5)
+                        font.pixelSize: Theme.fontSize(Math.max(22, Math.min(monitor.width, monitor.height) * 0.5))
                         font.weight: Font.Bold
                         opacity: DisplayService.identifying ? 1 : 0
                         visible: opacity > 0
@@ -389,7 +389,7 @@ ColumnLayout {
                     : "Drag a monitor with the mouse button held"
                 color: root.hasChanges ? Theme.warning : Theme.fgSubtle
                 font.family: Theme.fontFamily
-                font.pixelSize: 10
+                font.pixelSize: Theme.fontSize(10)
                 wrapMode: Text.WordWrap
             }
 
