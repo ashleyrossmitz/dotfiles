@@ -35,6 +35,7 @@ ALACRITTY_FILE = pp.ALACRITTY_FILE
 FUZZEL_FILE = pp.FUZZEL_FILE
 MAKO_FILE = pp.MAKO_FILE
 WAYBAR_FILE = pp.WAYBAR_FILE
+WAYBAR_LAYOUT_FILE = "configs/waybar/.config/waybar/layout.jsonc"
 NWG_BAR_FILE = pp.NWG_BAR_FILE
 GTKLOCK_FILE = pp.GTKLOCK_FILE
 CALENDAR_FILE = pp.CALENDAR_FILE
@@ -49,6 +50,7 @@ STYLE_FILES = (
     FUZZEL_FILE,
     MAKO_FILE,
     WAYBAR_FILE,
+    WAYBAR_LAYOUT_FILE,
     NWG_BAR_FILE,
     GTKLOCK_FILE,
     CALENDAR_FILE,
@@ -582,8 +584,49 @@ def mako_style_body(style: dict, palette: dict) -> str:
 
 WAYBAR_MODULE_SELECTOR = (
     "#network,\n#wireplumber,\n#clock,\n#memory,\n#cpu,\n#tray,\n"
-    "#custom-power,\n#workspaces,\n#volume"
+    "#custom-power,\n#custom-control-center,\n#workspaces,\n#volume"
 )
+
+WAYBAR_LAYOUT_SEPARATED = {
+    "modules-left": [
+        "niri/workspaces",
+        "cpu",
+        "memory",
+        "tray",
+    ],
+    "modules-center": [
+        "clock",
+    ],
+    "modules-right": [
+        "network",
+        "group/volume",
+        "custom/power",
+    ],
+}
+
+WAYBAR_LAYOUT_UNIFIED = {
+    "modules-left": [
+        "niri/workspaces",
+    ],
+    "modules-center": [
+        "clock",
+    ],
+    "modules-right": [
+        "tray",
+        "group/volume",
+        "network",
+        "custom/control-center",
+    ],
+}
+
+
+def waybar_layout_body(style: dict) -> str:
+    layout = (
+        WAYBAR_LAYOUT_UNIFIED
+        if style["bar_style"] == "unified"
+        else WAYBAR_LAYOUT_SEPARATED
+    )
+    return json.dumps(layout, indent=4, ensure_ascii=False) + "\n"
 
 
 def waybar_tokens_changed(style: dict) -> bool:
@@ -698,11 +741,27 @@ def waybar_bar_style_body(style: dict) -> str:
             "\tborder-style: solid;\n"
             f"\tborder-color: {border_color};\n"
             f"\tborder-radius: {style['bar_radius']}px;\n"
-            f"\tpadding: {style['bar_padding']}px;\n"
             f"\tbox-shadow: {shadow};\n"
             "}\n"
         )
-    if style["module_spacing"] != STYLE_DEFAULTS["module_spacing"]:
+        parts.append(
+            "window#waybar > box {\n"
+            f"\tpadding: {style['bar_padding']}px;\n"
+            "}\n"
+        )
+        parts.append(
+            f"{WAYBAR_MODULE_SELECTOR} {{\n"
+            "\tmargin-top: 0;\n"
+            "\tmargin-bottom: 0;\n"
+            f"\tmargin-left: {style['module_spacing']}px;\n"
+            "}\n"
+        )
+        parts.append(
+            "#workspaces,\n#tray,\n#clock {\n"
+            "\tmargin-left: 0;\n"
+            "}\n"
+        )
+    elif style["module_spacing"] != STYLE_DEFAULTS["module_spacing"]:
         parts.append(
             f"{WAYBAR_MODULE_SELECTOR} {{\n"
             f"\tmargin-left: {style['module_spacing']}px;\n"
@@ -1262,6 +1321,10 @@ def apply_style(style: dict, palette: dict, tx: pp.FileTransaction) -> None:
             text = update_mako_font_size(text, style)
         pp.write_text(path, text)
 
+    layout = ROOT / WAYBAR_LAYOUT_FILE
+    tx.backup(layout)
+    pp.write_text(layout, waybar_layout_body(style))
+
     settings = ROOT / VSCODIUM_SETTINGS_FILE
     tx.backup(settings)
     pp.write_text(
@@ -1401,6 +1464,16 @@ def validate_style_files(style: dict, palette: dict) -> None:
             errors.extend(_validate_fuzzel_font_size(text, style))
         elif relpath == MAKO_FILE:
             errors.extend(_validate_mako_font_size(text, style))
+    layout_path = ROOT / WAYBAR_LAYOUT_FILE
+    try:
+        layout_text = pp.read_text(layout_path)
+    except OSError as exc:
+        errors.append(f"{WAYBAR_LAYOUT_FILE}: {exc}")
+    else:
+        if layout_text != waybar_layout_body(style):
+            errors.append(
+                f"{WAYBAR_LAYOUT_FILE}: Waybar layout is stale"
+            )
     settings_path = ROOT / VSCODIUM_SETTINGS_FILE
     try:
         settings_text = pp.read_text(settings_path)

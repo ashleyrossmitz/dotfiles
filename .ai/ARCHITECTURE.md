@@ -110,13 +110,16 @@ patterns; when they differ, VSCodium also receives
 `workbench.experimental.fontFamily` and UI text fields use `font`.
 `personalization_style.py` renders those tokens into marker blocks in niri,
 Alacritty, Fuzzel, mako, Waybar/nwg-bar/gtklock CSS, the Waybar calendar and
-`Theme.qml`, updates Fuzzel/mako/VSCodium UI font sizes (VSCodium
-`workbench.experimental.fontSize = 13 + delta`, omitted at 0; Pango/GTK
-sizes converted from px to pt), derives Fuzzel's selection color by blending
-palette `bg-alt` toward `accent` with `selection_tint`, renders Fuzzel's
-`[border]` block with `width`, `radius` and `selection-radius`
+`Theme.qml`, writes the generated Waybar `layout.jsonc` (included by
+`config.jsonc`) from `bar_style`, updates Fuzzel/mako/VSCodium UI font sizes
+(VSCodium `workbench.experimental.fontSize = 13 + delta`, omitted at 0;
+Pango/GTK sizes converted from px to pt), derives Fuzzel's selection color
+by blending palette `bg-alt` toward `accent` with `selection_tint`, renders
+Fuzzel's `[border]` block with `width`, `radius` and `selection-radius`
 (`radius_small`), raises an enabled 1 px niri focus ring to 2 px so the
-overview does not drop its top/left edges, and validates the resulting files.
+overview does not drop its top/left edges, and validates the resulting files
+including the layout file. In unified mode the bar pads its inner box,
+because CSS padding on `window#waybar` does not grow Waybar's layer surface.
 Imported
 wallpapers are copied to `~/.local/share/ash/wallpapers/`; cursor previews
 are rendered to `~/.cache/ash/cursors/`.
@@ -159,7 +162,7 @@ back to System; non-theme actions leave file watching enabled.
 ### Control Center
 
 ```text
-Mod+S -> scripts/control-center
+Mod+S / Mac bar Control Center button -> scripts/control-center
       -> niri msg --json windows (focus existing)
       -> qs -c control-center
          -> shell.qml: FloatingWindow + Esc
@@ -346,6 +349,8 @@ dependencies and uses no secrets. Runtime checks (`niri validate`,
   `stow --restow quickshell`.
 - A new file inside `control-center` requires `stow --restow quickshell`:
   stow creates links to existing files, not to the directory as a whole.
+  Likewise a new file in `configs/waybar` (such as the generated
+  `layout.jsonc`) requires `stow --restow waybar` on an existing machine.
 - UI labels are English; technical names, commands and comments are also
   English.
 
@@ -442,9 +447,13 @@ dependencies and uses no secrets. Runtime checks (`niri validate`,
   geometry and calendar padding; Ash omits `[style]` so the defaults
   reproduce the original Ash look and separated modules. Marker
   blocks (`BEGIN/END theme-style`) in native configs are rendered from these
-  tokens and the active palette; Fuzzel selection color/alpha, Fuzzel/mako
-  font sizes and VSCodium `workbench.experimental.fontSize` are validated
-  alongside them and reset to baseline defaults at their Ash values.
+  tokens and the active palette; `bar_style = unified` selects the unified
+  Waybar layout (generated `layout.jsonc`, Mac opts in with radius 12,
+  opacity 0.76, padding 8, spacing 8 and transparent modules) while
+  `separated` keeps Ash's original layout. Fuzzel selection color/alpha,
+  Fuzzel/mako font sizes, VSCodium `workbench.experimental.fontSize` and the
+  Waybar layout are validated alongside them and reset to baseline defaults
+  at their Ash values.
 - Adding a built-in preset is data only; `scripts/personalization validate`
   checks references to built-in palettes and wallpapers, validates style keys
   and renders every theme style, without requiring installed fonts or

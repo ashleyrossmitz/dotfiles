@@ -89,11 +89,12 @@ More about layers and rules in `.ai/ARCHITECTURE.md`.
 5. When the clock is clicked, Waybar runs `scripts/calendar-popup`; when the
    source changes, the script builds the binary into
    `$XDG_CACHE_HOME/waybar-calendar/`.
-6. The power button opens nwg-bar; Lock runs gtklock, Logout runs `niri msg
-   action quit`, Reboot/Shutdown use `systemctl`.
-7. `Mod+S` runs `scripts/control-center`: the script looks for the
-   `Ash Control Center` window via `niri msg --json windows`, focuses it or
-   launches `qs -c control-center`; `Esc` closes the window.
+6. The power button in the separated bar opens nwg-bar; Lock runs gtklock,
+   Logout runs `niri msg action quit`, Reboot/Shutdown use `systemctl`.
+7. `Mod+S` or the Control Center button on the unified Mac bar runs
+   `scripts/control-center`: the script looks for the `Ash Control Center`
+   window via `niri msg --json windows`, focuses it or launches
+   `qs -c control-center`; `Esc` closes the window.
 
 ## Deployment
 
@@ -235,13 +236,15 @@ separately for a quick color check.
   composition). Ash omits
   `[style]` and uses
   defaults that reproduce the original square opaque look; Mac sets rounded
-  corners, translucent layers, soft shadows, blur, pill controls and
-  monochrome icons, with Inter for interface and JetBrainsMono Nerd Font
-  Mono for terminal/editor text, with the graphite palette on
-  `mac-wallpaper.jpeg`; `mac-graphite.png` stays as an alternative. Style
+  corners, translucent layers, soft shadows, blur, pill controls,
+  monochrome icons and a unified top bar, with Inter for interface and
+  JetBrainsMono Nerd Font Mono for terminal/editor text, with the graphite
+  palette on `mac-wallpaper.jpeg`; `mac-graphite.png` stays as an
+  alternative. Style
   tokens and palette colors are rendered into marker blocks in niri,
   Alacritty, Fuzzel,
-  mako, Waybar/nwg-bar/gtklock CSS, the Waybar calendar and `Theme.qml`.
+  mako, Waybar/nwg-bar/gtklock CSS, the Waybar calendar, `Theme.qml` and the
+  generated Waybar `layout.jsonc`.
   Palette, font and style writes are transactional, validated by
   `scripts/palette-check`/`fc-list`/style validation, and roll back all files
   on failure. Palette applies re-render the current style markers with the
@@ -293,13 +296,21 @@ separately for a quick color check.
   `bar_padding` (`barPadding`, 0..32, default 0), `module_spacing`
   (`moduleSpacing`, 0..32, default 8) and `module_background`
   (`moduleBackground`, bool, default true). `bar_style = unified` emits one
-  `window#waybar` panel from `bar_radius`, `bar_opacity`, `bar_padding` and
-  the theme border/shadow tokens; `module_spacing` overrides the modules'
-  `margin-left`; `module_background = false` makes the module cards
-  transparent with no border/shadow. Defaults reproduce Ash's separated
-  modules byte-identically, and Mac currently keeps the same separated CSS
-  until P1-2 opts in. String tokens are validated against `STYLE_CHOICES` and
-  serialized as quoted QML strings.
+  `window#waybar` panel from `bar_radius`, `bar_opacity`, `bar_padding` (as
+  padding on `window#waybar > box`, since window padding does not grow the
+  layer surface) and the theme border/shadow tokens, emits `module_spacing`
+  as module `margin-left` with zero margins for workspaces/clock/tray, and
+  `module_background = false` makes module cards transparent with no
+  border/shadow. `bar_style` also selects the generated
+  `configs/waybar/.config/waybar/layout.jsonc` included by `config.jsonc`:
+  `separated` keeps Ash's original modules, `unified` uses workspaces left,
+  clock centre and tray/volume/network/Control Center right. Mac opts into
+  unified mode (`bar_style = "unified"`, radius 12, opacity 0.76, padding 8,
+  spacing 8, transparent modules); Ash defaults reproduce its separated
+  modules byte-identically with an empty marker block and separated layout.
+  Style validation rejects a stale layout and rejects invalid enum values;
+  rollback restores it with the other style files. String tokens are
+  validated against `STYLE_CHOICES` and serialized as quoted QML strings.
 - The Control Center theme takes colors from `palette.toml` and style tokens
   from `Theme.qml` (checked by `palette-check` and style validation); the
   default font is Departure Mono. `Theme` color properties, `fontFamily` and

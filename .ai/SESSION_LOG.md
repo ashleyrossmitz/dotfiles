@@ -2,6 +2,48 @@
 
 New entries on top. Each entry: goal, done, unfinished, next step.
 
+## 2026-12-23 — Mac theme P1-2: Unified Mac top bar
+
+**Goal:** replace Mac's separated bar modules with one thicker, slightly
+rounded translucent panel without per-module frames, workspaces left, clock
+centre and tray/sound/network/Control Center right, while keeping Ash's
+separated baseline byte-identical; stop after verification and await user
+evaluation.
+
+**Done:**
+- Mac now opts into the P1-1 tokens: `bar_style = "unified"`, `bar_radius =
+  12`, `bar_opacity = 0.76`, `bar_padding = 8`, `module_spacing = 8` and
+  `module_background = false`.
+- `configs/waybar/.config/waybar/config.jsonc` includes the generated
+  `layout.jsonc`; `personalization_style.py` writes that file in the shared
+  style transaction and validates it against the active `bar_style`.
+  `separated` keeps Ash's original modules; `unified` uses workspaces left,
+  clock centre and tray, group/volume, network and Control Center right.
+- Added the `custom/control-center` module (`scripts/control-center` on
+  click) and included it in the shared module selector. Unified CSS paints
+  `window#waybar`, applies `bar_padding` to `window#waybar > box` (padding on
+  the window did not grow the layer surface), resets module vertical margins,
+  applies `module_spacing` and zeroes the edge modules' left margins, then
+  makes module backgrounds, borders and shadows transparent.
+- Updated README, `.ai/CONTEXT.md`, `.ai/ARCHITECTURE.md`, `.ai/DECISIONS.md`,
+  `.ai/MAC_THEME_PLAN.md`, `.ai/ROADMAP.md` and this log; added `layout.jsonc`
+  to `scripts/check`.
+
+**Unfinished / notes:**
+- Awaiting user evaluation of P1-2 before P1-3. QML is still not checked in
+  CI. Existing machines need `stow --restow waybar` once for the new
+  `layout.jsonc` symlink (or rerun `install.sh`).
+- Verified: `./scripts/check`, `./scripts/palette-check`,
+  `./scripts/personalization validate`, `py_compile`, `niri validate`,
+  `git diff --check`; isolated schema/layout/validation tests, Mac→Ash
+  byte-identical style-file round trip and transactional rollback restoring
+  `layout.jsonc`; GTK 3 CSS parsing of Mac and Ash Waybar styles with zero
+  errors; live Waybar reload/screenshots for both Mac unified and Ash
+  separated bars.
+
+**Next:** wait for explicit user yes/no evaluation of P1-2, fix if asked,
+then advance to P1-3 (official macOS palette).
+
 ## 2026-12-23 — Mac theme P1-1: Waybar token foundation
 
 **Goal:** add and validate explicit Waybar composition tokens

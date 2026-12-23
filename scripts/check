@@ -46,6 +46,7 @@ toml_files = (
 json_files = (
     "configs/vscodium/.config/VSCodium/User/settings.json",
     "configs/waybar/.config/waybar/config.jsonc",
+    "configs/waybar/.config/waybar/layout.jsonc",
     "modules/ash-theme/theme/package.json",
     "modules/ash-theme/theme/themes/ash-color-theme.json",
 )

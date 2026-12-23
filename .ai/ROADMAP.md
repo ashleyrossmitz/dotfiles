@@ -104,6 +104,13 @@ Updated: 2026-12-23
   separated look byte-identical and supports a unified `window#waybar` panel
   plus transparent modules. Verified static checks and isolated
   rendering/validation tests.
+- [x] 2026-12-23: unified Mac top bar: Mac enables `bar_style = "unified"`
+  (radius 12, opacity 0.76, padding 8, spacing 8, transparent modules);
+  Waybar layout is generated transactionally into `layout.jsonc` (Ash keeps
+  its separated layout; Mac uses workspaces left, clock centre, tray/volume/
+  network/Control Center right), with a `custom/control-center` module and
+  validated CSS/rollback. Verified isolated style tests, GTK CSS parsing,
+  live Mac/Ash screenshots and static checks.
 
 ## In progress
 

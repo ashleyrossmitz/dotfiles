@@ -109,7 +109,7 @@ broad visual redesign comes before optional new surfaces.
 | P0-2 | P0 | Fuzzel selection contrast (done) | Selected row stands out clearly with mouse and keyboard while keeping text readable; validated `selection_tint` blends palette `bg-alt` toward `accent`, Ash stays unchanged. |
 | P0-3 | P0 | Niri overview focus ring (done) | Overview scales windows ~0.5×, turning a 1 px ring into a sub-pixel stroke with only bottom/right edges; radius/clip/blur/shadow ruled out. `niri_focus_ring_body` now raises an enabled 1 px ring to 2 px; Ash stays byte-identical. |
 | P1-1 | P1 | Waybar token foundation (done) | Added validated `bar_style` (`separated`/`unified`), `bar_radius`, `bar_opacity`, `bar_padding`, `module_spacing` and `module_background`; defaults reproduce Ash's separated look and Mac's CSS stays unchanged until P1-2. |
-| P1-2 | P1 | Unified Mac top bar | Thicker translucent panel, slight rounding, no per-module frames; workspaces left, clock centre, tray/sound/network/Control Center right. |
+| P1-2 | P1 | Unified Mac top bar (done) | Unified translucent panel with slight rounding and no module frames; workspaces left, clock centre, tray/sound/network/Control Center right. `bar_style` selects the generated Waybar layout; Ash keeps its separated baseline. |
 | P1-3 | P1 | Official macOS palette | Use Apple's dark-mode system palette (for example systemBlue `#0A84FF`, systemGray steps) with checked contrast and updated palette docs. |
 | P1-4 | P1 | Frosted glass and radius hierarchy | Stronger surface translucency/blur where supported, subtle highlights, and outer window radius larger than card radius. |
 | P2-1 | P2 | Control Center refinement | Token-driven lighter sidebar with monochrome icons, grouped cards with separators, typography hierarchy, unified controls and restrained animations. |
@@ -141,7 +141,7 @@ broad visual redesign comes before optional new surfaces.
 - [x] P0-2 Fuzzel selection contrast
 - [x] P0-3 Niri overview focus ring
 - [x] P1-1 Waybar token foundation
-- [ ] P1-2 Unified Mac top bar
+- [x] P1-2 Unified Mac top bar
 - [ ] P1-3 Official macOS palette
 - [ ] P1-4 Frosted glass and radius hierarchy
 - [ ] P2-1 Control Center refinement
@@ -155,6 +155,20 @@ broad visual redesign comes before optional new surfaces.
 
 ### Work log
 
+- 2026-12-23: P1-2 done — opted Mac into the unified top bar
+  (`bar_style = "unified"`, `bar_radius = 12`, `bar_opacity = 0.76`,
+  `bar_padding = 8`, `module_spacing = 8`, `module_background = false`).
+  `config.jsonc` now includes the generated `layout.jsonc`; the style
+  renderer writes and validates it transactionally from `bar_style`.
+  Separated keeps Ash's original layout and empty style block; unified uses
+  workspaces left, clock centre, and tray, sound, network and Control Center
+  right. Added the `custom/control-center` module calling
+  `scripts/control-center`; unified CSS paints one panel, applies
+  `bar_padding` to the inner box (window padding did not thicken the layer
+  surface), zeroes module top/bottom margins, applies module spacing with
+  zero left margins on the edge modules, and makes module frames transparent.
+  Verified CSS parsing, isolated apply/rollback, live Mac/Ash screenshots and
+  static checks; awaiting user evaluation before P1-3.
 - 2026-12-23: P1-1 done — added validated Waybar composition tokens
   `bar_style` (string enum `separated`/`unified`, default `separated`),
   `bar_radius` (0..40, default 0), `bar_opacity` (0.25..1.0, default 1.0),

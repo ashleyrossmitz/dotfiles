@@ -807,3 +807,35 @@ the top bar to card geometry and opacity; hard-coding a Mac-only unified CSS
 block — bypasses theme tokens, validation and future presets; encoding
 `bar_style` as a number or boolean — a validated string enum keeps manifests
 and `Theme.qml` self-documenting.
+
+## 2026-12-23 — Unified Mac top bar with a generated Waybar layout
+
+**Decision:** Mac opts into the P1-1 composition tokens (`bar_style =
+"unified"`, `bar_radius = 12`, `bar_opacity = 0.76`, `bar_padding = 8`,
+`module_spacing = 8`, `module_background = false`). `config.jsonc` includes
+`layout.jsonc`; `apply_style` writes that layout transactionally from
+`bar_style`, and style validation rejects a stale file. `separated` keeps
+Ash's original layout (workspaces, CPU, memory and tray left, clock centre,
+network, volume and power right); `unified` uses workspaces left, clock
+centre and tray, sound, network and Control Center right. The bar adds a
+`custom/control-center` module that runs the existing
+`scripts/control-center` launcher. Unified CSS paints one rounded translucent
+`window#waybar` panel, applies `bar_padding` to `window#waybar > box`,
+zeroes module top/bottom margins, emits `module_spacing` as module
+`margin-left` with zero left margins for workspaces, tray and clock, and
+makes module backgrounds, borders and shadows transparent.
+**Why:** Waybar layout is static JSON, so switching between Ash's separated
+modules and the macOS menu bar composition requires a theme-dependent file;
+including a generated file keeps the shared config readable and lets the
+existing style transaction, validation and rollback cover it. GTK/Waybar
+did not grow the layer surface for padding on `window#waybar`, so the padding
+must sit on the inner box to achieve the requested thicker bar. The existing
+Control Center launcher already handles focus-or-launch, so the module only
+needs an icon and `on-click`.
+**Rejected:** putting theme-specific layout in a `bar_style` CSS branch —
+CSS cannot change Waybar module membership; editing `config.jsonc` per theme
+— would lose the static shared module definitions and break the Ash baseline;
+adding a separate layout token — the six P1-1 tokens already describe the
+composition and `bar_style = unified` owns the Mac layout; keeping CPU,
+memory and power in the unified bar — conflicts with the requested macOS
+layout; padding `window#waybar` — did not thicken the bar in live Waybar.

@@ -66,7 +66,8 @@ shell and starts `niri-session` on the first TTY.
 
 Beyond the configs there are a few custom pieces:
 
-- **Control Center** (`Mod+S`, or `qs -c control-center`): three layers
+- **Control Center** (`Mod+S`, the Control Center button on the Mac bar, or
+  `qs -c control-center`): three layers
   — UI, services, system. The UI never runs system commands; only the service
   layer does. The *System* page reads OS, hardware and session data; *Sound*
   controls PipeWire output/input devices, volume and mute natively; *Network*
@@ -247,17 +248,25 @@ its top and left edges; `border_width = 0` still disables the ring. Waybar
 composition has its own tokens: `bar_style` (`separated` or `unified`),
 `bar_radius`, `bar_opacity`, `bar_padding`, `module_spacing` and
 `module_background`. Their defaults (`separated`, 0, 1.0, 0, 8 and enabled)
-reproduce the existing separated modules; unified mode paints one
-`window#waybar` panel, and `module_background = false` removes per-module
-cards. `font` selects interface text;
-`mono_font` selects the
+reproduce the existing separated modules. Unified mode paints one rounded
+`window#waybar` panel with `bar_padding` inside it, resets the first
+modules' left margins, and `module_background = false` removes per-module
+frames. `bar_style` also selects the generated Waybar layout in
+`layout.jsonc` (included by `config.jsonc`): `separated` keeps workspaces,
+CPU, memory and tray left, clock centre, and network, volume and power right;
+`unified` keeps workspaces left, clock centre, and tray, volume, network and
+Control Center right. Mac opts into the unified look
+(`bar_style = "unified"`, radius 12, opacity 0.76, padding 8, spacing 8 and
+no module background) while Ash keeps the defaults. `font` selects interface
+text; `mono_font` selects the
 monospace family for Alacritty, VSCodium's editor, terminal, debug and
 notebook fields, and Fontconfig `Mono`/`monospace` requests. When the two
 roles differ, VSCodium's `workbench.experimental.fontFamily` also switches
 its interface text (supported by the bundled VSCodium 1.143). Palette, font
-and style writes rewrite the marked blocks in every tracked config and
-`Theme.qml` in one transaction; `scripts/palette-check` and style validation
-check the result, and all touched files are restored if anything fails.
+and style writes rewrite the marked blocks and generated Waybar layout in
+every tracked config and `Theme.qml` in one transaction;
+`scripts/palette-check` and style validation check the result, and all
+touched files are restored if anything fails.
 Imported wallpapers are copied to `~/.local/share/ash/wallpapers/`; previews
 for cursor themes are cached as PNGs in `~/.cache/ash/cursors/`. Wallpaper
 startup uses `scripts/personalization wallpaper-start`, and the cursor is
@@ -322,8 +331,9 @@ theme (`themes/mac/theme.toml`, palette `palettes/mac.toml`) adds neutral
 graphite surfaces, frosted translucent layers, rounded corners, soft shadows,
 thin borders, compact pill controls, monochrome icons, Inter interface text,
 a 2 px UI font-size increase (`font_size_delta = 2`), a blue-tinted Fuzzel
-selection (`selection_tint = 0.45`) and JetBrainsMono Nerd Font Mono for
-terminal/editor text on the
+selection (`selection_tint = 0.45`), a unified translucent top bar
+(workspaces left, clock centre, tray, sound, network and Control Center right)
+and JetBrainsMono Nerd Font Mono for terminal/editor text on the
 `mac-wallpaper.jpeg` wallpaper (`mac-graphite.png` remains available as an
 alternative). Its `[style]` tokens and the Ash defaults are
 rendered into the configs by `scripts/personalization_style.py`, so switching

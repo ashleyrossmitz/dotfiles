@@ -1,0 +1,16 @@
+{
+    "modules-left": [
+        "niri/workspaces",
+        "cpu",
+        "memory",
+        "tray"
+    ],
+    "modules-center": [
+        "clock"
+    ],
+    "modules-right": [
+        "network",
+        "group/volume",
+        "custom/power"
+    ]
+}
