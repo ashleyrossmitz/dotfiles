@@ -2,6 +2,51 @@
 
 New entries on top. Each entry: goal, done, unfinished, next step.
 
+## 2026-12-24 — Plan refresh from Obsidian notes
+
+**Goal:** review the user's Obsidian notes for AshOS and Mac, reconcile them
+with existing plans, update the plans and choose the execution order; do not
+start implementation yet.
+
+**Done:**
+- Read all four notes in the AshOS project folder: the original Mac fix note
+  (already mapped to the Mac plan), the Ash theme palette/identity reference,
+  the additional Mac note (7 items) and the AshOS request/urgent bug note.
+- Created `.ai/ASHOS_PLAN.md` with requirements, priorities, dependencies,
+  constraints, progress checklist and work log for A0-1 (duplicate Control
+  Center windows), A1-1 (Waybar keyboard layout), A1-2 (theme-aware
+  wallpaper menu on `Mod+W` with per-theme catalogs/pins), A1-3 (live
+  wallpapers), A1-4 (scissors screenshot tool on `Mod+Shift+S`), A2-1 (Ash
+  animations), A2-2 (Chibi Lain companion) and A2-3 (cleanup/low-end
+  optimization).
+- Extended `.ai/MAC_THEME_PLAN.md` with the additional Mac items: Fuzzel full
+  transparency folded into P1-4; new P1-5 numbered workspaces, P1-6 power
+  button/menu, P1-7 notification polish, P1-8 calendar alignment/theme;
+  P2-3 gear quick-settings popover, P2-4 macOS-style volume control; P2-2
+  identity ordered before P2-1 Control Center refinement; P3-4 narrowed to
+  remaining popovers.
+- Updated `.ai/ROADMAP.md` with the cross-plan active order (A0-1 first, then
+  Mac P1-4..P1-8, AshOS A1-1..A1-4, P2 refinements/animations/cleanup, then
+  P3 experiments), `.ai/KNOWN_ISSUES.md` with the urgent duplicate-window bug
+  and Mac shell polish gaps, `.ai/CONTEXT.md` plan pointers, and
+  `.ai/DECISIONS.md` with the ordering rationale.
+- Noted constraints/dependencies: `Mod+W` currently toggles tabbed columns;
+  live wallpapers and screenshot capture/clipboard need a feasibility spike
+  and no package installs without permission; Chibi Lain needs an
+  original/licensed asset; Ash Theme's palette and sharp minimalism stay the
+  identity reference; deliberate Ash baseline changes must update checks/docs.
+- No code changes in this step. The working tree had the Mac theme active
+  from the live session, so generated config diffs were left untouched and
+  only `.ai/` plan files are committed.
+
+**Unfinished / notes:**
+- Awaiting user evaluation of the updated plan/order before implementation;
+  no task started yet.
+
+**Next:** start A0-1 (fix multiple Control Center windows on theme switch),
+then proceed through the active order in `.ai/ROADMAP.md`, one point at a
+time with verification and user evaluation.
+
 ## 2026-12-24 — Mac theme P1-3: official Apple dark-mode palette
 
 **Goal:** replace the Mac theme's hand-tuned palette with Apple's dark-mode

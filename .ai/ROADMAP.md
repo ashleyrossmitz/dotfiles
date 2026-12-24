@@ -141,7 +141,45 @@ Updated: 2026-12-24
 - [ ] Control Center: test monitor dragging with the mouse, output overlap and
   VRR on a machine with several real monitors.
 
+## Active plan order
+
+Refreshed 2026-12-24 from the user's Obsidian notes. Detailed requirements
+and acceptance live in `.ai/MAC_THEME_PLAN.md` and `.ai/ASHOS_PLAN.md`.
+The urgent bug comes first; Mac visual foundations and P1 features follow,
+then cross-theme P1 features, P2 refinements/animations/cleanup and optional
+P3 experiments. Every task must keep its own performance budget and
+validation/rollback guarantees.
+
+1. **A0-1** Fix multiple Control Center windows opening on theme switch.
+2. **P1-4** Mac frosted glass, Fuzzel full transparency and radius hierarchy.
+3. **P1-5** Mac numbered and balanced workspaces.
+4. **P1-6** Mac Waybar power button and power menu.
+5. **P1-7** Mac notifications presentation polish.
+6. **P1-8** Mac calendar alignment and theme styling.
+7. **A1-1** Waybar active keyboard-layout indicator.
+8. **A1-2** Theme-aware wallpaper menu on `Mod+W` with per-theme catalogs and
+   pinned wallpapers.
+9. **A1-3** Live wallpapers integrated with the wallpaper system.
+10. **A1-4** Scissors-style screenshot utility on `Mod+Shift+S`.
+11. **P2-2** Dynamic Control Center window/brand identity.
+12. **P2-1** Mac Control Center refinement.
+13. **P2-3** Mac gear quick-settings popover and separate full Control Center
+    action.
+14. **P2-4** macOS-style volume control.
+15. **A2-1** Ash interface animations, including screenshot feedback.
+16. **A2-2** Chibi Lain companion for Ash.
+17. **A2-3** Cleanup and low-end optimization pass.
+18. **P3-1** Spotlight-style Fuzzel.
+19. **P3-2** Window decoration consistency.
+20. **P3-3** Notification Center.
+21. **P3-4** Remaining anchored system popovers.
+22. **P3-5** Dock or tiling analog.
+23. **P3-6** Palette variants (Graphite, Sonoma, Sequoia).
+
 ## Next
+
+The active feature sequence is *Active plan order* above. Long-term
+distribution and maintenance items:
 
 1. **Test a clean install.** Run `./install.sh` on a clean Arch VM or a
    separate user, record discrepancies and fix the documentation.
@@ -181,7 +219,8 @@ Future ideas; do not implement without a direct request.
 ## Future ideas
 
 - [ ] On-screen OSD for volume and brightness.
-- [ ] Screenshot utility that saves to `~/Pictures/Screenshots`.
+- [ ] Screenshot utility that saves to `~/Pictures/Screenshots` (planned as
+  A1-4 in `.ai/ASHOS_PLAN.md`).
 - [ ] Bootstrap script for a new user without `sudo` operations.
 - [ ] Secrets review: what may be stored, what only in `~/.ssh`/keyring.
 - [ ] Backups and restore of user data.

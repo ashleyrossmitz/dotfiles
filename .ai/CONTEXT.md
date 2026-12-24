@@ -1,6 +1,6 @@
 # Project context
 
-Updated: 2026-12-23
+Updated: 2026-12-24
 Repository: `~/dotfiles` (`git@github.com:ashleyrossmitz/dotfiles.git`), branch `main`.
 Memory: `.ai/` is versioned in git and available after cloning.
 
@@ -375,7 +375,12 @@ separately for a quick color check.
 
 - `.ai/ARCHITECTURE.md` — layers, modules, flows, placement rules.
 - `.ai/DECISIONS.md` — decision log and rejected options.
-- `.ai/ROADMAP.md` — done, next, path to the distribution.
+- `.ai/ROADMAP.md` — done, active plan order, next, path to the
+  distribution.
+- `.ai/MAC_THEME_PLAN.md` — Mac theme requirements, priorities and work log.
+- `.ai/ASHOS_PLAN.md` — cross-theme and AshOS plan: urgent Control Center
+  fix, live/theme wallpapers, Waybar keyboard layout, screenshot tool, Ash
+  animations/Chibi Lain and optimization.
 - `.ai/SESSION_LOG.md` — session log and next step.
 - `.ai/KNOWN_ISSUES.md` — bugs, tech debt, intentional oddities.
 - `README.md` — user documentation; `PALETTE.md` — palette.

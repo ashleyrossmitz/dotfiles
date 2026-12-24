@@ -911,3 +911,45 @@ colors; using `systemCyan` (`#64d2ff`) for ANSI cyan bright — collides with
 `match`, so value-based palette replacement maps it to Ash `match` on reset
 and breaks the byte-identical Ash restore; documenting contrast without
 enforcement — drifts on future palette edits.
+
+## 2026-12-24 — Plan refresh from the user's AshOS and additional Mac notes
+
+**Decision:** split the new requests into two plans. `.ai/ASHOS_PLAN.md`
+holds the cross-theme and Ash-theme work: the urgent duplicate Control Center
+window bug (A0-1), Waybar keyboard layout (A1-1), theme-aware wallpaper menu
+with catalogs/pins (A1-2), live wallpapers (A1-3), scissors screenshot tool
+(A1-4), Ash animations (A2-1), Chibi Lain companion (A2-2) and cleanup/
+low-end optimization (A2-3). `.ai/MAC_THEME_PLAN.md` keeps the existing Mac
+work and adds the additional note items: Fuzzel full transparency inside
+P1-4, numbered/balanced workspaces (P1-5), power button/menu (P1-6),
+notifications polish (P1-7), calendar alignment/theme (P1-8), gear
+quick-settings popover (P2-3) and macOS-style volume control (P2-4). P2-2
+dynamic window/brand identity moves ahead of P2-1 Control Center refinement
+because the sidebar/card work consumes those identity/presentation tokens.
+**Order:** A0-1 first, then Mac P1-4 through P1-8, then AshOS A1-1 through
+A1-4, then P2 identity/Control Center/popover/volume, then Ash animations and
+Chibi Lain, then the cleanup/optimization pass, and finally the optional P3
+Mac experiments. Rationale: the duplicate-window bug blocks theme-switching
+verification; Mac P1 fixes the current style surfaces (transparency, Fuzzel,
+bar/calendar/notifications) before popovers and Control Center reuse them;
+the wallpaper menu/catalog state is the foundation for live wallpapers;
+screenshot and shell features precede decorative animations; performance
+budgets apply to every task and the dedicated cleanup pass runs after the
+main features; optional experiments stay last.
+**Notes:** live wallpapers (A1-3) and the screenshot backend (A1-4) each
+need a small dependency/feasibility spike and no package install without
+permission; static wallpapers and normal screenshot shortcuts must keep
+working without the new engine. Adding Ash animations/features deliberately
+changes the tracked Ash baseline, so update validation/docs deliberately
+rather than keeping the old byte-identical baseline for those specific
+changes; Mac-only additions still must leave Ash unchanged. `Mod+W` currently
+toggles tabbed columns and needs a documented replacement binding for the
+wallpaper menu.
+**Rejected:** implementing everything in one pass — risks tangled
+transactions and blocks evaluation; addressing animations/live wallpapers
+before A0-1 — theme switching stays unreliable; merging live playback and
+the wallpaper menu into one atomic step — the menu/catalog state can be
+delivered and validated first; ignoring the Ash Theme reference and copying
+Mac geometry — breaks Ash identity; adding unlicensed Chibi Lain artwork or
+installing video/clipboard packages without permission — conflicts with
+repository rules.
