@@ -144,8 +144,9 @@ Unified check before committing:
 ./scripts/check
 ```
 
-The script checks the palette and `PALETTE.md`, built-in palettes and theme
-manifests (`scripts/personalization validate`), TOML/JSON, sh/bash/fish/Python
+The script checks the palette and `PALETTE.md` (including WCAG contrast
+thresholds), built-in palettes and theme manifests
+(`scripts/personalization validate`), TOML/JSON, sh/bash/fish/Python
 syntax (including `install.sh` and the personalization modules), builds both
 modules and removes artifacts. The same checks run in GitHub Actions
 (`.github/workflows/check.yml`) on an Arch container. Running them requires
@@ -238,16 +239,21 @@ separately for a quick color check.
   defaults that reproduce the original square opaque look; Mac sets rounded
   corners, translucent layers, soft shadows, blur, pill controls,
   monochrome icons and a unified top bar, with Inter for interface and
-  JetBrainsMono Nerd Font Mono for terminal/editor text, with the graphite
-  palette on `mac-wallpaper.jpeg`; `mac-graphite.png` stays as an
-  alternative. Style
+  JetBrainsMono Nerd Font Mono for terminal/editor text, with the Apple
+  dark-mode system palette on `mac-wallpaper.jpeg`; `mac-graphite.png` stays
+  as an alternative. Style
   tokens and palette colors are rendered into marker blocks in niri,
   Alacritty, Fuzzel,
   mako, Waybar/nwg-bar/gtklock CSS, the Waybar calendar, `Theme.qml` and the
   generated Waybar `layout.jsonc`.
   Palette, font and style writes are transactional, validated by
   `scripts/palette-check`/`fc-list`/style validation, and roll back all files
-  on failure. Palette applies re-render the current style markers with the
+  on failure. Palette validation also enforces WCAG contrast rules
+  (`fg` >= 7:1, `fg-muted` >= 4.5:1, `fg-subtle`/`accent`/`warning`/`error`
+  >= 3:1 on all four opaque surfaces, and `accent` >= 4.5:1 on `bg`) for
+  built-in presets and the active palette; `PALETTE.md` documents the rules
+  and the built-in Mac palette's Apple sources and derivations. Palette
+  applies re-render the current style markers with the
   new colors; font applies keep the style intact. Cursor theme/size write
   `~/.config/ash/cursor.kdl`; niri includes it optionally. Wallpaper startup
   and changes call `scripts/personalization wallpaper-start` / `swaybg`.
@@ -281,8 +287,8 @@ separately for a quick color check.
   `selectionTint` from `Theme.qml` and checks the blend, and style validation
   rejects stale RGB/alpha. Applying a palette re-renders the style, so the
   tint survives palette changes. At 0 the color is `bg-alt`, keeping Ash
-  byte-identical; Mac renders `selection=455f87e5` while `fg` and `match`
-  stay readable. Fuzzel's `[border]` block carries `width`, `radius` and
+  byte-identical; Mac renders `selection=184f88e5` (`fg` 8.36:1, `match`
+  4.86:1). Fuzzel's `[border]` block carries `width`, `radius` and
   `selection-radius` (from `radius_small`); `selection-radius` must not be
   placed in `[main]` because Fuzzel rejects it there.
 - Niri focus ring: rendered from `border_width` with a minimum of 2 px when
@@ -346,7 +352,7 @@ separately for a quick color check.
   pressing `Mod+S` again without a second window. The two-monitor layout was
   tested on a mockup. `scripts/check` and `niri validate` pass.
 - Mac theme and style system verified live on 2026-12-20: applied `theme mac`
-  from Ash (rounded translucent Control Center and sidebar, Inter, graphite
+  from Ash (rounded translucent Control Center and sidebar, Inter, Mac
   palette/wallpaper, pill Waybar modules, rounded niri window rule/mako/fuzzel,
   layout options and calendar), switched fonts Departure Mono ↔ Inter with
   Waybar/mako PIDs restarting while style stayed Mac, switched palettes

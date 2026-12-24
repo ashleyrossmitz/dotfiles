@@ -865,3 +865,49 @@ surface and GTK CSS margins do not position the layer surface; shrinking the
 bar or moving the centred clock to remove the wide gaps between the left,
 centre and right zones — conflicts with the agreed unified full-width
 left/centre/right composition.
+
+## 2026-12-24 — Official Apple dark-mode palette and contrast validation
+
+**Decision:** `palettes/mac.toml` uses Apple's dark-mode system colors:
+`systemGray6` (`#1c1c1e`) as `bg`, `systemGray5` (`#2c2c2e`) as `bg-card`,
+`systemGray4` (`#3a3a3c`) as `bg-raised`, `systemGray3` (`#48484a`) as
+`border`, `systemBackground` (`#000000`) as `bg-gradient`, `label`
+(`#ffffff`) as `fg`, `systemGray` (`#8e8e93`) as `fg-subtle`, `systemBlue`
+(`#0a84ff`) as `accent`, `systemCyan` (`#64d2ff`) as `match`,
+`systemYellow` (`#ffd60a`) as `warning` and `systemRed` (`#ff453a`) as
+`error`. Derived tokens are documented in the file: `bg-alt` is a 50/50
+sRGB mix of `systemGray6` and `systemGray5` (`#242426`); `fg-muted` flattens
+`secondaryLabel` (dark `#ebebf5` at 60% alpha) over `bg-raised`
+(`#a4a4ab`); `accent-dim` is `systemBlue` mixed 25% toward `bg` (`#0e6ac7`).
+ANSI normal slots use system colors (`black` `systemGray5`, `red`
+`systemRed`, `green` `systemGreen`, `yellow` `systemYellow`, `blue`
+`systemBlue`, `magenta` `systemPurple`, `cyan` `systemTeal`, `white`
+`systemGray4` light); bright ANSI variants mix the system colors 25% toward
+white, except `black` (`systemGray2`) and `white` (`label`); `cyan` bright is
+`systemTeal` mixed 25% toward white (`#70d6e8`).
+Added WCAG relative-luminance contrast rules in
+`scripts/personalization_palette.py`: `fg` >= 7:1, `fg-muted` >= 4.5:1 and
+`fg-subtle`, `accent`, `warning`, `error` >= 3:1 on all four opaque
+surfaces, plus `accent` >= 4.5:1 on `bg`. `scripts/personalization validate`
+enforces them for every built-in palette; `scripts/palette-check` enforces
+them for the active palette, so applying a low-contrast palette fails
+validation and rolls back. `PALETTE.md` documents the thresholds, the Apple
+mapping and the derivations.
+**Why:** the previous Mac palette was hand-tuned and felt slightly off from
+macOS. Official system colors give the expected systemBlue accent, neutral
+systemGray steps and readable status colors. Apple's secondary and tertiary
+labels are alpha colors while configs need opaque hex values: flattening
+`secondaryLabel` over the lightest common surface (`bg-raised`) yields
+`#a4a4ab` with a 4.58:1 floor, and using opaque `systemGray` instead of
+`tertiaryLabel` keeps subtle text above 3:1. With `selection_tint = 0.45`,
+the new Fuzzel selection is `#184f88`, where `fg` is 8.36:1 and `match` is
+4.86:1.
+**Rejected:** flattening `tertiaryLabel` directly (about `#5a5a5e` on `bg`,
+below 3:1) — fails contrast; darkening `systemBlue` or changing status
+colors — breaks the official Apple palette; reusing `systemGray` for
+`fg-muted` — fails 4.5:1 on `bg-card`/`bg-raised`; deriving bright ANSI from
+light-mode system colors — most are darker, not brighter, than the dark-mode
+colors; using `systemCyan` (`#64d2ff`) for ANSI cyan bright — collides with
+`match`, so value-based palette replacement maps it to Ash `match` on reset
+and breaks the byte-identical Ash restore; documenting contrast without
+enforcement — drifts on future palette edits.

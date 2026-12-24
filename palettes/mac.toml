@@ -1,53 +1,53 @@
-# Graphite surfaces with a soft blue accent, in the spirit of macOS dark mode.
+# Apple dark-mode system colors, with a few derived steps noted inline.
 # Main tokens: [colors], ANSI slots: [ansi.<slot>].
 
 name = "Mac"
-description = "Neutral graphite surfaces, pearl text and a soft blue accent for a calm macOS-style desktop."
+description = "Apple's dark-mode system palette: graphite systemGray surfaces, systemBlue accents, systemCyan search matches and system status colors."
 
 [colors]
-bg = "#1c1c1e"
-bg-alt = "#242426"
-bg-card = "#2c2c2e"
-bg-raised = "#3a3a3c"
-bg-gradient = "#222226"
-fg = "#f5f5f7"
-fg-muted = "#a1a1a6"
-fg-subtle = "#6e6e73"
-accent = "#6ea8fe"
-accent-dim = "#3f6db3"
-border = "#48484a"
-match = "#9fc1ff"
-warning = "#e5c07b"
-error = "#e06c75"
+bg = "#1c1c1e" # systemGray6 (dark)
+bg-alt = "#242426" # 50/50 blend of systemGray6 and systemGray5 (dark)
+bg-card = "#2c2c2e" # systemGray5 (dark)
+bg-raised = "#3a3a3c" # systemGray4 (dark)
+bg-gradient = "#000000" # systemBackground (dark)
+fg = "#ffffff" # label (dark)
+fg-muted = "#a4a4ab" # secondaryLabel dark (#ebebf5 at 60%) over bg-raised
+fg-subtle = "#8e8e93" # systemGray
+accent = "#0a84ff" # systemBlue (dark)
+accent-dim = "#0e6ac7" # systemBlue mixed 25% toward bg
+border = "#48484a" # systemGray3 (dark)
+match = "#64d2ff" # systemCyan (dark)
+warning = "#ffd60a" # systemYellow (dark)
+error = "#ff453a" # systemRed (dark)
 
 [ansi.black]
-normal = "#2c2c2e" # bg-card
-bright = "#636366"
+normal = "#2c2c2e" # bg-card (systemGray5 dark)
+bright = "#636366" # systemGray2 (dark)
 
 [ansi.red]
-normal = "#e06c75" # error
-bright = "#ff8a93"
+normal = "#ff453a" # error (systemRed dark)
+bright = "#ff746b" # systemRed + 25% white
 
 [ansi.green]
-normal = "#98c379"
-bright = "#b5d99c"
+normal = "#30d158" # systemGreen (dark)
+bright = "#64dc82" # systemGreen + 25% white
 
 [ansi.yellow]
-normal = "#e5c07b" # warning
-bright = "#f0d39b"
+normal = "#ffd60a" # warning (systemYellow dark)
+bright = "#ffe047" # systemYellow + 25% white
 
 [ansi.blue]
-normal = "#6ea8fe" # accent
-bright = "#8fbaff"
+normal = "#0a84ff" # accent (systemBlue dark)
+bright = "#47a3ff" # systemBlue + 25% white
 
 [ansi.magenta]
-normal = "#c792ea"
-bright = "#d9b3f2"
+normal = "#bf5af2" # systemPurple (dark)
+bright = "#cf83f5" # systemPurple + 25% white
 
 [ansi.cyan]
-normal = "#56b6c2"
-bright = "#82d0da"
+normal = "#40c8e0" # systemTeal (dark)
+bright = "#70d6e8" # systemTeal + 25% white
 
 [ansi.white]
-normal = "#d1d1d6"
-bright = "#f5f5f7" # fg
+normal = "#d1d1d6" # systemGray4 (light)
+bright = "#ffffff" # fg (label dark)

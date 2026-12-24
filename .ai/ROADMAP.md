@@ -1,6 +1,6 @@
 # Roadmap
 
-Updated: 2026-12-23
+Updated: 2026-12-24
 
 ## Done
 
@@ -117,6 +117,16 @@ Updated: 2026-12-23
   and halved unified module horizontal padding from `bar_padding` (Mac 4 px)
   to tighten module spacing. Verified live geometry/screenshots, GTK CSS
   parsing, isolated layout/QML/rollback tests and Ash baseline restore.
+- [x] 2026-12-24: Mac theme official Apple dark-mode palette: replaced the
+  hand-tuned Mac colors with Apple system colors (`systemGray6`/`5`/`4`
+  surfaces, `systemGray3` border, `label`, `systemGray`, `systemBlue`,
+  `systemCyan`, system status colors and system ANSI) with documented
+  derivations for `bg-alt`, `bg-gradient`, `fg-muted`, `fg-subtle`,
+  `accent-dim` and bright ANSI; added WCAG contrast rules enforced on
+  built-in presets and the active palette (with rollback) and documented
+  thresholds/provenance in `PALETTE.md`. Verified live Mac/Ash round trip,
+  contrast ratios, Fuzzel selection readability and static checks; Ash
+  baseline remains byte-identical.
 
 ## In progress
 

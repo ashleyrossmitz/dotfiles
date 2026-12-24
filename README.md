@@ -34,10 +34,10 @@ repository. Everything shares one machine-readable palette
 (Departure Mono for both interface and monospace by default), so the terminal,
 bar, launcher, lock screen, notifications and editor look like a single
 surface. Ash is the default identity: square corners, opaque surfaces and
-Departure Mono. The built-in Mac theme swaps in graphite colors, frosted
-translucent layers, rounded corners, soft shadows, compact accent controls,
-Inter interface typography and JetBrainsMono Nerd Font Mono for terminals,
-editors and code.
+Departure Mono. The built-in Mac theme uses Apple's dark-mode system palette,
+frosted translucent layers, rounded corners, soft shadows, compact accent
+controls, Inter interface typography and JetBrainsMono Nerd Font Mono for
+terminals, editors and code.
 
 Configs are plain files managed with [GNU Stow](https://www.gnu.org/software/stow/):
 they are symlinked into `~`, so any edit you make in your home directory lands
@@ -83,11 +83,11 @@ Beyond the configs there are a few custom pieces:
   wallpapers are copied to `~/.local/share/ash/wallpapers/`; the selected
   look is saved in `~/.config/ash/personalization.json`. Built-in looks are
   Ash — square corners, opaque surfaces and Departure Mono — and Mac —
-  frosted translucent graphite layers, rounded corners, soft shadows, compact
-  pill controls, monochrome icons, a slightly larger (2 px) UI font size,
-  Inter interface text and JetBrainsMono Nerd Font Mono for terminal/editor
-  text — both driven by the same style
-  tokens, so every page adapts. The UI is entirely in English. Bluetooth,
+  Apple's dark-mode colors, frosted translucent layers, rounded corners, soft
+  shadows, compact pill controls, monochrome icons, a slightly larger (2 px)
+  UI font size, Inter interface text and JetBrainsMono Nerd Font Mono for
+  terminal/editor text — both driven by the same style tokens, so every page
+  adapts. The UI is entirely in English. Bluetooth,
   Desktop, Input Devices, Notifications, Applications, Updates and About are
   still placeholders.
 - **gtklock module** (`modules/gtklock`): shows the user name and the current
@@ -206,7 +206,9 @@ UI changes.
 
 Palette work: `palette.toml` is the source of truth and [`PALETTE.md`](PALETTE.md)
 documents it. `./scripts/palette-check` fails if a config uses a colour that is
-not in the palette.
+not in the palette or if the active palette misses the documented contrast
+thresholds; `./scripts/personalization validate` checks the built-in presets
+against the same thresholds.
 
 ### Personalization
 
@@ -330,19 +332,20 @@ font there applies it to both roles; theme manifests can keep them separate.
 The `Ash` look — warm parchment text and dusty rose accents, square corners,
 opaque surfaces, Departure Mono, the lain wallpaper, the Adwaita cursor, 24 px
 cursor size and fill fit — is the default and reset target. The built-in `Mac`
-theme (`themes/mac/theme.toml`, palette `palettes/mac.toml`) adds neutral
-graphite surfaces, frosted translucent layers, rounded corners, soft shadows,
-thin borders, compact pill controls, monochrome icons, Inter interface text,
-a 2 px UI font-size increase (`font_size_delta = 2`), a blue-tinted Fuzzel
-selection (`selection_tint = 0.45`), a unified translucent top bar floating
-16 px from the top, left and right edges like the niri window gaps
-(workspaces left, clock centre, tray, sound, network and Control Center right)
-and JetBrainsMono Nerd Font Mono for terminal/editor text on the
-`mac-wallpaper.jpeg` wallpaper (`mac-graphite.png` remains available as an
-alternative). Its `[style]` tokens and the Ash defaults are
-rendered into the configs by `scripts/personalization_style.py`, so switching
-themes updates Waybar, mako, niri, Fuzzel, nwg-bar, gtklock, the Waybar
-calendar, Alacritty, VSCodium (font family and UI size) and the Control
+theme (`themes/mac/theme.toml`, palette `palettes/mac.toml`) uses Apple's
+dark-mode system palette (systemGray surfaces, systemBlue accents, systemCyan
+matches and system status colors) with frosted translucent layers, rounded
+corners, soft shadows, thin borders, compact pill controls, monochrome icons,
+Inter interface text, a 2 px UI font-size increase (`font_size_delta = 2`), a
+blue-tinted Fuzzel selection (`selection_tint = 0.45`), a unified translucent
+top bar floating 16 px from the top, left and right edges like the niri
+window gaps (workspaces left, clock centre, tray, sound, network and Control
+Center right) and JetBrainsMono Nerd Font Mono for terminal/editor text on
+the `mac-wallpaper.jpeg` wallpaper (`mac-graphite.png` remains available as
+an alternative). Its `[style]` tokens and the Ash defaults are rendered into
+the configs by `scripts/personalization_style.py`, so switching themes
+updates Waybar, mako, niri, Fuzzel, nwg-bar, gtklock, the Waybar calendar,
+Alacritty, VSCodium (font family and UI size) and the Control
 Center together. Palettes are
 stored as TOML in `palettes/` (`ash.toml`, `mac.toml`), and themes in
 `themes/<name>/theme.toml` (`ash`, `mac`).

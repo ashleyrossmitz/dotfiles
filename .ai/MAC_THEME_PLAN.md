@@ -110,7 +110,7 @@ broad visual redesign comes before optional new surfaces.
 | P0-3 | P0 | Niri overview focus ring (done) | Overview scales windows ~0.5×, turning a 1 px ring into a sub-pixel stroke with only bottom/right edges; radius/clip/blur/shadow ruled out. `niri_focus_ring_body` now raises an enabled 1 px ring to 2 px; Ash stays byte-identical. |
 | P1-1 | P1 | Waybar token foundation (done) | Added validated `bar_style` (`separated`/`unified`), `bar_radius`, `bar_opacity`, `bar_padding`, `module_spacing` and `module_background`; defaults reproduce Ash's separated look and Mac's CSS stays unchanged until P1-2. |
 | P1-2 | P1 | Unified Mac top bar (done) | Unified translucent panel with slight rounding and no module frames; workspaces left, clock centre, tray/sound/network/Control Center right. `bar_style` selects the generated Waybar layout; `bar_margin` floats it 16 px from the top/left/right edges like niri's window gaps; Ash keeps its separated baseline. |
-| P1-3 | P1 | Official macOS palette | Use Apple's dark-mode system palette (for example systemBlue `#0A84FF`, systemGray steps) with checked contrast and updated palette docs. |
+| P1-3 | P1 | Official macOS palette (done) | Use Apple's dark-mode system palette (for example systemBlue `#0A84FF`, systemGray steps) with checked contrast and updated palette docs. |
 | P1-4 | P1 | Frosted glass and radius hierarchy | Stronger surface translucency/blur where supported, subtle highlights, and outer window radius larger than card radius. |
 | P2-1 | P2 | Control Center refinement | Token-driven lighter sidebar with monochrome icons, grouped cards with separators, typography hierarchy, unified controls and restrained animations. |
 | P2-2 | P2 | Dynamic window/brand identity | Replace hard-coded window title and sidebar brand with theme/app identity tokens or properties; Ash remains the default identity. |
@@ -142,7 +142,7 @@ broad visual redesign comes before optional new surfaces.
 - [x] P0-3 Niri overview focus ring
 - [x] P1-1 Waybar token foundation
 - [x] P1-2 Unified Mac top bar
-- [ ] P1-3 Official macOS palette
+- [x] P1-3 Official macOS palette
 - [ ] P1-4 Frosted glass and radius hierarchy
 - [ ] P2-1 Control Center refinement
 - [ ] P2-2 Dynamic window/brand identity
@@ -155,6 +155,30 @@ broad visual redesign comes before optional new surfaces.
 
 ### Work log
 
+- 2026-12-24: P1-3 done — replaced Mac's hand-tuned palette with Apple's
+  dark-mode system colors: `systemGray6`/`systemGray5`/`systemGray4`
+  surfaces, `label` white text, `secondaryLabel` flattened over `bg-raised`
+  for `fg-muted`, opaque `systemGray` for `fg-subtle`, `systemBlue` accent,
+  `systemCyan` search match, system status colors and system ANSI colors
+  with documented 25% white bright variants (`black`/`white` use Apple
+  grays, `cyan` derives both slots from `systemTeal` so no ANSI value
+  collides with `match`). Derived tokens (`bg-alt`, `bg-gradient`,
+  `fg-muted`, `fg-subtle`, `accent-dim`, bright ANSI) are noted in
+  `palettes/mac.toml` and `PALETTE.md`. Added WCAG
+  relative-luminance contrast checks in `personalization_palette.py`,
+  enforced on every built-in preset by `personalization validate` and on the
+  active palette by `palette-check`/transactional rollback: `fg` 7:1,
+  `fg-muted` 4.5:1, `fg-subtle`/`accent`/`warning`/`error` 3:1 on all four
+  surfaces, plus `accent` 4.5:1 on `bg`. Mac minima: `fg` 11.35 on raised,
+  `fg-muted` 4.58 on raised, `fg-subtle` 3.48 on raised, `accent` 4.66 on
+  bg (3.11 on raised), `warning` 8.04, `error` 3.33; Fuzzel selection
+  `#184f88` keeps `fg` 8.36 and `match` 4.86. Updated theme description,
+  README, `PALETTE.md` contrast and Apple provenance notes, and `.ai/`
+  memory. Verified Mac/Ash apply/reset round trip with byte-identical Ash
+  baseline, `./scripts/check`, `./scripts/palette-check`,
+  `./scripts/personalization validate`, `py_compile`, `niri validate`,
+  `git diff --check`, live Mac screenshot and Control Center/Fuzzel checks;
+  awaiting user evaluation before P1-4.
 - 2026-12-23: P1-2 follow-up — added validated `bar_margin` token (0..48,
   default 0; Mac 16) emitted as the generated layout's top/right/left margin
   so the bar floats with the same 16 px gap as niri's default windows; unified

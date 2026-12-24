@@ -1391,7 +1391,11 @@ def validate_builtin() -> tuple[list[str], int, int]:
 
     for path in sorted(BUILTIN_PALETTE_DIR.glob("*.toml")):
         try:
-            palettes[path.stem] = pp.load_palette(path)
+            palette = pp.load_palette(path)
+            palettes[path.stem] = palette
+            errors.extend(
+                pp.contrast_errors(palette, f"palettes/{path.name}")
+            )
         except (pp.PaletteError, OSError) as exc:
             errors.append(str(exc))
 
@@ -1425,6 +1429,7 @@ def validate_builtin() -> tuple[list[str], int, int]:
 
     try:
         active = read_active_palette()
+        errors.extend(pp.contrast_errors(active["palette"], "palette.toml"))
         ps.validate_style_files(read_theme_style(), active["palette"])
     except (PersonalizationError, ps.StyleError, pp.PaletteError) as exc:
         errors.append(f"active style files: {exc}")
