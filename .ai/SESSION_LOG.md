@@ -2,6 +2,100 @@
 
 New entries on top. Each entry: goal, done, unfinished, next step.
 
+## 2026-12-24 — Plan refresh from Obsidian notes
+
+**Goal:** review the user's Obsidian notes for AshOS and Mac, reconcile them
+with existing plans, update the plans and choose the execution order; do not
+start implementation yet.
+
+**Done:**
+- Read all four notes in the AshOS project folder: the original Mac fix note
+  (already mapped to the Mac plan), the Ash theme palette/identity reference,
+  the additional Mac note (7 items) and the AshOS request/urgent bug note.
+- Created `.ai/ASHOS_PLAN.md` with requirements, priorities, dependencies,
+  constraints, progress checklist and work log for A0-1 (duplicate Control
+  Center windows), A1-1 (Waybar keyboard layout), A1-2 (theme-aware
+  wallpaper menu on `Mod+W` with per-theme catalogs/pins), A1-3 (live
+  wallpapers), A1-4 (scissors screenshot tool on `Mod+Shift+S`), A2-1 (Ash
+  animations), A2-2 (Chibi Lain companion) and A2-3 (cleanup/low-end
+  optimization).
+- Extended `.ai/MAC_THEME_PLAN.md` with the additional Mac items: Fuzzel full
+  transparency folded into P1-4; new P1-5 numbered workspaces, P1-6 power
+  button/menu, P1-7 notification polish, P1-8 calendar alignment/theme;
+  P2-3 gear quick-settings popover, P2-4 macOS-style volume control; P2-2
+  identity ordered before P2-1 Control Center refinement; P3-4 narrowed to
+  remaining popovers.
+- Updated `.ai/ROADMAP.md` with the cross-plan active order (A0-1 first, then
+  Mac P1-4..P1-8, AshOS A1-1..A1-4, P2 refinements/animations/cleanup, then
+  P3 experiments), `.ai/KNOWN_ISSUES.md` with the urgent duplicate-window bug
+  and Mac shell polish gaps, `.ai/CONTEXT.md` plan pointers, and
+  `.ai/DECISIONS.md` with the ordering rationale.
+- Noted constraints/dependencies: `Mod+W` currently toggles tabbed columns;
+  live wallpapers and screenshot capture/clipboard need a feasibility spike
+  and no package installs without permission; Chibi Lain needs an
+  original/licensed asset; Ash Theme's palette and sharp minimalism stay the
+  identity reference; deliberate Ash baseline changes must update checks/docs.
+- No code changes in this step. The working tree had the Mac theme active
+  from the live session, so generated config diffs were left untouched and
+  only `.ai/` plan files are committed.
+
+**Unfinished / notes:**
+- Awaiting user evaluation of the updated plan/order before implementation;
+  no task started yet.
+
+**Next:** start A0-1 (fix multiple Control Center windows on theme switch),
+then proceed through the active order in `.ai/ROADMAP.md`, one point at a
+time with verification and user evaluation.
+
+## 2026-12-24 — Mac theme P1-3: official Apple dark-mode palette
+
+**Goal:** replace the Mac theme's hand-tuned palette with Apple's dark-mode
+system palette, verify contrast automatically and document the mapping; stop
+after verification and await evaluation.
+
+**Done:**
+- Replaced Mac palette values in `palettes/mac.toml` with Apple dark-mode
+  system colors: `systemGray6`/`systemGray5`/`systemGray4` for `bg`,
+  `bg-card` and `bg-raised`, `systemGray3` border, `systemGray` for
+  `fg-subtle`, `label` for `fg`, `systemBlue` accent, `systemCyan` match,
+  `systemYellow` warning, `systemRed` error and `systemBackground` for
+  `bg-gradient`. Documented derivations: `bg-alt` 50/50 `systemGray6`/
+  `systemGray5`; `fg-muted` `secondaryLabel` flattened over `bg-raised`;
+  `accent-dim` `systemBlue` 25% toward `bg`; ANSI normal system colors and
+  bright variants 25% toward white (with `black` mapped to `systemGray2`,
+  `white` to `label`, and `cyan` using `systemTeal` with a 25% white bright
+  variant so it does not collide with `match`).
+- Added WCAG relative-luminance contrast helpers and `CONTRAST_RULES` in
+  `scripts/personalization_palette.py`; `personalization validate` checks
+  every built-in preset and active palette, and `scripts/palette-check`
+  checks the active palette so transactional applies reject low-contrast
+  palettes and roll back. Rules: `fg` 7:1, `fg-muted` 4.5:1,
+  `fg-subtle`/`accent`/`warning`/`error` 3:1 on `bg`, `bg-alt`, `bg-card`,
+  `bg-raised`; `accent` additionally 4.5:1 on `bg`.
+- Updated `PALETTE.md` with contrast thresholds and Apple palette
+  provenance/derivations, the Mac theme description, README, and `.ai/`
+  memory (`CONTEXT`, `ARCHITECTURE`, `DECISIONS`, `MAC_THEME_PLAN`,
+  `ROADMAP`, this log). Updated the stale `CONTEXT` Fuzzel selection color
+  to the new `#184f88e5`.
+- Verified Mac contrast minima: `fg` 11.35:1 on `bg-raised`, `fg-muted`
+  4.58:1 on `bg-raised`, `fg-subtle` 3.48:1 on `bg-raised`, `accent`
+  4.66:1 on `bg` (3.11:1 on `bg-raised`), `warning` 8.04:1, `error`
+  3.33:1; Fuzzel selection at `selection_tint = 0.45` is `#184f88` with
+  `fg` 8.36:1 and `match` 4.86:1. Ash still passes all rules.
+- Verified live Mac application, screenshot, Control Center/Fuzzel startup,
+  `./scripts/check`, `./scripts/palette-check`, `./scripts/personalization
+  validate`, `py_compile`, `niri validate`, `git diff --check`, an isolated
+  contrast rejection test and Mac-to-Ash byte-identical baseline restore.
+
+**Unfinished / notes:**
+- Awaiting user evaluation of P1-3 before P1-4. Contrast checks use opaque
+  tokens; translucent Mac surfaces still composite over the wallpaper, and
+  the Fuzzel selection is a derived blend checked against `fg`/`match`.
+  QML remains outside CI.
+
+**Next:** wait for explicit user yes/no evaluation of P1-3, fix if asked,
+then advance to P1-4 (frosted glass and radius hierarchy).
+
 ## 2026-12-23 — Mac theme P1-2 follow-up: bar margins and module spacing
 
 **Goal:** address the P1-2 feedback: make the Mac top bar's distance from

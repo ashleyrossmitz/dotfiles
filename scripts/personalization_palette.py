@@ -53,6 +53,17 @@ PURPOSES = {
     "error": "Errors",
 }
 
+TEXT_SURFACES = ("bg", "bg-alt", "bg-card", "bg-raised")
+CONTRAST_RULES = (
+    ("fg", TEXT_SURFACES, 7.0),
+    ("fg-muted", TEXT_SURFACES, 4.5),
+    ("fg-subtle", TEXT_SURFACES, 3.0),
+    ("accent", TEXT_SURFACES, 3.0),
+    ("accent", ("bg",), 4.5),
+    ("warning", TEXT_SURFACES, 3.0),
+    ("error", TEXT_SURFACES, 3.0),
+)
+
 HEX_RE = re.compile(r"#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?")
 HEX_VALUE_RE = re.compile(r"#([0-9a-fA-F]{6})")
 DEFINE_RE = re.compile(
@@ -128,6 +139,41 @@ def blend_hex(first: str, second: str, amount: float) -> str:
         for channel in range(3)
     ]
     return "#" + "".join(f"{value:02x}" for value in mixed)
+
+
+def relative_luminance(value: str) -> float:
+    """WCAG relative luminance of an opaque #rrggbb sRGB color."""
+    channels = [int(value[index : index + 2], 16) / 255 for index in (1, 3, 5)]
+    linear = [
+        channel / 12.92
+        if channel <= 0.04045
+        else ((channel + 0.055) / 1.055) ** 2.4
+        for channel in channels
+    ]
+    return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+
+
+def contrast_ratio(first: str, second: str) -> float:
+    """WCAG contrast ratio between two opaque #rrggbb colors."""
+    lighter, darker = sorted(
+        (relative_luminance(first), relative_luminance(second)), reverse=True
+    )
+    return (lighter + 0.05) / (darker + 0.05)
+
+
+def contrast_errors(palette: dict, label: str) -> list[str]:
+    """Return readability failures for a loaded palette's core pairs."""
+    errors = []
+    colors = palette["colors"]
+    for foreground, backgrounds, minimum in CONTRAST_RULES:
+        for background in backgrounds:
+            ratio = contrast_ratio(colors[foreground], colors[background])
+            if ratio + 1e-9 < minimum:
+                errors.append(
+                    f"{label}: contrast of {foreground} on {background} is "
+                    f"{ratio:.2f}:1, minimum {minimum:.1f}:1"
+                )
+    return errors
 
 
 def validate_palette_data(data: dict, label: str) -> dict:

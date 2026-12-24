@@ -550,6 +550,8 @@ def main():
     if report_errors(errors):
         return 1
 
+    errors.extend(pp.contrast_errors({"colors": palette}, "palette.toml"))
+
     allowed = palette_values(palette, ansi)
     doc_palette, doc_ansi = load_palette_doc(errors)
     check_palette_doc(doc_palette, doc_ansi, palette, ansi, errors)
@@ -655,7 +657,7 @@ def main():
 
     print(
         f"OK: {len(palette)} main colors, {len(ansi)} ANSI slots; "
-        "configs match palette.toml, PALETTE.md is in sync"
+        "configs match palette.toml, PALETTE.md is in sync, contrast passes"
     )
     return 0
 

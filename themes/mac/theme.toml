@@ -1,5 +1,5 @@
 name = "Mac"
-description = "A macOS-style graphite look: frosted translucent layers, rounded corners, soft shadows, Inter interface text and a monospace Nerd Font for terminals and code."
+description = "A macOS-style dark look using Apple's dark-mode system palette: frosted translucent layers, rounded corners, soft shadows, Inter interface text and a monospace Nerd Font for terminals and code."
 palette = "mac"
 font = "Inter"
 mono_font = "JetBrainsMono Nerd Font Mono"

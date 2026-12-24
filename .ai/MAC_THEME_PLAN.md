@@ -1,9 +1,10 @@
 # MacOS theme improvement plan
 
-Updated: 2026-12-23
-Source: user's Obsidian note about fixing the MacOS theme and the local
-`macOS_reference.jpg` reference screenshot (macOS desktop with a unified
-translucent menu bar, frosted rounded window chrome and a translucent dock).
+Updated: 2026-12-24
+Source: user's Obsidian notes about fixing and extending the MacOS theme and
+the local `macOS_reference.jpg` reference screenshot (macOS desktop with a
+unified translucent menu bar, frosted rounded window chrome and a translucent
+dock).
 
 ## Goal
 
@@ -97,6 +98,24 @@ unified panel.
 - Keep `Theme.qml` as the dynamic styling foundation; do not create separate
   QML component trees per theme.
 
+### Additional Mac requirements (captured 2026-12-23)
+
+1. Workspaces at the top left: replace the dot glyphs with numbers, align and
+   balance them symmetrically, and fit the Mac theme.
+2. Notifications: fix the notification presentation.
+3. Calendar: fix its alignment and fit it to the theme.
+4. Gear action: clicking the gear opens a small top-right quick-settings
+   popover with basic useful controls; a separate button opens the full
+   Control Center.
+5. Volume: make volume adjustment look and behave like macOS.
+6. Power: add a power button to the Waybar opening a menu with reboot, logout,
+   shutdown and lock screen.
+7. Fuzzel background: make it fully transparent so the window underneath is
+   visible instead of a static-looking panel.
+
+The cross-theme AshOS requests and the urgent duplicate-Control-Center fix
+live in `.ai/ASHOS_PLAN.md`.
+
 ## Priorities
 
 Ordered so correctness and readability come before broad visual redesign, and
@@ -110,14 +129,20 @@ broad visual redesign comes before optional new surfaces.
 | P0-3 | P0 | Niri overview focus ring (done) | Overview scales windows ~0.5×, turning a 1 px ring into a sub-pixel stroke with only bottom/right edges; radius/clip/blur/shadow ruled out. `niri_focus_ring_body` now raises an enabled 1 px ring to 2 px; Ash stays byte-identical. |
 | P1-1 | P1 | Waybar token foundation (done) | Added validated `bar_style` (`separated`/`unified`), `bar_radius`, `bar_opacity`, `bar_padding`, `module_spacing` and `module_background`; defaults reproduce Ash's separated look and Mac's CSS stays unchanged until P1-2. |
 | P1-2 | P1 | Unified Mac top bar (done) | Unified translucent panel with slight rounding and no module frames; workspaces left, clock centre, tray/sound/network/Control Center right. `bar_style` selects the generated Waybar layout; `bar_margin` floats it 16 px from the top/left/right edges like niri's window gaps; Ash keeps its separated baseline. |
-| P1-3 | P1 | Official macOS palette | Use Apple's dark-mode system palette (for example systemBlue `#0A84FF`, systemGray steps) with checked contrast and updated palette docs. |
-| P1-4 | P1 | Frosted glass and radius hierarchy | Stronger surface translucency/blur where supported, subtle highlights, and outer window radius larger than card radius. |
-| P2-1 | P2 | Control Center refinement | Token-driven lighter sidebar with monochrome icons, grouped cards with separators, typography hierarchy, unified controls and restrained animations. |
-| P2-2 | P2 | Dynamic window/brand identity | Replace hard-coded window title and sidebar brand with theme/app identity tokens or properties; Ash remains the default identity. |
-| P3-1 | P3 | Spotlight-style Fuzzel | Compact centred launcher, large search field, clean results with icons. |
+| P1-3 | P1 | Official macOS palette (done) | Use Apple's dark-mode system palette (for example systemBlue `#0A84FF`, systemGray steps) with checked contrast and updated palette docs. |
+| P1-4 | P1 | Frosted glass, Fuzzel transparency and radius hierarchy | Stronger surface translucency/blur where supported, subtle highlights, and outer window radius larger than card radius. Mac Fuzzel's background is fully transparent so the window underneath is visible (not a static panel or stale wallpaper) while text, selection and border remain readable; Ash stays byte-identical. |
+| P1-5 | P1 | Mac numbered workspaces | Replace the dot glyphs in the unified Mac bar's top-left workspaces with numbers, align them symmetrically and match the Mac bar geometry/active pill; Ash's separated workspace glyphs stay unchanged. |
+| P1-6 | P1 | Mac Waybar power menu | Add a power button to the unified Mac bar opening a theme-matching menu with Lock, Logout, Reboot and Shutdown; reuse the existing power actions; Ash's separated layout stays unchanged. |
+| P1-7 | P1 | Mac notifications polish | Fix Mako placement, width, spacing, typography, urgency colors and icon/text alignment for Mac; verify live low, normal and critical notifications; Ash notifications stay unchanged. |
+| P1-8 | P1 | Mac calendar alignment and theme | Open the calendar below the floating Mac bar, aligned with the centered clock; style header, day names, selected/highlighted dates, frame and padding from tokens; remove stale hard-coded offsets/CSS; C compiles and GTK CSS parses; Ash alignment stays unchanged. |
+| P2-2 | P2 | Dynamic window/brand identity (before P2-1) | Replace hard-coded `Ash Control Center` title and Sidebar `Ash`/`A` brand with theme/app identity tokens or properties; Ash remains the default identity; update launcher window matching; no per-theme QML trees. |
+| P2-1 | P2 | Control Center refinement | Token-driven lighter sidebar with monochrome icons (remove the Ash brand lock, `SETTINGS` heading and footer captions from the Mac variant), grouped cards with separators instead of border-heavy cards, typography hierarchy, unified switches/sliders/dropdowns/buttons and restrained window/page animations; Ash stays unchanged. |
+| P2-3 | P2 | Mac gear quick-settings popover | Clicking the gear opens a compact top-right popover with basic useful controls backed by existing services (for example volume/mute, network state, a theme/wallpaper shortcut and an Open Control Center action/button), omitting unavailable hardware; no shell commands in QML; exactly one popover/window; reuses theme components and tokens. |
+| P2-4 | P2 | macOS-style volume control | Replace the Mac bar volume drawer with a compact macOS-like volume interaction/popover (clear fill/handle, mute, scroll step and slider feedback) backed by PipeWire/`AudioService` or the existing WirePlumber module; Ash's volume drawer stays unchanged. |
+| P3-1 | P3 | Spotlight-style Fuzzel | Compact centred launcher, large search field, clean results with icons; builds on the P1-4 full transparency. |
 | P3-2 | P3 | Window decoration consistency | Coherent active/inactive borders, radii, shadows and floating-window treatment. |
-| P3-3 | P3 | Notification Center | Unified mako/notification presentation matching the Mac shell. |
-| P3-4 | P3 | System popovers | Sound/network/Bluetooth/brightness menus anchored to their bar items, driven by services, not shell commands in QML pages. |
+| P3-3 | P3 | Notification Center | Unified mako/notification presentation matching the Mac shell; builds on P1-7. |
+| P3-4 | P3 | Remaining system popovers | Network/Bluetooth/brightness menus anchored to their bar items after P2-3/P2-4, driven by services, not shell commands in QML pages; Bluetooth remains blocked until BlueZ is available. |
 | P3-5 | P3 | Dock or tiling analog | Evaluate a dock or styled workspace strip without harming tiling usability. |
 | P3-6 | P3 | Palette variants | Optional Graphite, Sonoma and Sequoia presets built from the same token system. |
 
@@ -142,19 +167,57 @@ broad visual redesign comes before optional new surfaces.
 - [x] P0-3 Niri overview focus ring
 - [x] P1-1 Waybar token foundation
 - [x] P1-2 Unified Mac top bar
-- [ ] P1-3 Official macOS palette
-- [ ] P1-4 Frosted glass and radius hierarchy
-- [ ] P2-1 Control Center refinement
+- [x] P1-3 Official macOS palette
+- [ ] P1-4 Frosted glass, Fuzzel transparency and radius hierarchy
+- [ ] P1-5 Mac numbered workspaces
+- [ ] P1-6 Mac Waybar power menu
+- [ ] P1-7 Mac notifications polish
+- [ ] P1-8 Mac calendar alignment and theme
 - [ ] P2-2 Dynamic window/brand identity
+- [ ] P2-1 Control Center refinement
+- [ ] P2-3 Mac gear quick-settings popover
+- [ ] P2-4 macOS-style volume control
 - [ ] P3-1 Spotlight-style Fuzzel
 - [ ] P3-2 Window decoration consistency
 - [ ] P3-3 Notification Center
-- [ ] P3-4 System popovers
+- [ ] P3-4 Remaining system popovers
 - [ ] P3-5 Dock or tiling analog
 - [ ] P3-6 Palette variants
 
 ### Work log
 
+- 2026-12-24: plan refreshed from the user's additional Mac note (captured
+  2026-12-23): added P1-4 Fuzzel full transparency, P1-5 numbered workspaces,
+  P1-6 power menu, P1-7 notifications polish, P1-8 calendar alignment/theme,
+  P2-3 gear quick-settings popover and P2-4 macOS-style volume control;
+  ordered P2-2 identity before P2-1 refinement. Cross-theme AshOS requests
+  and the urgent duplicate-Control-Center fix are in `.ai/ASHOS_PLAN.md`. No
+  implementation in this step; awaiting evaluation before starting A0-1 and
+  P1-4.
+- 2026-12-24: P1-3 done — replaced Mac's hand-tuned palette with Apple's
+  dark-mode system colors: `systemGray6`/`systemGray5`/`systemGray4`
+  surfaces, `label` white text, `secondaryLabel` flattened over `bg-raised`
+  for `fg-muted`, opaque `systemGray` for `fg-subtle`, `systemBlue` accent,
+  `systemCyan` search match, system status colors and system ANSI colors
+  with documented 25% white bright variants (`black`/`white` use Apple
+  grays, `cyan` derives both slots from `systemTeal` so no ANSI value
+  collides with `match`). Derived tokens (`bg-alt`, `bg-gradient`,
+  `fg-muted`, `fg-subtle`, `accent-dim`, bright ANSI) are noted in
+  `palettes/mac.toml` and `PALETTE.md`. Added WCAG
+  relative-luminance contrast checks in `personalization_palette.py`,
+  enforced on every built-in preset by `personalization validate` and on the
+  active palette by `palette-check`/transactional rollback: `fg` 7:1,
+  `fg-muted` 4.5:1, `fg-subtle`/`accent`/`warning`/`error` 3:1 on all four
+  surfaces, plus `accent` 4.5:1 on `bg`. Mac minima: `fg` 11.35 on raised,
+  `fg-muted` 4.58 on raised, `fg-subtle` 3.48 on raised, `accent` 4.66 on
+  bg (3.11 on raised), `warning` 8.04, `error` 3.33; Fuzzel selection
+  `#184f88` keeps `fg` 8.36 and `match` 4.86. Updated theme description,
+  README, `PALETTE.md` contrast and Apple provenance notes, and `.ai/`
+  memory. Verified Mac/Ash apply/reset round trip with byte-identical Ash
+  baseline, `./scripts/check`, `./scripts/palette-check`,
+  `./scripts/personalization validate`, `py_compile`, `niri validate`,
+  `git diff --check`, live Mac screenshot and Control Center/Fuzzel checks;
+  awaiting user evaluation before P1-4.
 - 2026-12-23: P1-2 follow-up — added validated `bar_margin` token (0..48,
   default 0; Mac 16) emitted as the generated layout's top/right/left margin
   so the bar floats with the same 16 px gap as niri's default windows; unified

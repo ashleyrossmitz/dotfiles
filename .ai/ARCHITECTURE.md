@@ -70,8 +70,12 @@ palette.toml  --(manual use)-->  configs/*, modules/ash-theme
 
 `palette.toml` is the only source of values. Configs contain plain hex values,
 and `palette-check` verifies that every color in the checked files exists in
-the palette and that key roles match tokens. `PALETTE.md` is parsed only to
-check that the tables are in sync; programs are not required to read Markdown.
+the palette, that key roles match tokens and that the active palette meets
+the WCAG contrast thresholds. `scripts/personalization validate` checks the
+same contrast rules for every built-in preset. `PALETTE.md` is parsed to check
+that the main and ANSI tables are in sync; its contrast rules and Mac
+provenance notes are documentation. Programs are not required to read
+Markdown.
 
 Checked: Alacritty, Niri, Waybar, the Waybar calendar, Fuzzel, nwg-bar, gtklock,
 Mako and the `Ash` theme for VSCodium. Fish is not checked: it uses terminal
@@ -417,6 +421,13 @@ dependencies and uses no secrets. Runtime checks (`niri validate`,
   reads `selectionTint` from `Theme.qml` and verifies the blend.
 - For key places `palette-check` checks not only the presence of the color but
   also the token match; when a new config is added, the check is extended.
+- Text and state contrast is validated with WCAG relative luminance: `fg`
+  >= 7:1, `fg-muted` >= 4.5:1, and `fg-subtle`, `accent`, `warning` and
+  `error` >= 3:1 on `bg`, `bg-alt`, `bg-card` and `bg-raised`, plus `accent`
+  >= 4.5:1 on `bg`. `palette-check` checks the active palette, and
+  `personalization validate` checks every built-in preset. Thresholds and
+  the built-in Mac palette's Apple dark-mode mappings and derivations are
+  documented in `PALETTE.md`.
 - The palette is data, not a template: configs remain native and readable
   without a generator.
 
@@ -440,7 +451,9 @@ dependencies and uses no secrets. Runtime checks (`niri validate`,
 
 - Built-in palettes are `palettes/<id>.toml` with `name`, `description`,
   `[colors]` and `[ansi.<slot>]`; the active palette is copied into
-  `palette.toml`.
+  `palette.toml`. Built-in palettes must pass the contrast rules above;
+  `palettes/mac.toml` uses Apple's dark-mode system colors with documented
+  opaque derivations for alpha or derived roles.
 - Themes are `themes/<id>/theme.toml` with `name`, `description`, `palette`,
   `font`, `wallpaper`, `cursor`, `cursor_size`, optional `fit` and optional
   `[style]`. Style keys cover radii, border widths, shadows, blur, opacity,

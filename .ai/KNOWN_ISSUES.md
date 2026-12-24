@@ -1,6 +1,6 @@
 # Known issues and tech debt
 
-Updated: 2026-12-23
+Updated: 2026-12-24
 Statuses: `[open]`, `[resolved]`, `[intentional]`, `[low]`, `[?]`.
 
 ## Environment
@@ -103,6 +103,20 @@ source under `modules/ash-theme` manually, the installer must be run again.
 check the version/hash.
 
 ## Control Center
+
+### [open] Switching themes opens multiple Control Center windows
+
+Changing the theme from the Control Center can leave several Control Center
+windows on screen. Theme, palette and font actions rewrite `Theme.qml` and
+call `Quickshell.reload(false)` after the backend finishes, so the
+reload/lifecycle path is the first suspect, along with `scripts/control-center`
+window matching during the transition.
+**Risk:** blocks normal theme switching and obscures verification of other UI
+work.
+**Action:** reproduce Mac to Ash, Ash to Mac and reset from Personalization;
+fix the reload/launcher lifecycle without hiding extra windows; verify exactly
+one window and process remain with the selected section preserved. Tracked as
+A0-1 in `.ai/ASHOS_PLAN.md`.
 
 ### [resolved] `qs -n` blocked relaunching after Esc
 
@@ -373,6 +387,20 @@ translucent, Inter-based layout and Ash's restored square opaque look.
 **Remaining:** visual treatment on real multi-monitor hardware and other
 cursor themes; Quickshell still prints the Qt patch-version warning noted
 above.
+
+## Mac theme
+
+### [open] Mac shell polish gaps from the additional note
+
+The additional Mac note (captured 2026-12-23) lists several current visual and
+functional gaps: the unified bar's workspaces still use dot glyphs instead of
+balanced numbers; notifications and calendar need alignment/theme fixes; the
+unified bar lacks a power button/menu; clicking the gear opens the full Control
+Center instead of a compact quick-settings popover with a separate full
+Control Center action; volume is not macOS-like; and Fuzzel's background looks
+static/opaque instead of showing the window underneath.
+**Action:** tracked as P1-4 through P1-8, P2-3 and P2-4 in
+`.ai/MAC_THEME_PLAN.md`; update this entry as each item is resolved.
 
 ## Intentional oddities
 

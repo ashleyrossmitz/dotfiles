@@ -57,6 +57,40 @@ Check synchronization:
 | `cyan` | `#6f8f8c` | `#9fbcb6` |
 | `white` | `#c9c3a3` | `#e6dcb4` (`fg`) |
 
+## Contrast
+
+Text and state colors must stay readable on all four opaque surfaces (`bg`,
+`bg-alt`, `bg-card` and `bg-raised`). `scripts/personalization validate`
+checks every built-in palette, and `scripts/palette-check` checks the active
+palette, using WCAG relative luminance:
+
+| Foreground | Backgrounds | Minimum |
+| --- | --- | --- |
+| `fg` | all four surfaces | 7.0:1 |
+| `fg-muted` | all four surfaces | 4.5:1 |
+| `fg-subtle` | all four surfaces | 3.0:1 |
+| `accent` | all four surfaces | 3.0:1 |
+| `accent` | `bg` | 4.5:1 |
+| `warning` | all four surfaces | 3.0:1 |
+| `error` | all four surfaces | 3.0:1 |
+
+Borders and decorative separators are intentionally subtle and are not
+covered by these rules. The checks use opaque tokens; translucent theme
+surfaces composite with the wallpaper behind them.
+
+## Built-in Mac palette
+
+`palettes/mac.toml` uses Apple's dark-mode system colors: `systemGray6`,
+`systemGray5` and `systemGray4` for the background, card and raised
+surfaces, `systemGray3` for borders, `systemBlue` for the accent,
+`systemCyan` for search matches and `systemRed`/`systemYellow`/`systemGreen`
+for status colors. Tokens without a direct Apple role use the derivations
+noted in the file: `bg-alt` mixes `systemGray6` and `systemGray5` 50/50;
+`fg-muted` flattens Apple's `secondaryLabel` over `bg-raised`; `fg-subtle`
+uses opaque `systemGray`; `accent-dim` is `systemBlue` mixed 25% toward
+`bg`; and bright ANSI colors mix the system colors 25% toward white, with
+cyan using `systemTeal` and its 25% white mix for bright.
+
 ## Usage
 
 | File | Tokens |
@@ -78,8 +112,10 @@ Check synchronization:
   file, then used in the configs.
 - `./scripts/palette-check` verifies that every hex value in Alacritty, Niri,
   Waybar, Fuzzel, nwg-bar, gtklock, the calendar, Mako and the `Ash` theme for
-  VSCodium exists in the palette, and that the `PALETTE.md` tables match
-  `palette.toml`.
+  VSCodium exists in the palette, that the active palette meets the contrast
+  thresholds above, and that the `PALETTE.md` tables match `palette.toml`.
+  `./scripts/personalization validate` applies the same contrast thresholds
+  to every built-in preset.
 - For key places it checks not only the value but also the token: the main
   Alacritty pair, ANSI slots, the Niri border, Fuzzel colors, Mako, the `Ash`
   theme and `@define-color` in GTK CSS.
