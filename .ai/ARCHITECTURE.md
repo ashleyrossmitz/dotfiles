@@ -171,9 +171,10 @@ back to System; non-theme actions leave file watching enabled.
 
 ```text
 Mod+S / Mac bar Control Center button -> scripts/control-center
+      -> per-user flock in XDG_RUNTIME_DIR (fd inherited by qs)
       -> niri msg --json windows (focus existing)
       -> qs -c control-center
-         -> shell.qml: FloatingWindow + Esc
+         -> shell.qml: FloatingWindow + Esc + onClosed quit
          -> ui/: Sidebar, 12 sections, pages
          -> services/: QML singletons
             SystemService          -> /etc/os-release, /proc, niri --version
@@ -182,6 +183,13 @@ Mod+S / Mac bar Control Center button -> scripts/control-center
             DisplayService         -> niri msg --json outputs / niri msg output
             PersonalizationService -> scripts/personalization (Process)
 ```
+
+The launcher serializes window lookup and launch with a per-user runtime
+`flock` kept open across `exec qs -c control-center`; concurrent invocations
+wait for and focus the existing window instead of spawning another process.
+`FloatingWindow.onClosed` calls `Qt.quit()`, so closing through the compositor
+exits the process and no hidden old process remains for a watcher reload to
+resurrect after a theme change.
 
 The UI layer only displays state and calls service methods. Pages do not run
 `nmcli`, `pactl`, `wpctl` or `niri msg` and do not parse their output.

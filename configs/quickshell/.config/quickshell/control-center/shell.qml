@@ -15,6 +15,9 @@ ShellRoot {
         color: "transparent"
         mask: Theme.windowRadius > 0 ? windowMask : null
         visible: true
+        // Closing through the compositor hides the proxy window; quit so a
+        // later watcher reload cannot resurrect the hidden window.
+        onClosed: Qt.quit()
 
         BackgroundEffect.blurRegion: Region {
             item: Theme.blurEnabled ? window.contentItem : null

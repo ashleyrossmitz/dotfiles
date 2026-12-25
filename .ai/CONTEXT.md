@@ -1,6 +1,6 @@
 # Project context
 
-Updated: 2026-12-24
+Updated: 2026-12-25
 Repository: `~/dotfiles` (`git@github.com:ashleyrossmitz/dotfiles.git`), branch `main`.
 Memory: `.ai/` is versioned in git and available after cloning.
 
@@ -92,9 +92,11 @@ More about layers and rules in `.ai/ARCHITECTURE.md`.
 6. The power button in the separated bar opens nwg-bar; Lock runs gtklock,
    Logout runs `niri msg action quit`, Reboot/Shutdown use `systemctl`.
 7. `Mod+S` or the Control Center button on the unified Mac bar runs
-   `scripts/control-center`: the script looks for the `Ash Control Center`
-   window via `niri msg --json windows`, focuses it or launches
-   `qs -c control-center`; `Esc` closes the window.
+   `scripts/control-center`: a per-user runtime `flock` serializes lookup and
+   launch (the inherited fd stays open for the `qs` lifetime), the script
+   looks for the `Ash Control Center` window via `niri msg --json windows` and
+   focuses it, or launches `qs -c control-center`. Closing the window through
+   the compositor (`onClosed`) or pressing `Esc` calls `Qt.quit()`.
 
 ## Deployment
 
@@ -338,7 +340,12 @@ separately for a quick color check.
   `PersistentProperties` (`controlCenterNavigation`) preserves the selected
   section across that reload so Personalization changes do not jump back to
   System, and the mid-transaction reload cannot kill the backend before
-  `swaybg` restarts.
+  `swaybg` restarts. `FloatingWindow.onClosed` calls `Qt.quit()`, so a
+  compositor close exits the process instead of leaving a hidden window that a
+  later watcher reload could resurrect. The launcher serializes its
+  check-and-launch with a per-user runtime `flock` inherited across `exec qs`,
+  so concurrent `Mod+S`/bar invocations focus one window rather than starting
+  another process.
 - `quickshell` was added to the `desktop` profile and the `packages.txt`
   snapshot; README, both stow commands and dependencies were updated.
 - Verified live: launching `qs -c control-center`, the window and navigation,
@@ -351,6 +358,13 @@ separately for a quick color check.
   closing with `Esc`,
   pressing `Mod+S` again without a second window. The two-monitor layout was
   tested on a mockup. `scripts/check` and `niri validate` pass.
+- A0-1 verified on 2026-12-25 in an isolated fake-HOME harness and live via
+  Personalization Mac<->Ash and reset: one process, one window, same PID and
+  window ID, section 5 preserved across each soft reload, lock held only by
+  `qs`; compositor close exited the process and released the lock; immediate
+  relaunch, concurrent cold launches, concurrent launches during reload,
+  stale-runtime-after-SIGKILL and workspace switch each ended with exactly one
+  window/process; Ash files restored cleanly and all checks passed.
 - Mac theme and style system verified live on 2026-12-20: applied `theme mac`
   from Ash (rounded translucent Control Center and sidebar, Inter, Mac
   palette/wallpaper, pill Waybar modules, rounded niri window rule/mako/fuzzel,

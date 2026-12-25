@@ -2,6 +2,58 @@
 
 New entries on top. Each entry: goal, done, unfinished, next step.
 
+## 2026-12-25 — A0-1: fix multiple Control Center windows on theme switch
+
+**Goal:** fix the urgent duplicate-Control-Center bug at the root while
+preserving Quickshell hot reload, selected-section state, Ash defaults and
+transactional personalization rollback; verify in an isolated harness and live,
+then stop for user evaluation.
+
+**Done:**
+- Confirmed two independent root causes. Closing a Control Center window via
+  the compositor (for example `niri msg action close-window`) left the `qs`
+  process alive and hidden; the next theme action rewrote `Theme.qml`, its
+  watcher reload resurrected the old hidden `QQuickWindow` through a new
+  visible `FloatingWindow` proxy, and both old and newly launched windows
+  remained. Separately, concurrent `scripts/control-center` invocations before
+  the first window mapped each started their own `qs` process (4 launches
+  0.12 s apart -> 4 processes/windows; also seen in historical journal scopes).
+- `configs/quickshell/.config/quickshell/control-center/shell.qml`:
+  `FloatingWindow.onClosed: Qt.quit()`, so closing through the compositor ends
+  the owning process; `Esc` still relies on its existing `Qt.quit()` shortcut.
+- `scripts/control-center`: per-user runtime `flock`
+  (`${XDG_RUNTIME_DIR:-/tmp}/ash-control-center-$(id -u).lock`) around the
+  lookup/launch decision. The flock fd is inherited across `exec qs -c
+  control-center` and stays open for the process lifetime; concurrent
+  invocations wait/poll for the window and focus it, or launch a new instance
+  if the previous one exited. Stale `qs` runtime directories no longer block
+  relaunch because `-n` remains unused.
+- Verified in the isolated fake-HOME harness and live via Personalization
+  `applyTheme`/`reset` actions (Ash -> Mac -> Ash -> Mac -> reset, using a
+  temporary IPC trigger removed before commit): exactly one `qs` process and
+  window with unchanged PID/window ID, selected section 5 preserved across
+  every soft reload, lock held only by `qs`, no errors in QML logs, backend
+  state correct, compositor close exits with status 0 and releases the lock,
+  immediate relaunch, concurrent cold launches, concurrent launches during
+  theme reload, stale runtime after SIGKILL and workspace switch all pass.
+  Ash files restored byte-identically; final live state Ash with no Control
+  Center window or process.
+- Updated `.ai/` memory (`ASHOS_PLAN`, `KNOWN_ISSUES`, `DECISIONS`,
+  `ARCHITECTURE`, `CONTEXT`, `ROADMAP`, this log). Ran `./scripts/check`,
+  `./scripts/palette-check`, `./scripts/personalization validate`,
+  `niri validate`, `git diff --check` and `sh -n scripts/control-center`; all
+  pass.
+
+**Unfinished / notes:**
+- Temporary live IPC test hook was removed; only `shell.qml` and
+  `scripts/control-center` are modified in code. No QML tests were added to CI
+  (QML remains outside CI).
+- Awaiting explicit user evaluation of A0-1 before advancing.
+
+**Next:** wait for user assessment, fix if requested, then advance to Mac
+P1-4 (frosted glass, Fuzzel full transparency and radius hierarchy) per
+`.ai/ROADMAP.md`.
+
 ## 2026-12-24 — Plan refresh from Obsidian notes
 
 **Goal:** review the user's Obsidian notes for AshOS and Mac, reconcile them

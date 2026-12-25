@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-window_id=$(
+find_window() {
     niri msg --json windows |
         python3 -c '
 import json
@@ -15,10 +15,35 @@ for window in json.load(sys.stdin):
         print(window["id"])
         break
 '
-)
+}
 
-if [ -n "$window_id" ]; then
-    exec niri msg action focus-window --id "$window_id"
+focus_existing() {
+    window_id=$(find_window)
+    [ -n "$window_id" ] || return 1
+    niri msg action focus-window --id "$window_id" >/dev/null
+}
+
+# Serialize the check-and-launch decision. fd 9 is inherited across exec and
+# stays open for the lifetime of Quickshell, so concurrent Mod+S or bar clicks
+# wait for its window instead of starting a second instance.
+lock_path="${XDG_RUNTIME_DIR:-/tmp}/ash-control-center-$(id -u).lock"
+exec 9>"$lock_path"
+
+if flock -n 9; then
+    focus_existing || true
+    exec qs -c control-center
 fi
 
-exec qs -c control-center
+attempts=0
+while [ "$attempts" -lt 100 ]; do
+    if focus_existing; then
+        exit 0
+    fi
+    if flock -n 9; then
+        focus_existing || true
+        exec qs -c control-center
+    fi
+    sleep 0.05
+    attempts=$((attempts + 1))
+done
+exit 1

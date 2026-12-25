@@ -1,6 +1,6 @@
 # Known issues and tech debt
 
-Updated: 2026-12-24
+Updated: 2026-12-25
 Statuses: `[open]`, `[resolved]`, `[intentional]`, `[low]`, `[?]`.
 
 ## Environment
@@ -104,19 +104,40 @@ check the version/hash.
 
 ## Control Center
 
-### [open] Switching themes opens multiple Control Center windows
+### [resolved] Switching themes opened multiple Control Center windows
 
-Changing the theme from the Control Center can leave several Control Center
-windows on screen. Theme, palette and font actions rewrite `Theme.qml` and
-call `Quickshell.reload(false)` after the backend finishes, so the
-reload/lifecycle path is the first suspect, along with `scripts/control-center`
-window matching during the transition.
-**Risk:** blocks normal theme switching and obscures verification of other UI
-work.
-**Action:** reproduce Mac to Ash, Ash to Mac and reset from Personalization;
-fix the reload/launcher lifecycle without hiding extra windows; verify exactly
-one window and process remain with the selected section preserved. Tracked as
-A0-1 in `.ai/ASHOS_PLAN.md`.
+**Cause (2026-12-25):** two independent lifecycle bugs:
+1. Closing the Control Center through the compositor (`niri msg action
+   close-window`, e.g. Mod+Q) hid the `FloatingWindow` proxy and emitted
+   `closed()`, but the Quickshell process stayed alive. Theme actions rewrite
+   `Theme.qml`, and the watcher reload in that hidden old process created a
+   new visible `FloatingWindow` proxy and re-showed its old `QQuickWindow`.
+   A second process and window launched after the close then remained
+   alongside the resurrected old one.
+2. `scripts/control-center` performed window lookup and launch without
+   serialization. Concurrent `Mod+S`/Waybar invocations before the first
+   window mapped each saw no window and started their own `qs -c
+   control-center` process (reproduced with 4 launches 0.12 s apart -> 4
+   processes/windows).
+
+**Resolution:** `shell.qml` binds `FloatingWindow.onClosed` to `Qt.quit()`,
+so a compositor close terminates the owning process and no hidden orphan
+survives to be resurrected by a reload. `scripts/control-center` serializes
+the check-and-launch decision with a per-user runtime `flock`
+(`$XDG_RUNTIME_DIR/ash-control-center-<uid>.lock`) inherited across `exec qs`
+for the process lifetime; concurrent invocations wait for and focus the first
+window, and the kernel releases the lock on exit or crash. Soft reload still
+keeps the same window and selected section, and transactional rollback is
+unchanged.
+**Verified (2026-12-25):** isolated fake-HOME harness and live Personalization
+switches (Ash -> Mac -> Ash -> Mac -> reset) kept one process, one window, the
+same PID/window ID and section 5, with the lock held only by `qs`; closing via
+compositor exited the process and released the lock; immediate relaunch,
+concurrent launches during reload, stale-runtime-after-SIGKILL, workspace
+switch and concurrent cold launches all ended with one window/process; git state
+restored byte-identically to Ash and all checks passed. The temporary live
+IPC trigger used to invoke Personalization actions was removed before commit.
+**Tracked:** A0-1 closed in `.ai/ASHOS_PLAN.md`.
 
 ### [resolved] `qs -n` blocked relaunching after Esc
 
@@ -126,7 +147,7 @@ window ("An instance of this configuration is already running"), even though
 the user process was no longer running. The `scripts/control-center` launcher
 no longer uses `-n`: it looks for the window via `niri msg --json windows`,
 focuses an existing one or launches a new one. Duplicate protection is the
-window check, not the Quickshell flag.
+window check plus the serialized launcher `flock`, not the Quickshell flag.
 
 ### [low] Audio device selection was tested on only one device
 

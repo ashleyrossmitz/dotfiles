@@ -1,6 +1,6 @@
 # Roadmap
 
-Updated: 2026-12-24
+Updated: 2026-12-25
 
 ## Done
 
@@ -127,6 +127,15 @@ Updated: 2026-12-24
   thresholds/provenance in `PALETTE.md`. Verified live Mac/Ash round trip,
   contrast ratios, Fuzzel selection readability and static checks; Ash
   baseline remains byte-identical.
+- [x] 2026-12-25: A0-1 duplicate Control Center windows fixed at the root:
+  `FloatingWindow.onClosed` now calls `Qt.quit()` so a compositor close exits
+  the process instead of leaving a hidden orphan for watcher reload to
+  resurrect, and `scripts/control-center` serializes check-and-launch with a
+  per-user runtime `flock` inherited by `qs` so concurrent Mod+S/bar clicks
+  wait for and focus one window. Verified in the harness and live via
+  Personalization Mac↔Ash and reset (one PID/window ID, section preserved,
+  single lock holder), compositor close, immediate/concurrent/workspace
+  launches, clean Ash restore and all checks.
 
 ## In progress
 
@@ -145,13 +154,16 @@ Updated: 2026-12-24
 
 Refreshed 2026-12-24 from the user's Obsidian notes. Detailed requirements
 and acceptance live in `.ai/MAC_THEME_PLAN.md` and `.ai/ASHOS_PLAN.md`.
-The urgent bug comes first; Mac visual foundations and P1 features follow,
+A0-1 was completed on 2026-12-25; the next task after evaluation is P1-4.
+The urgent bug came first; Mac visual foundations and P1 features follow,
 then cross-theme P1 features, P2 refinements/animations/cleanup and optional
 P3 experiments. Every task must keep its own performance budget and
 validation/rollback guarantees.
 
-1. **A0-1** Fix multiple Control Center windows opening on theme switch.
-2. **P1-4** Mac frosted glass, Fuzzel full transparency and radius hierarchy.
+1. **A0-1** Fix multiple Control Center windows opening on theme switch —
+   done 2026-12-25.
+2. **P1-4** Mac frosted glass, Fuzzel full transparency and radius hierarchy —
+   next after A0-1 evaluation.
 3. **P1-5** Mac numbered and balanced workspaces.
 4. **P1-6** Mac Waybar power button and power menu.
 5. **P1-7** Mac notifications presentation polish.

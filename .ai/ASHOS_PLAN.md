@@ -1,6 +1,6 @@
 # AshOS improvement plan
 
-Updated: 2026-12-24
+Updated: 2026-12-25
 Source: user's Obsidian notes for AshOS tasks and the Ash theme reference
 (`AshOS` and `Ash Theme`, captured 2026-12-23).
 
@@ -84,9 +84,10 @@ from the user's Ash Theme reference, sharp geometry and minimalism.
 
 ## Dependencies and open choices
 
-- **A0-1:** inspect `PersonalizationService`'s `Quickshell.reload(false)` path
-  and `scripts/control-center` window matching; the fix must address the
-  lifecycle, not hide extra windows.
+- **A0-1:** root causes confirmed: a compositor close left a hidden
+  Quickshell process whose watcher reload resurrected its window, and
+  concurrent launchers raced before the first window mapped. Fixed in
+  `shell.qml` and `scripts/control-center`; see `.ai/DECISIONS.md`.
 - **A1-1:** use niri's JSON layout data instead of parsing human-readable text
   where possible; decide whether the indicator also replaces the lock-screen
   parser's text parsing later.
@@ -121,7 +122,7 @@ from the user's Ash Theme reference, sharp geometry and minimalism.
 
 ## Progress
 
-- [ ] A0-1 Fix multiple Control Center windows on theme switch
+- [x] A0-1 Fix multiple Control Center windows on theme switch
 - [ ] A1-1 Waybar keyboard layout
 - [ ] A1-2 Theme-aware wallpaper menu on `Mod+W`
 - [ ] A1-3 Live wallpapers
@@ -137,3 +138,15 @@ from the user's Ash Theme reference, sharp geometry and minimalism.
   Waybar keyboard layout, screenshot utility, Ash animations/Chibi Lain and
   low-end optimization. Cross-plan order recorded in `.ai/ROADMAP.md`; no
   implementation started yet.
+- 2026-12-25: A0-1 fixed. Root causes confirmed in an isolated harness and
+  from session/journal evidence: closing via the compositor left a hidden
+  `qs` process whose watcher reload re-showed its old `FloatingWindow` on the
+  next `Theme.qml` write, and concurrent launcher invocations before the first
+  window mapped spawned multiple processes. `shell.qml` now quits on
+  `FloatingWindow.closed`; `scripts/control-center` serializes check-and-launch
+  with a per-user runtime `flock` inherited by `qs` and waits/focuses an
+  existing window. Verified in the harness and live via Personalization
+  Mac<->Ash and reset with one process/window/PID/window ID, section 5
+  preserved across reloads, single lock holder, compositor close exiting,
+  immediate/concurrent/workspace launches, clean Ash restore and all checks;
+  waiting for user evaluation before the next plan point.

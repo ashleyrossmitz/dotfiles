@@ -953,3 +953,33 @@ delivered and validated first; ignoring the Ash Theme reference and copying
 Mac geometry — breaks Ash identity; adding unlicensed Chibi Lain artwork or
 installing video/clipboard packages without permission — conflicts with
 repository rules.
+
+## 2026-12-25 — Control Center close lifecycle and serialized launcher
+
+**Decision:** add `onClosed: Qt.quit()` to the Control Center
+`FloatingWindow`, so closing it through the compositor terminates the
+Quickshell process; and serialize `scripts/control-center`'s check-and-launch
+decision with a per-user `flock` in
+`${XDG_RUNTIME_DIR:-/tmp}/ash-control-center-$(id -u).lock`. The lock fd is
+inherited across `exec qs -c control-center` and stays open for the Quickshell
+lifetime; concurrent invocations wait for the first window to appear and
+focus it. `Esc` continues to call `Qt.quit()` and soft reload still reuses the
+same window and `PersistentProperties` section.
+**Why:** two independent bugs caused duplicate windows. Closing via the
+compositor (for example `niri msg action close-window`) only hid the
+`FloatingWindow` proxy and emitted `closed()`; the old `qs` process stayed
+alive with an active watcher, so a later `Theme.qml` rewrite reloaded that
+process, created a visible `FloatingWindow` proxy and re-showed its hidden
+`QQuickWindow` alongside the new process's window. Separately, concurrent
+`Mod+S`/Waybar launches before the first window mapped each saw no window and
+started another `qs` process. Quitting on close removes the hidden orphan
+that could be resurrected; the inherited flock closes the launcher race
+without depending on `qs -n`, whose stale runtime records previously blocked
+relaunching. The kernel releases the flock automatically on exit or crash.
+**Rejected:** `qs -n` — leaves stale instance directories and blocks relaunch;
+hiding or closing extra windows after a reload — hides the symptom instead of
+fixing the lifecycle; disabling file watching or reload — loses hot reload
+and conflicts with transactional theme updates; a PID file or holding the
+lock only during launch — stale PIDs and a race before the first window maps;
+permanent lock cleanup — unnecessary because the lock fd closes with the
+process.
