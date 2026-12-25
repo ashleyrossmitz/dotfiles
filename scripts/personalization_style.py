@@ -87,7 +87,9 @@ STYLE_SPEC = (
     ("overlay_opacity", "overlayOpacity", "real", 0.55, 0.0, 0.9),
     ("accent_soft_opacity", "accentSoftOpacity", "real", 0.14, 0.0, 1.0),
     ("selection_tint", "selectionTint", "real", 0.0, 0.0, 0.5),
+    ("fuzzel_transparent", "fuzzelTransparent", "bool", False, None, None),
     ("hover_opacity", "hoverOpacity", "real", 0.045, 0.0, 1.0),
+    ("highlight_opacity", "highlightOpacity", "real", 0.0, 0.0, 0.5),
     ("bar_style", "barStyle", "string", "separated", None, None),
     ("bar_radius", "barRadius", "int", 0, 0, 40),
     ("bar_opacity", "barOpacity", "real", 1.0, 0.25, 1.0),
@@ -365,6 +367,26 @@ def css_shadow(style: dict, *, offset: float | None = None) -> str:
     )
 
 
+def css_highlight(style: dict) -> str:
+    if style["highlight_opacity"] <= 0:
+        return ""
+    return (
+        "inset 0 1px 0 rgba(255, 255, 255, "
+        f"{style['highlight_opacity']:.2f})"
+    )
+
+
+def css_box_shadow(style: dict, *, offset: float | None = None) -> str:
+    parts = []
+    highlight = css_highlight(style)
+    if highlight:
+        parts.append(highlight)
+    shadow = css_shadow(style, offset=offset)
+    if shadow != "none":
+        parts.append(shadow)
+    return ", ".join(parts) if parts else "none"
+
+
 def native_style_needed(style: dict) -> bool:
     return (
         style["radius"] > 0
@@ -378,6 +400,7 @@ def native_style_needed(style: dict) -> bool:
         or style["font_size_delta"] != 0
         or style["pill_controls"]
         or abs(style["hover_opacity"] - 0.045) > 1e-9
+        or style["highlight_opacity"] > 0
     )
 
 
@@ -416,10 +439,18 @@ def alacritty_style_body(style: dict) -> str:
 
 
 def fuzzel_alpha_values(style: dict) -> dict[str, float]:
+    transparent = style["fuzzel_transparent"]
+    if transparent:
+        selection = min(
+            1.0, max(0.82, style["surface_opacity"] + 0.20)
+        )
+    else:
+        selection = min(1.0, style["surface_opacity"] + 0.08)
+    border = (0.85 if transparent else 0.72) if style["blur"] else 1.0
     return {
-        "background": style["surface_opacity"],
-        "selection": min(1.0, style["surface_opacity"] + 0.08),
-        "border": 0.72 if style["blur"] else 1.0,
+        "background": 0.0 if transparent else style["surface_opacity"],
+        "selection": selection,
+        "border": border,
     }
 
 
@@ -658,7 +689,7 @@ def waybar_native_style_body(style: dict) -> str:
     border = style["border_width"]
     radius = style["radius"]
     radius_small = style["radius_small"]
-    shadow = css_shadow(style, offset=min(style["shadow_offset"], 6.0))
+    shadow = css_box_shadow(style, offset=min(style["shadow_offset"], 6.0))
     weight = "500" if style["pill_controls"] else "normal"
     font_px = font_size_px(14, style)
     active_background = "@pal_accent" if style["pill_controls"] else "@pal_bg"
@@ -741,7 +772,7 @@ def waybar_bar_style_body(style: dict) -> str:
             if style["blur"]
             else "@pal_border"
         )
-        shadow = css_shadow(style, offset=min(style["shadow_offset"], 6.0))
+        shadow = css_box_shadow(style, offset=min(style["shadow_offset"], 6.0))
         parts.append(
             "window#waybar {\n"
             f"\tbackground-color: {surface};\n"
@@ -817,7 +848,7 @@ def nwg_bar_style_body(style: dict) -> str:
         else "@bar_border"
     )
     hover = css_alpha("@bar_fg", style["hover_opacity"])
-    shadow = css_shadow(style, offset=min(style["shadow_offset"], 12.0))
+    shadow = css_box_shadow(style, offset=min(style["shadow_offset"], 12.0))
     duration = style["animation_ms"]
     return (
         "window,\nwindow.background {\n"
@@ -881,7 +912,7 @@ def gtklock_style_body(style: dict) -> str:
         if style["blur"]
         else "@lock_border"
     )
-    shadow = css_shadow(style, offset=min(style["shadow_offset"], 16.0))
+    shadow = css_box_shadow(style, offset=min(style["shadow_offset"], 16.0))
     duration = style["animation_ms"]
     font_sizes = ""
     if style["font_size_delta"] != 0:
@@ -985,7 +1016,7 @@ def calendar_style_body(style: dict) -> str:
         else "@cal_border"
     )
     subtle_border = css_alpha("@cal_border", 0.72)
-    shadow = css_shadow(style, offset=min(style["shadow_offset"], 12.0))
+    shadow = css_box_shadow(style, offset=min(style["shadow_offset"], 12.0))
     calendar_font = (
         f"  font-size: {font_size_pt(CALENDAR_BASE_FONT_SIZE, style)}pt;\n"
         if style["font_size_delta"] != 0
@@ -1046,6 +1077,22 @@ def niri_shadow_text(style: dict, palette: dict, indent: str) -> str:
     )
 
 
+def niri_background_effect_lines(
+    indent: str, *, xray: bool = True
+) -> list[str]:
+    # Xray samples only the wallpaper, which makes a transparent layer-shell
+    # panel look static. Layer surfaces overlap windows, so they disable it;
+    # windows keep niri's cheaper xray blur path (which matches tiled layouts).
+    lines = [
+        f"{indent}background-effect {{",
+        f"{indent}    blur true",
+    ]
+    if not xray:
+        lines.append(f"{indent}    xray false")
+    lines.append(f"{indent}}}")
+    return lines
+
+
 def niri_animations_body(style: dict) -> str:
     return (
         "    window-open {\n"
@@ -1089,13 +1136,7 @@ def niri_window_rules_body(style: dict, palette: dict) -> str:
             niri_shadow_text(style, palette, "    ").rstrip("\n").splitlines()
         )
     if style["blur"]:
-        lines.extend(
-            [
-                "    background-effect {",
-                "        blur true",
-                "    }",
-            ]
-        )
+        lines.extend(niri_background_effect_lines("    "))
     if style["radius_small"] > 0 or style["blur"]:
         lines.append("    popups {")
         if style["radius_small"] > 0:
@@ -1103,13 +1144,7 @@ def niri_window_rules_body(style: dict, palette: dict) -> str:
                 f"        geometry-corner-radius {style['radius_small']}"
             )
         if style["blur"]:
-            lines.extend(
-                [
-                    "        background-effect {",
-                    "            blur true",
-                    "        }",
-                ]
-            )
+            lines.extend(niri_background_effect_lines("        "))
         lines.append("    }")
     lines.append("}")
     return "\n".join(lines) + "\n"
@@ -1146,13 +1181,7 @@ def niri_layer_rule(
                 .splitlines()
             )
         if blur:
-            lines.extend(
-                [
-                    "    background-effect {",
-                    "        blur true",
-                    "    }",
-                ]
-            )
+            lines.extend(niri_background_effect_lines("    ", xray=False))
     if has_popups:
         lines.append("    popups {")
         if popups_radius > 0:
@@ -1161,11 +1190,7 @@ def niri_layer_rule(
             )
         if blur:
             lines.extend(
-                [
-                    "        background-effect {",
-                    "            blur true",
-                    "        }",
-                ]
+                niri_background_effect_lines("        ", xray=False)
             )
         lines.append("    }")
     lines.append("}")
@@ -1173,14 +1198,19 @@ def niri_layer_rule(
 
 
 def niri_layer_rules_body(style: dict, palette: dict) -> str:
+    unified_bar = style["bar_style"] == "unified"
+    waybar_radius = style["bar_radius"] if unified_bar else 0
+    waybar_surface = unified_bar and (
+        waybar_radius > 0 or style["shadow"] or style["blur"]
+    )
     rules = [
         niri_layer_rule(
             style,
             palette,
             "^waybar$",
-            0,
+            waybar_radius,
             popups_radius=style["radius_small"],
-            popups_only=True,
+            popups_only=not waybar_surface,
         ),
         niri_layer_rule(
             style,

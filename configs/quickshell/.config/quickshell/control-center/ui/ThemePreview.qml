@@ -39,6 +39,8 @@ Rectangle {
         ? root.style.pillControls : Theme.pillControls
     readonly property int previewFontSizeDelta: root.style.fontSizeDelta !== undefined
         ? root.style.fontSizeDelta : Theme.fontSizeDelta
+    readonly property real previewHighlightOpacity: root.style.highlightOpacity !== undefined
+        ? root.style.highlightOpacity : Theme.highlightOpacity
 
     function withAlpha(color, alpha) {
         return Qt.rgba(color.r, color.g, color.b, alpha);
@@ -51,6 +53,19 @@ Rectangle {
     border.width: Math.max(1, root.previewCardBorder)
     border.color: root.active ? root.paletteAccent : root.paletteBorder
     clip: true
+
+    Rectangle {
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.topMargin: 1
+        anchors.leftMargin: Math.max(1, root.previewWindowRadius)
+        anchors.rightMargin: Math.max(1, root.previewWindowRadius)
+        height: 1
+        color: Qt.rgba(1, 1, 1, root.previewHighlightOpacity)
+        visible: root.previewHighlightOpacity > 0
+        z: 2
+    }
 
     Rectangle {
         id: topBar
@@ -197,6 +212,18 @@ Rectangle {
             color: root.withAlpha(root.paletteBgCard, root.previewSurfaceOpacity)
             border.width: root.previewCardBorder
             border.color: root.paletteBorder
+
+            Rectangle {
+                anchors.top: parent.top
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.topMargin: 1
+                anchors.leftMargin: Math.max(1, root.previewCardRadius)
+                anchors.rightMargin: Math.max(1, root.previewCardRadius)
+                height: 1
+                color: Qt.rgba(1, 1, 1, root.previewHighlightOpacity)
+                visible: root.previewHighlightOpacity > 0
+            }
 
             Row {
                 anchors.left: parent.left

@@ -62,6 +62,11 @@ ColumnLayout {
             border.width: Theme.cardBorderWidth
             border.color: Theme.border
 
+            GlassHighlight {
+                cornerRadius: card.radius
+                z: 2
+            }
+
             ColumnLayout {
                 id: body
 

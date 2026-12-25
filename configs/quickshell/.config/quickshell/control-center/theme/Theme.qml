@@ -26,7 +26,9 @@ Singleton {
     property real overlayOpacity: 0.55
     property real accentSoftOpacity: 0.14
     property real selectionTint: 0.0
+    property bool fuzzelTransparent: false
     property real hoverOpacity: 0.045
+    property real highlightOpacity: 0.0
     property string barStyle: "separated"
     property int barRadius: 0
     property real barOpacity: 1.0
@@ -67,6 +69,7 @@ Singleton {
     readonly property color accentSoft: Qt.rgba(accent.r, accent.g, accent.b, accentSoftOpacity)
     readonly property color accentText: pillControls ? fg : bg
     readonly property color hover: Qt.rgba(1, 1, 1, hoverOpacity)
+    readonly property color highlight: Qt.rgba(1, 1, 1, highlightOpacity)
     readonly property color overlay: Qt.rgba(0, 0, 0, overlayOpacity)
     readonly property color shadowColor: Qt.rgba(0, 0, 0, shadowOpacity)
     readonly property color windowSurface: Qt.rgba(bg.r, bg.g, bg.b, windowOpacity)

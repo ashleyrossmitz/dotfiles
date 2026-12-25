@@ -136,6 +136,17 @@ Updated: 2026-12-25
   Personalization Mac↔Ash and reset (one PID/window ID, section preserved,
   single lock holder), compositor close, immediate/concurrent/workspace
   launches, clean Ash restore and all checks.
+- [x] 2026-12-25: Mac P1-4 frosted glass, Fuzzel transparency and radius
+  hierarchy: added validated style tokens `fuzzel_transparent` (default
+  false, Mac true) and `highlight_opacity` (default 0, Mac 0.08); Mac
+  strengthens translucency and shadows and sets `window_radius = 18` above
+  card `radius = 12`; Fuzzel renders `background=1c1c1e00`,
+  `selection=184f88db`, `border=48484ad9`; subtle top highlights render in
+  CSS and via `GlassHighlight.qml`/`ThemePreview.qml`; unified Waybar gets a
+  niri layer rule and layer blur uses `xray false` so Fuzzel shows the live
+  window underneath. Verified static checks, GTK CSS parsing, isolated
+  rollback/corrupt-alpha rejection, live Mac/Ash screenshots and byte-identical
+  Ash baseline restore.
 
 ## In progress
 
@@ -154,17 +165,18 @@ Updated: 2026-12-25
 
 Refreshed 2026-12-24 from the user's Obsidian notes. Detailed requirements
 and acceptance live in `.ai/MAC_THEME_PLAN.md` and `.ai/ASHOS_PLAN.md`.
-A0-1 was completed on 2026-12-25; the next task after evaluation is P1-4.
-The urgent bug came first; Mac visual foundations and P1 features follow,
-then cross-theme P1 features, P2 refinements/animations/cleanup and optional
-P3 experiments. Every task must keep its own performance budget and
-validation/rollback guarantees.
+A0-1 and Mac P1-4 were completed on 2026-12-25; the next task after
+evaluation is P1-5. The urgent bug came first; Mac visual foundations and P1
+features follow, then cross-theme P1 features, P2
+refinements/animations/cleanup and optional P3 experiments. Every task must
+keep its own performance budget and validation/rollback guarantees.
 
 1. **A0-1** Fix multiple Control Center windows opening on theme switch —
    done 2026-12-25.
 2. **P1-4** Mac frosted glass, Fuzzel full transparency and radius hierarchy —
-   next after A0-1 evaluation.
-3. **P1-5** Mac numbered and balanced workspaces.
+   done 2026-12-25.
+3. **P1-5** Mac numbered and balanced workspaces — next after P1-4
+   evaluation.
 4. **P1-6** Mac Waybar power button and power menu.
 5. **P1-7** Mac notifications presentation polish.
 6. **P1-8** Mac calendar alignment and theme styling.

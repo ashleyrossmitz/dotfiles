@@ -222,7 +222,9 @@ Singleton {
         if (style.overlayOpacity !== undefined) Theme.overlayOpacity = style.overlayOpacity;
         if (style.accentSoftOpacity !== undefined) Theme.accentSoftOpacity = style.accentSoftOpacity;
         if (style.selectionTint !== undefined) Theme.selectionTint = style.selectionTint;
+        if (style.fuzzelTransparent !== undefined) Theme.fuzzelTransparent = style.fuzzelTransparent;
         if (style.hoverOpacity !== undefined) Theme.hoverOpacity = style.hoverOpacity;
+        if (style.highlightOpacity !== undefined) Theme.highlightOpacity = style.highlightOpacity;
         if (style.barStyle !== undefined) Theme.barStyle = style.barStyle;
         if (style.barRadius !== undefined) Theme.barRadius = style.barRadius;
         if (style.barOpacity !== undefined) Theme.barOpacity = style.barOpacity;

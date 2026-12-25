@@ -983,3 +983,43 @@ and conflicts with transactional theme updates; a PID file or holding the
 lock only during launch — stale PIDs and a race before the first window maps;
 permanent lock cleanup — unnecessary because the lock fd closes with the
 process.
+
+## 2026-12-25 — Frosted Mac glass, transparent Fuzzel and radius hierarchy
+
+**Decision:** add two validated style tokens: `fuzzel_transparent` (bool,
+default false, Mac true) and `highlight_opacity` (real 0..0.5, default 0,
+Mac 0.08). Mac's style becomes `window_radius = 18` with card `radius = 12`
+and `radius_small = 7`, stronger translucency (`surface_opacity = 0.66`,
+`window_opacity = 0.72`, `terminal_opacity = 0.82`, `overlay_opacity = 0.32`,
+`bar_opacity = 0.62`) and shadows (`shadow_blur = 32.0`,
+`shadow_opacity = 0.4`, `shadow_offset = 8.0`). When `fuzzel_transparent` is
+true, Fuzzel renders background alpha `0.0`, selection alpha
+`min(1.0, max(0.82, surface_opacity + 0.20))` (Mac `db`/0.86) and border
+alpha `0.85` with blur (Mac `d9`) or `1.0` without; otherwise the previous
+alphas stay unchanged. `highlight_opacity` prepends `inset 0 1px 0 rgba(255,
+255, 255, alpha)` to Waybar/nwg-bar/gtklock/calendar CSS box-shadows and
+drives the new `GlassHighlight.qml` on the Control Center window, cards and
+wallpaper picker; `ThemePreview` draws the same top line from the previewed
+token. Unified Waybar layer rules now carry `bar_radius`, shadow and blur,
+and layer-rule `background-effect` blocks emit `xray false` while window
+rules keep niri's default xray blur.
+**Why:** stronger translucency and a larger outer radius against inner cards
+give the Mac shell visible depth without changing Ash's defaults. A fully
+transparent Fuzzel background would make selection and border hard to read at
+old alphas, so transparent mode raises their alpha independently. In niri,
+xray blur is enabled by default with any background effect and samples only
+the wallpaper; with Fuzzel transparent that looked like a static panel
+instead of the live window underneath. Setting `xray false` on layer surfaces
+blurs the actual content below (verified over Alacritty and wallpaper) while
+windows can keep the cheaper wallpaper-only xray path. A CSS inset shadow
+plus a small QML component avoids duplicating highlight geometry per theme
+and renders nothing at the Ash default.
+**Rejected:** hard-coding Fuzzel alpha 0 only in the Mac config without a
+token — breaks palette/style transactions and other presets; making all
+Fuzzel alphas opaque — hides the frosted effect and changes Ash; lowering
+`radius` to keep the old 10/12 relation — shrinks cards instead of honoring
+the macOS outer radius hierarchy; leaving xray enabled for layer blur — the
+blur samples the wallpaper only and Fuzzel still looked static; adding
+highlight rectangles to every page instead of a reusable component — creates
+QML drift; putting a fixed white overlay in Theme colors — would affect Ash
+unless gated by a token.

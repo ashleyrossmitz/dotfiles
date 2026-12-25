@@ -2,6 +2,59 @@
 
 New entries on top. Each entry: goal, done, unfinished, next step.
 
+## 2026-12-25 — Mac P1-4: frosted glass, Fuzzel transparency and radius hierarchy
+
+**Goal:** make Mac surfaces more frosted/translucent with subtle highlights
+and a clear outer/inner radius hierarchy, make Fuzzel's background fully
+transparent so the live window underneath shows through, keep text,
+selection and border readable, and keep Ash byte-identical; verify and stop
+for evaluation.
+
+**Done:**
+- Added validated style tokens `fuzzel_transparent` (bool, default false, Mac
+  true) and `highlight_opacity` (real 0..0.5, default 0, Mac 0.08) to
+  `scripts/personalization_style.py`, `Theme.qml`, state payload and
+  `PersonalizationService`.
+- Mac `[style]`: `window_radius = 18` (larger than card `radius = 12`,
+  `radius_small = 7`), `surface_opacity = 0.66`, `window_opacity = 0.72`,
+  `terminal_opacity = 0.82`, `overlay_opacity = 0.32`, `bar_opacity = 0.62`,
+  `shadow_blur = 32.0`, `shadow_opacity = 0.4`, `shadow_offset = 8.0`.
+- Fuzzel transparent mode: background alpha `0.0`; selection alpha
+  `min(1.0, max(0.82, surface_opacity + 0.20))`; border `0.85` when blur is
+  enabled (else `1.0`). Non-transparent keeps `surface_opacity`, selection
+  `min(1.0, surface_opacity + 0.08)` and border `0.72` with blur. Mac renders
+  `background=1c1c1e00`, `selection=184f88db`, `border=48484ad9`; validation
+  checks both mode alpha sets.
+- Subtle highlight helpers `css_highlight`/`css_box_shadow` prepend `inset 0
+  1px 0 rgba(255, 255, 255, alpha)` to Waybar/nwg-bar/gtklock/calendar
+  shadows; new `ui/GlassHighlight.qml` (1 px top line inset by the radius) is
+  used on the Control Center window, `SettingsCard`, `WallpaperPicker`, and
+  `ThemePreview` mirrors it for windows/cards. At `highlight_opacity = 0`
+  Ash emits `none`/no highlight.
+- Niri layer rules: unified Waybar gets a surface rule with `bar_radius` 12,
+  shadow and blur instead of popups-only; all layer-rule blur blocks emit
+  `background-effect { blur true; xray false }` so blur samples the live
+  content below layer surfaces. Window rules keep niri's xray blur path.
+- Updated README, PALETTE.md and `.ai/` memory. Verified `py_compile`,
+  `./scripts/personalization validate` (`OK: 2 palettes, 2 themes`),
+  `./scripts/palette-check`, `./scripts/check`, `niri validate`,
+  `fuzzel --check-config`, `git diff --check`, GTK3 CSS parse for
+  Waybar/nwg-bar/gtklock/calendar; isolated style transaction/rollback with
+  corrupt Fuzzel alpha rejection and byte-identical restore; live Mac apply
+  with new tokens in state/`Theme.qml`/payload, screenshots of Control Center
+  glass/cards, Fuzzel over Alacritty and over blurred wallpaper (text,
+  selection and border readable), and Mac→Ash reset with generated configs
+  matching HEAD, Ash Control Center unchanged and no runtime errors. Live
+  state restored to Ash with no leftover Control Center or Fuzzel processes.
+
+**Unfinished / notes:**
+- Live visual checks remain limited to the single `Virtual-1` VM output and
+  Adwaita cursor; QML is outside CI; no packages installed and no `sudo`.
+- Awaiting explicit user evaluation of P1-4 before P1-5.
+
+**Next:** wait for evaluation, then advance to P1-5 (Mac numbered and balanced
+workspaces) per `.ai/ROADMAP.md`.
+
 ## 2026-12-25 — A0-1: fix multiple Control Center windows on theme switch
 
 **Goal:** fix the urgent duplicate-Control-Center bug at the root while

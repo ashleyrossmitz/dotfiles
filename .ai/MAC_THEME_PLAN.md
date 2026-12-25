@@ -1,6 +1,6 @@
 # MacOS theme improvement plan
 
-Updated: 2026-12-24
+Updated: 2026-12-25
 Source: user's Obsidian notes about fixing and extending the MacOS theme and
 the local `macOS_reference.jpg` reference screenshot (macOS desktop with a
 unified translucent menu bar, frosted rounded window chrome and a translucent
@@ -168,7 +168,7 @@ broad visual redesign comes before optional new surfaces.
 - [x] P1-1 Waybar token foundation
 - [x] P1-2 Unified Mac top bar
 - [x] P1-3 Official macOS palette
-- [ ] P1-4 Frosted glass, Fuzzel transparency and radius hierarchy
+- [x] P1-4 Frosted glass, Fuzzel transparency and radius hierarchy
 - [ ] P1-5 Mac numbered workspaces
 - [ ] P1-6 Mac Waybar power menu
 - [ ] P1-7 Mac notifications polish
@@ -186,6 +186,35 @@ broad visual redesign comes before optional new surfaces.
 
 ### Work log
 
+- 2026-12-25: P1-4 done — added validated style tokens
+  `fuzzel_transparent` (bool, default false, Mac true) and
+  `highlight_opacity` (real 0..0.5, default 0, Mac 0.08) across the manifest
+  schema, `Theme.qml`, state payload and `PersonalizationService`. Mac now
+  uses stronger translucency, shadows and a clear radius hierarchy:
+  `window_radius = 18` above card `radius = 12` (`radius_small = 7`),
+  `surface_opacity = 0.66`, `window_opacity = 0.72`,
+  `terminal_opacity = 0.82`, `overlay_opacity = 0.32`, `bar_opacity = 0.62`,
+  `shadow_blur = 32.0`, `shadow_opacity = 0.4` and `shadow_offset = 8.0`.
+  Fuzzel transparent mode sets background alpha to `0.0`, raises selection
+  alpha to `min(1.0, max(0.82, surface_opacity + 0.20))` and border alpha to
+  `0.85` when blur is enabled; Mac renders `background=1c1c1e00`,
+  `selection=184f88db`, `border=48484ad9`, and validation checks both
+  transparent and non-transparent alpha rules. Subtle 1 px top highlights
+  use `css_highlight`/`css_box_shadow` (prepended `inset 0 1px 0
+  rgba(255, 255, 255, 0.08)`) in Waybar/nwg-bar/gtklock/calendar CSS, the new
+  `ui/GlassHighlight.qml` on the Control Center window/cards/wallpaper picker
+  and `ThemePreview.qml`; Ash at defaults emits no highlight. Unified Waybar
+  gets its own niri layer rule (radius 12, shadow, blur) instead of
+  popups-only, and all layer-rule `background-effect` blocks emit
+  `blur true` + `xray false` so Fuzzel's transparent surface blurs the live
+  window underneath instead of only the wallpaper (window rules keep niri's
+  xray path). Updated README, PALETTE.md and `.ai/` memory. Verified static
+  checks, GTK3 CSS parsing, isolated style apply/rollback with corrupt-alpha
+  rejection and byte-identical restore, live Mac apply/screenshots (Control
+  Center glass/cards, Fuzzel over Alacritty and over blurred wallpaper with
+  readable text/selection/border), live Mac→Ash reset with generated configs
+  matching HEAD byte-for-byte and no runtime errors; awaiting evaluation
+  before P1-5.
 - 2026-12-24: plan refreshed from the user's additional Mac note (captured
   2026-12-23): added P1-4 Fuzzel full transparency, P1-5 numbered workspaces,
   P1-6 power menu, P1-7 notifications polish, P1-8 calendar alignment/theme,

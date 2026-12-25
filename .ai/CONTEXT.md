@@ -235,19 +235,19 @@ separately for a quick color check.
   optional `fit` and optional `[style]` (radii,
   border widths, shadow, blur, surface/window/terminal/overlay opacity,
   spacing, animations, title size, pill controls, monochrome icons,
-  notification geometry, calendar padding, Fuzzel selection tint, Waybar
-  composition). Ash omits
-  `[style]` and uses
-  defaults that reproduce the original square opaque look; Mac sets rounded
-  corners, translucent layers, soft shadows, blur, pill controls,
-  monochrome icons and a unified top bar, with Inter for interface and
-  JetBrainsMono Nerd Font Mono for terminal/editor text, with the Apple
-  dark-mode system palette on `mac-wallpaper.jpeg`; `mac-graphite.png` stays
-  as an alternative. Style
+  notification geometry, calendar padding, Fuzzel selection tint and
+  transparency, glass highlight opacity, Waybar composition). Ash omits
+  `[style]` and uses defaults that reproduce the original square opaque look;
+  Mac sets rounded corners with outer `window_radius = 18` above card
+  `radius = 12`, strongly translucent layers (`surface_opacity = 0.66`,
+  `window_opacity = 0.72`, `terminal_opacity = 0.82`, `bar_opacity = 0.62`),
+  soft shadows, blur, subtle top highlights, pill controls, monochrome icons
+  and a unified top bar, with Inter for interface and JetBrainsMono Nerd Font
+  Mono for terminal/editor text, with the Apple dark-mode system palette on
+  `mac-wallpaper.jpeg`; `mac-graphite.png` stays as an alternative. Style
   tokens and palette colors are rendered into marker blocks in niri,
-  Alacritty, Fuzzel,
-  mako, Waybar/nwg-bar/gtklock CSS, the Waybar calendar, `Theme.qml` and the
-  generated Waybar `layout.jsonc`.
+  Alacritty, Fuzzel, mako, Waybar/nwg-bar/gtklock CSS, the Waybar calendar,
+  `Theme.qml` and the generated Waybar `layout.jsonc`.
   Palette, font and style writes are transactional, validated by
   `scripts/palette-check`/`fc-list`/style validation, and roll back all files
   on failure. Palette validation also enforces WCAG contrast rules
@@ -289,10 +289,33 @@ separately for a quick color check.
   `selectionTint` from `Theme.qml` and checks the blend, and style validation
   rejects stale RGB/alpha. Applying a palette re-renders the style, so the
   tint survives palette changes. At 0 the color is `bg-alt`, keeping Ash
-  byte-identical; Mac renders `selection=184f88e5` (`fg` 8.36:1, `match`
-  4.86:1). Fuzzel's `[border]` block carries `width`, `radius` and
-  `selection-radius` (from `radius_small`); `selection-radius` must not be
-  placed in `[main]` because Fuzzel rejects it there.
+  byte-identical; Mac renders `selection=184f88db` (`fg` 8.36:1, `match`
+  4.86:1; alpha `db`/0.86 from the transparent-mode formula below). Fuzzel's
+  `[border]` block carries `width`, `radius` and `selection-radius` (from
+  `radius_small`); `selection-radius` must not be placed in `[main]` because
+  Fuzzel rejects it there.
+- Fuzzel transparency and radius hierarchy: style token `fuzzel_transparent`
+  (`fuzzelTransparent`, bool, default false, Mac true) zeroes Fuzzel's
+  background alpha (`background=1c1c1e00` on Mac), raises selection alpha to
+  `min(1.0, max(0.82, surface_opacity + 0.20))` and border alpha to `0.85`
+  when blur is enabled (`selection=184f88db`, `border=48484ad9` on Mac);
+  non-transparent mode keeps `surface_opacity`, selection
+  `min(1.0, surface_opacity + 0.08)` and border `0.72`. Style validation
+  checks both alpha sets. Niri layer rules emit `background-effect { blur
+  true; xray false }` so blur samples the actual window/content below layer
+  surfaces (Fuzzel over Alacritty) instead of only the wallpaper; window
+  rules keep niri's xray blur. Mac sets `window_radius = 18` larger than card
+  `radius = 12` and `radius_small = 7`, plus `shadow_blur = 32.0`,
+  `shadow_opacity = 0.4`, `shadow_offset = 8.0` and `highlight_opacity = 0.08`
+  (see below); Ash keeps radius 0 and no shadow/blur.
+- Glass highlights: style token `highlight_opacity` (`highlightOpacity`, real
+  0..0.5, default 0, Mac 0.08) exposes `Theme.highlight` and drives
+  `css_highlight`/`css_box_shadow` (`inset 0 1px 0 rgba(255, 255, 255,
+  alpha)` prepended to Waybar/nwg-bar/gtklock/calendar box-shadows) and the
+  reusable `ui/GlassHighlight.qml` top line on the Control Center window,
+  settings cards and wallpaper picker; `ThemePreview` mirrors the top line
+  for previewed windows/cards. At 0 Ash emits `box-shadow: none`/no QML
+  highlight and stays byte-identical.
 - Niri focus ring: rendered from `border_width` with a minimum of 2 px when
   enabled (`border_width = 0` stays 0). The overview scales windows by about
   0.5, and a 1 px ring loses its top and left edges there; the Mac theme keeps
@@ -316,9 +339,11 @@ separately for a quick color check.
   clock centre and tray/volume/network/Control Center right. A non-zero
   `bar_margin` adds `"margin": "<n> <n> 0 <n>"` at the start of the generated
   layout, floating the bar from the top/left/right edges. Mac opts into
-  unified mode (`bar_style = "unified"`, radius 12, opacity 0.76, padding 8,
+  unified mode (`bar_style = "unified"`, radius 12, opacity 0.62, padding 8,
   margin 16 matching niri's default window gaps, spacing 8, transparent
-  modules); Ash defaults reproduce its separated modules byte-identically
+  modules); unified Waybar also gets a niri layer rule with radius 12,
+  shadow and non-xray blur. Ash defaults reproduce its separated modules
+  byte-identically
   with an empty marker block, separated layout and no margin. Style
   validation rejects a stale layout and rejects invalid enum values;
   rollback restores it with the other style files. String tokens are
@@ -326,11 +351,12 @@ separately for a quick color check.
 - The Control Center theme takes colors from `palette.toml` and style tokens
   from `Theme.qml` (checked by `palette-check` and style validation); the
   default font is Departure Mono. `Theme` color properties, `fontFamily` and
-  the 39 style tokens are writable so `PersonalizationService` updates the UI
+  the 42 style tokens are writable so `PersonalizationService` updates the UI
   immediately from action results; derived surfaces, `accentSoft`, `hover`,
-  `overlay` and `accentText` adapt controls. `shell.qml` uses a transparent
-  `FloatingWindow` with a rounded surface backdrop, rounded mask/blur region
-  and border overlay; the sidebar has matching left corner radii. Ash
+  `highlight`, `overlay` and `accentText` adapt controls. `shell.qml` uses a
+  transparent `FloatingWindow` with a rounded surface backdrop, rounded
+  mask/blur region, border overlay and `GlassHighlight` top line; the sidebar
+  has matching left corner radii. Ash
   defaults (`windowRadius` 0, opaque surfaces, no shadow/blur, square
   geometry) reproduce the original look; Mac enables rounded
   translucent chrome. `PersonalizationService` pauses Quickshell file watching
@@ -365,6 +391,19 @@ separately for a quick color check.
   relaunch, concurrent cold launches, concurrent launches during reload,
   stale-runtime-after-SIGKILL and workspace switch each ended with exactly one
   window/process; Ash files restored cleanly and all checks passed.
+- Mac P1-4 verified on 2026-12-25: style schema/`Theme.qml`/payload carried
+  `fuzzel_transparent` and `highlight_opacity`; live Mac screenshots showed
+  the 18 px outer window/12 px cards with top highlights, translucent glass
+  and underlying Alacritty, Fuzzel over Alacritty and over blurred wallpaper
+  with readable text/selection/border (`background=1c1c1e00`,
+  `selection=184f88db`, `border=48484ad9`), and the unified bar layer rule
+  with `xray false` on layer blur; isolated apply/rollback restored files
+  byte-identically and rejected a corrupt Fuzzel alpha; Mac→Ash reset matched
+  HEAD generated configs byte-for-byte with Ash screenshots unchanged and no
+  runtime errors. Static checks passed (`py_compile`, `personalization
+  validate` = `OK: 2 palettes, 2 themes`, `palette-check`, `scripts/check`,
+  `niri validate`, `fuzzel --check-config`, `git diff --check`, GTK3 CSS
+  parse).
 - Mac theme and style system verified live on 2026-12-20: applied `theme mac`
   from Ash (rounded translucent Control Center and sidebar, Inter, Mac
   palette/wallpaper, pill Waybar modules, rounded niri window rule/mako/fuzzel,

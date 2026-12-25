@@ -119,6 +119,11 @@ Item {
             border.width: Theme.cardBorderWidth
             border.color: Theme.border
 
+            GlassHighlight {
+                cornerRadius: panel.radius
+                z: 2
+            }
+
             MouseArea {
                 anchors.fill: parent
             }

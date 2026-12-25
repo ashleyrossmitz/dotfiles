@@ -305,14 +305,32 @@ earlier was fixed separately (see below).
 Fuzzel's selected row used palette `bg-alt` (`#242426`) at 90% alpha over the
 frosted panel, only ~1.1:1 against the Mac background and nearly invisible.
 Style token `selection_tint` (`selectionTint`, real 0..0.5, default 0, Mac
-0.45) now blends palette `bg-alt` toward `accent`; Mac selects rows with
-`#455f87e5` (~2.6:1 against `bg`; `fg` ~5.9:1 and selection `match` ~3.5:1 on
-the 20.7 px launcher text). `apply_style` writes color and alpha inside the
+0.45) now blends palette `bg-alt` toward `accent`; with the P1-3 palette and
+P1-4 transparent-mode alpha, Mac selects rows with `#184f88db` (RGB
+`#184f88` at alpha `db`/0.86; `fg` ~8.4:1 and selection `match` ~4.9:1 on the
+20.7 px launcher text). `apply_style` writes color and alpha inside the
 shared transaction, palette applies re-render and preserve the tint, and
-`palette-check` plus style validation verify the derived color. Ash at 0 keeps
-`2a1d33ff` byte-identically. Verified with isolated tests, transactional
-rollback and a live Fuzzel screenshot (mouse hover and keyboard selection use
-the same Fuzzel `selection` style).
+`palette-check` plus style validation verify the derived color. Ash at 0
+keeps `2a1d33ff` byte-identically. Verified with isolated tests,
+transactional rollback and a live Fuzzel screenshot (mouse hover and
+keyboard selection use the same Fuzzel `selection` style). P1-4 raised the
+transparent-mode selection and border alpha while keeping the same blended
+RGB (see below).
+
+### [resolved] Mac Fuzzel background looked static and opaque
+
+The Mac theme used a translucent-surface alpha on Fuzzel's background and
+niri's layer blur was xray-enabled by default (any background effect enables
+xray), so a fully transparent launcher would only show blurred wallpaper
+instead of the window underneath. P1-4 adds `fuzzel_transparent` (Mac true),
+making the background alpha `00`, keeping selection `184f88db` and border
+`48484ad9` readable, and emits `xray false` in layer-rule `background-effect`
+blocks for Waybar/Fuzzel/notifications/gtk-layer-shell so the compositor
+blurs the live content below (windows keep xray). Verified live: Fuzzel over
+Alacritty shows the blurred terminal text underneath and over an empty
+workspace shows the live blurred wallpaper; text, selection and border stay
+readable. `fuzzel --check-config` and style validation (including a
+corrupt-alpha rollback test) pass; Ash reset stays byte-identical.
 
 ### [resolved] Niri overview focus ring was missing top and left edges
 
@@ -383,12 +401,16 @@ the rewritten configs, commit or stash them first.
 
 The Mac theme's rounded window clipping, blur and diffuse shadows are rendered
 by niri window/layer rules generated from style markers; the Control Center's
-transparent window, rounded backdrop, mask/blur region, translucent sidebar
-and `WallpaperPicker` scrim are QML. Verified live under niri 26.04 on the
-single VM output `Virtual-1` with the Adwaita cursor; the blur behind
-translucent windows and layer surfaces depends on niri's background-effect
-support. Without those compositor effects, surfaces still use the translucent
-theme colors and rounded shapes but lack backdrop blur.
+transparent window, rounded backdrop, mask/blur region, `GlassHighlight` top
+line, translucent sidebar and `WallpaperPicker` scrim are QML. Verified live
+under niri 26.04 on the single VM output `Virtual-1` with the Adwaita cursor;
+the blur behind translucent windows and layer surfaces depends on niri's
+background-effect support. Without those compositor effects, surfaces still
+use the translucent theme colors and rounded shapes but lack backdrop blur.
+Layer surfaces disable xray so their blur samples the live content below
+(needed for transparent Fuzzel); windows keep niri's cheaper wallpaper-only
+xray path. Non-xray layer blur is experimental in niri and recomputes when
+the content below changes, so watch idle/GPU cost on low-end hardware.
 **Action:** re-check visuals on real hardware with several outputs and
 additional cursor themes; keep style defaults equal to Ash when editing tokens
 so the reset look stays exact.
@@ -418,9 +440,9 @@ functional gaps: the unified bar's workspaces still use dot glyphs instead of
 balanced numbers; notifications and calendar need alignment/theme fixes; the
 unified bar lacks a power button/menu; clicking the gear opens the full Control
 Center instead of a compact quick-settings popover with a separate full
-Control Center action; volume is not macOS-like; and Fuzzel's background looks
-static/opaque instead of showing the window underneath.
-**Action:** tracked as P1-4 through P1-8, P2-3 and P2-4 in
+Control Center action; and volume is not macOS-like. Fuzzel's static/opaque
+background was resolved by P1-4 (see above).
+**Action:** tracked as P1-5 through P1-8, P2-3 and P2-4 in
 `.ai/MAC_THEME_PLAN.md`; update this entry as each item is resolved.
 
 ## Intentional oddities

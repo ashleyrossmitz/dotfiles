@@ -1,6 +1,6 @@
 # Architecture
 
-Updated: 2026-12-23
+Updated: 2026-12-25
 
 ## Layers
 
@@ -105,10 +105,11 @@ opacity, spacing, animation timing, pill controls, monochrome icons,
 notification geometry, calendar padding, Waybar composition (enum
 `bar_style`, `bar_radius`, `bar_opacity`, `bar_padding`, `bar_margin`,
 `module_spacing`, `module_background`), a `font_size_delta` UI size increase
-(default 0; Mac 2)
-and a `selection_tint` Fuzzel highlight blend (default 0; Mac 0.45, maximum
-0.5); Ash omits `[style]` and uses the defaults that reproduce its original
-square, opaque geometry and separated modules. `font` selects interface text
+(default 0; Mac 2), a `selection_tint` Fuzzel highlight blend (default 0; Mac
+0.45, maximum 0.5), a `fuzzel_transparent` switch (default false; Mac true)
+and a `highlight_opacity` top-highlight token (default 0; Mac 0.08); Ash
+omits `[style]` and uses the defaults that reproduce its original square,
+opaque geometry and separated modules. `font` selects interface text
 and `mono_font` selects the monospace family for Alacritty, VSCodium
 editor/terminal/debug/notebook fields and Fontconfig `Mono`/`monospace`
 patterns; when they differ, VSCodium also receives
@@ -122,13 +123,16 @@ Fuzzel/mako/VSCodium UI font sizes
 Pango/GTK sizes converted from px to pt), derives Fuzzel's selection color
 by blending palette `bg-alt` toward `accent` with `selection_tint`, renders
 Fuzzel's `[border]` block with `width`, `radius` and `selection-radius`
-(`radius_small`), raises an enabled 1 px niri focus ring to 2 px so the
-overview does not drop its top/left edges, and validates the resulting files
-including the layout file. In unified mode the bar pads its inner box,
-because CSS padding on `window#waybar` does not grow Waybar's layer surface,
-sets module horizontal padding to half `bar_padding`, and emits Waybar's
-outer `margin` from `bar_margin` so the bar aligns with the niri window gaps.
-Imported
+(`radius_small`), applies `fuzzel_transparent` alpha rules (background 0
+with raised selection/border alpha) and `highlight_opacity` top highlights
+in CSS and QML, raises an enabled 1 px niri focus ring to 2 px so the
+overview does not drop its top/left edges, adds `background-effect` blocks
+with `xray false` on layer surfaces so blur samples the content below them,
+and validates the resulting files including the layout file. In unified mode
+the bar pads its inner box, because CSS padding on `window#waybar` does not
+grow Waybar's layer surface, sets module horizontal padding to half
+`bar_padding`, and emits Waybar's outer `margin` from `bar_margin` so the bar
+aligns with the niri window gaps. Imported
 wallpapers are copied to `~/.local/share/ash/wallpapers/`; cursor previews
 are rendered to `~/.cache/ash/cursors/`.
 
@@ -224,11 +228,12 @@ backend directly; it only calls service methods. The *System*, *Sound*,
 sections show `PlaceholderPage`. `shell.qml` uses a transparent
 `FloatingWindow` over a rounded `Theme.windowSurface` backdrop, with a
 per-corner-rounded sidebar, an input mask and blur region when the active
-style enables them, and a thin border overlay; Ash's defaults make this
-visually identical to the original square opaque window. Style-aware
-components cover cards, buttons, toggles, inputs, navigation, modals and
-previews, so the Mac theme's rounded translucent surfaces, pill controls and
-monochrome icons apply across all pages.
+style enables them, a thin border overlay and a `GlassHighlight` top line;
+Ash's defaults make this visually identical to the original square opaque
+window. Style-aware components cover cards, buttons, toggles, inputs,
+navigation, modals and previews, so the Mac theme's rounded translucent
+surfaces, top highlights, pill controls and monochrome icons apply across
+all pages.
 
 ### Waybar calendar
 
@@ -349,9 +354,10 @@ dependencies and uses no secrets. Runtime checks (`niri validate`,
 - `control-center/theme/` — colors from `palette.toml` and shared sizes;
   `Theme.qml` holds the active palette values, font family and writable
   style tokens (radii, borders, opacity, blur, shadows, spacing, animation,
-  title size, UI font-size delta, selection tint, Waybar composition tokens,
-  pill controls, monochrome icons) and derives
-  surfaces, `accentSoft`, `hover`, `overlay`, `shadowColor` and `accentText`.
+  title size, UI font-size delta, selection tint, Fuzzel transparency,
+  highlight opacity, Waybar composition tokens, pill controls, monochrome
+  icons) and derives surfaces, `accentSoft`, `hover`, `highlight`, `overlay`,
+  `shadowColor` and `accentText`.
   `Theme.fontSize(base)` adds the active `fontSizeDelta` to Control Center
   text; fixed text containers and buttons grow with the delta, and
   `ThemePreview` applies the previewed theme's delta to its miniature label.
@@ -466,19 +472,24 @@ dependencies and uses no secrets. Runtime checks (`niri validate`,
   `font`, `wallpaper`, `cursor`, `cursor_size`, optional `fit` and optional
   `[style]`. Style keys cover radii, border widths, shadows, blur, opacity,
   spacing, animations, title size, UI font-size delta, selection tint,
-  Waybar composition tokens (`bar_style` enum `separated`/`unified`,
-  `bar_radius`, `bar_opacity`, `bar_padding`, `bar_margin`, `module_spacing`,
-  `module_background`), pill controls, monochrome icons, notification
-  geometry and calendar padding; Ash omits `[style]` so the defaults
-  reproduce the original Ash look and separated modules. Marker
-  blocks (`BEGIN/END theme-style`) in native configs are rendered from these
-  tokens and the active palette; `bar_style = unified` selects the unified
-  Waybar layout (generated `layout.jsonc`, Mac opts in with radius 12,
-  opacity 0.76, padding 8, margin 16, spacing 8 and transparent modules)
-  while `separated` keeps Ash's original layout. Fuzzel selection color/alpha,
-  Fuzzel/mako font sizes, VSCodium `workbench.experimental.fontSize` and the
-  Waybar layout are validated alongside them and reset to baseline defaults
-  at their Ash values.
+  Fuzzel transparency, highlight opacity, Waybar composition tokens
+  (`bar_style` enum `separated`/`unified`, `bar_radius`, `bar_opacity`,
+  `bar_padding`, `bar_margin`, `module_spacing`, `module_background`), pill
+  controls, monochrome icons, notification geometry and calendar padding;
+  Ash omits `[style]` so the defaults reproduce the original Ash look and
+  separated modules. Marker blocks (`BEGIN/END theme-style`) in native
+  configs are rendered from these tokens and the active palette;
+  `bar_style = unified` selects the unified Waybar layout (generated
+  `layout.jsonc`, Mac opts in with radius 12, opacity 0.62, padding 8,
+  margin 16, spacing 8 and transparent modules) while `separated` keeps
+  Ash's original layout. Mac also uses `window_radius = 18` above card
+  `radius = 12` (`radius_small = 7`), stronger surface/window/terminal/bar
+  translucency, `highlight_opacity = 0.08` and `fuzzel_transparent = true`;
+  layer-rule blur uses `xray false` so transparent surfaces sample the live
+  content below them. Fuzzel selection color/alpha, Fuzzel/mako font sizes,
+  VSCodium `workbench.experimental.fontSize` and the Waybar layout are
+  validated alongside them and reset to baseline defaults at their Ash
+  values.
 - Adding a built-in preset is data only; `scripts/personalization validate`
   checks references to built-in palettes and wallpapers, validates style keys
   and renders every theme style, without requiring installed fonts or

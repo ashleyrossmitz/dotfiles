@@ -45,6 +45,11 @@ ShellRoot {
             z: 1000
         }
 
+        GlassHighlight {
+            cornerRadius: Theme.windowRadius
+            z: 1001
+        }
+
         Region {
             id: windowMask
 

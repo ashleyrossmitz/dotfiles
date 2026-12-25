@@ -237,14 +237,20 @@ and Mac ship built in); user presets live in `~/.config/ash/palettes/` and
 omits `[style]` and gets the defaults that reproduce the original square,
 opaque look. Style tokens cover corners, borders, shadows, blur,
 surface/window/terminal/overlay opacity, spacing, animations, pill controls,
-monochrome icons, a UI font-size delta (`font_size_delta`) and a Fuzzel
-selection tint (`selection_tint`). The size delta adds pixels to interface
+monochrome icons, a UI font-size delta (`font_size_delta`), a Fuzzel
+selection tint (`selection_tint`), a Fuzzel transparency switch
+(`fuzzel_transparent`) and a subtle glass highlight (`highlight_opacity`).
+The size delta adds pixels to interface
 text in the Control Center, Waybar/nwg-bar/gtklock CSS, the Waybar calendar,
 Fuzzel and mako; VSCodium receives the equivalent
 `workbench.experimental.fontSize`. `selection_tint` blends Fuzzel's
 selection background from palette `bg-alt` toward `accent` (0–0.5) and
-`radius_small` sets its corner radius in Fuzzel's `[border]` block; Ash uses
-the defaults 0 and 0 and stays unchanged. Niri focus rings use at least 2 px
+`radius_small` sets its corner radius in Fuzzel's `[border]` block;
+`fuzzel_transparent` makes Fuzzel's background fully transparent while
+keeping the selection and border readable with higher alpha, and
+`highlight_opacity` adds a subtle 1 px top highlight to glass QML surfaces
+and CSS panels/shadows. Ash uses the defaults (0, 0, disabled and 0) and
+stays unchanged. Niri focus rings use at least 2 px
 when enabled because the overview scales windows down and a 1 px ring loses
 its top and left edges; `border_width = 0` still disables the ring. Waybar
 composition has its own tokens: `bar_style` (`separated` or `unified`),
@@ -261,7 +267,7 @@ selects the generated Waybar layout in `layout.jsonc` (included by
 `config.jsonc`): `separated` keeps workspaces, CPU, memory and tray left,
 clock centre, and network, volume and power right; `unified` keeps workspaces
 left, clock centre, and tray, volume, network and Control Center right. Mac
-opts into the unified look (`bar_style = "unified"`, radius 12, opacity 0.76,
+opts into the unified look (`bar_style = "unified"`, radius 12, opacity 0.62,
 padding 8, margin 16, spacing 8 and no module background) while Ash keeps the
 defaults. `font` selects interface text; `mono_font` selects the
 monospace family for Alacritty, VSCodium's editor, terminal, debug and
@@ -334,19 +340,22 @@ opaque surfaces, Departure Mono, the lain wallpaper, the Adwaita cursor, 24 px
 cursor size and fill fit — is the default and reset target. The built-in `Mac`
 theme (`themes/mac/theme.toml`, palette `palettes/mac.toml`) uses Apple's
 dark-mode system palette (systemGray surfaces, systemBlue accents, systemCyan
-matches and system status colors) with frosted translucent layers, rounded
-corners, soft shadows, thin borders, compact pill controls, monochrome icons,
-Inter interface text, a 2 px UI font-size increase (`font_size_delta = 2`), a
-blue-tinted Fuzzel selection (`selection_tint = 0.45`), a unified translucent
-top bar floating 16 px from the top, left and right edges like the niri
-window gaps (workspaces left, clock centre, tray, sound, network and Control
-Center right) and JetBrainsMono Nerd Font Mono for terminal/editor text on
-the `mac-wallpaper.jpeg` wallpaper (`mac-graphite.png` remains available as
-an alternative). Its `[style]` tokens and the Ash defaults are rendered into
-the configs by `scripts/personalization_style.py`, so switching themes
-updates Waybar, mako, niri, Fuzzel, nwg-bar, gtklock, the Waybar calendar,
-Alacritty, VSCodium (font family and UI size) and the Control
-Center together. Palettes are
+matches and system status colors) with strongly translucent frosted layers,
+blurred windows and layer-shell surfaces, subtle top highlights, a larger
+outer window radius than inner cards (18 px vs 12 px), soft shadows, thin
+borders, compact pill controls, monochrome icons, Inter interface text, a
+2 px UI font-size increase (`font_size_delta = 2`), a blue-tinted Fuzzel
+selection (`selection_tint = 0.45`) over a fully transparent background
+(`fuzzel_transparent = true`) so the live window underneath shows through
+the compositor blur, a unified translucent top bar floating 16 px from the
+top, left and right edges like the niri window gaps (workspaces left, clock
+centre, tray, sound, network and Control Center right) and JetBrainsMono
+Nerd Font Mono for terminal/editor text on the `mac-wallpaper.jpeg` wallpaper
+(`mac-graphite.png` remains available as an alternative). Its `[style]` tokens
+and the Ash defaults are rendered into the configs by
+`scripts/personalization_style.py`, so switching themes updates Waybar, mako,
+niri, Fuzzel, nwg-bar, gtklock, the Waybar calendar, Alacritty, VSCodium
+(font family and UI size) and the Control Center together. Palettes are
 stored as TOML in `palettes/` (`ash.toml`, `mac.toml`), and themes in
 `themes/<name>/theme.toml` (`ash`, `mac`).
 
