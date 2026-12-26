@@ -1023,3 +1023,36 @@ blur samples the wallpaper only and Fuzzel still looked static; adding
 highlight rectangles to every page instead of a reusable component — creates
 QML drift; putting a fixed white overlay in Theme colors — would affect Ash
 unless gated by a token.
+
+## 2026-12-26 — Balance transparent Fuzzel saturation, prompt and selection
+
+**Decision:** supersede the Fuzzel alpha/color details of the 2026-12-25
+P1-4 record. In `fuzzel_transparent` mode, render a 45% alpha palette `bg`
+veil (`background=1c1c1e73` on Mac), use palette `fg` for the prompt
+(`prompt=ffffffff`) and palette `match` for hit highlighting
+(`match=64d2ffff`), use neutral palette `border` for selection at 90% alpha
+(`selection=48484ae6`), and keep border at 85% with blur
+(`border=48484ad9`). Non-transparent mode keeps the previous `surface_opacity`,
+`selection_tint` blend and accent prompt/match byte-identically for Ash.
+The niri launcher layer rule adds `saturation 0.65` inside its
+`background-effect` block. Style validation and `palette-check` read
+`fuzzelTransparent` from `Theme.qml` and validate the active mode's color and
+alpha roles (Ash defaults still validate the old roles).
+**Why:** live evaluation showed a fully clear background let vivid wallpaper
+dominate and looked oversaturated/high-contrast (niri's default blur
+saturation 1.5 compounded it), while blue accent prompt and blue-tinted
+selection disappeared over blue/purple wallpaper. Screenshot comparisons
+across background alpha, blur saturation, selection and prompt variants
+selected a light graphite veil plus neutral border selection, white prompt
+and cyan hits: measured background saturation dropped from ~77 to ~21 in the
+same crop, and prompt/selection stay readable over both wallpaper and
+Alacritty while the live blurred content remains visible. `xray false` still
+provides live content, and the veil suppresses only excess vibrancy.
+**Rejected:** leaving background alpha 0 — vivid wallpaper contrast stayed
+too high and selection/prompt melded into blue regions; using opaque
+background — hides the live glass effect and loses P1-4's goal; keeping
+blue-tinted selection at higher alpha — still blends into blue wallpaper;
+using plain accent for prompt — low contrast on purple/blue wallpaper;
+lowering global niri blur saturation — affects windows and other layer
+surfaces instead of just Fuzzel; hard-coding Mac hex colors in Fuzzel —
+breaks palette validation and theme switching.

@@ -110,8 +110,9 @@ unified panel.
 5. Volume: make volume adjustment look and behave like macOS.
 6. Power: add a power button to the Waybar opening a menu with reboot, logout,
    shutdown and lock screen.
-7. Fuzzel background: make it fully transparent so the window underneath is
-   visible instead of a static-looking panel.
+7. Fuzzel background: make it live translucent frosted glass so the window
+   underneath is visible instead of a static-looking panel, while keeping the
+   background calm and readable.
 
 The cross-theme AshOS requests and the urgent duplicate-Control-Center fix
 live in `.ai/ASHOS_PLAN.md`.
@@ -130,7 +131,7 @@ broad visual redesign comes before optional new surfaces.
 | P1-1 | P1 | Waybar token foundation (done) | Added validated `bar_style` (`separated`/`unified`), `bar_radius`, `bar_opacity`, `bar_padding`, `module_spacing` and `module_background`; defaults reproduce Ash's separated look and Mac's CSS stays unchanged until P1-2. |
 | P1-2 | P1 | Unified Mac top bar (done) | Unified translucent panel with slight rounding and no module frames; workspaces left, clock centre, tray/sound/network/Control Center right. `bar_style` selects the generated Waybar layout; `bar_margin` floats it 16 px from the top/left/right edges like niri's window gaps; Ash keeps its separated baseline. |
 | P1-3 | P1 | Official macOS palette (done) | Use Apple's dark-mode system palette (for example systemBlue `#0A84FF`, systemGray steps) with checked contrast and updated palette docs. |
-| P1-4 | P1 | Frosted glass, Fuzzel transparency and radius hierarchy | Stronger surface translucency/blur where supported, subtle highlights, and outer window radius larger than card radius. Mac Fuzzel's background is fully transparent so the window underneath is visible (not a static panel or stale wallpaper) while text, selection and border remain readable; Ash stays byte-identical. |
+| P1-4 | P1 | Frosted glass, Fuzzel transparency and radius hierarchy | Stronger surface translucency/blur where supported, subtle highlights, and outer window radius larger than card radius. Mac Fuzzel is live frosted glass (45% graphite veil with desaturated blur) so the window underneath is visible (not a static panel or stale wallpaper) while prompt, text, selection and border remain readable; Ash stays byte-identical. |
 | P1-5 | P1 | Mac numbered workspaces | Replace the dot glyphs in the unified Mac bar's top-left workspaces with numbers, align them symmetrically and match the Mac bar geometry/active pill; Ash's separated workspace glyphs stay unchanged. |
 | P1-6 | P1 | Mac Waybar power menu | Add a power button to the unified Mac bar opening a theme-matching menu with Lock, Logout, Reboot and Shutdown; reuse the existing power actions; Ash's separated layout stays unchanged. |
 | P1-7 | P1 | Mac notifications polish | Fix Mako placement, width, spacing, typography, urgency colors and icon/text alignment for Mac; verify live low, normal and critical notifications; Ash notifications stay unchanged. |
@@ -139,7 +140,7 @@ broad visual redesign comes before optional new surfaces.
 | P2-1 | P2 | Control Center refinement | Token-driven lighter sidebar with monochrome icons (remove the Ash brand lock, `SETTINGS` heading and footer captions from the Mac variant), grouped cards with separators instead of border-heavy cards, typography hierarchy, unified switches/sliders/dropdowns/buttons and restrained window/page animations; Ash stays unchanged. |
 | P2-3 | P2 | Mac gear quick-settings popover | Clicking the gear opens a compact top-right popover with basic useful controls backed by existing services (for example volume/mute, network state, a theme/wallpaper shortcut and an Open Control Center action/button), omitting unavailable hardware; no shell commands in QML; exactly one popover/window; reuses theme components and tokens. |
 | P2-4 | P2 | macOS-style volume control | Replace the Mac bar volume drawer with a compact macOS-like volume interaction/popover (clear fill/handle, mute, scroll step and slider feedback) backed by PipeWire/`AudioService` or the existing WirePlumber module; Ash's volume drawer stays unchanged. |
-| P3-1 | P3 | Spotlight-style Fuzzel | Compact centred launcher, large search field, clean results with icons; builds on the P1-4 full transparency. |
+| P3-1 | P3 | Spotlight-style Fuzzel | Compact centred launcher, large search field, clean results with icons; builds on the P1-4 live frosted glass. |
 | P3-2 | P3 | Window decoration consistency | Coherent active/inactive borders, radii, shadows and floating-window treatment. |
 | P3-3 | P3 | Notification Center | Unified mako/notification presentation matching the Mac shell; builds on P1-7. |
 | P3-4 | P3 | Remaining system popovers | Network/Bluetooth/brightness menus anchored to their bar items after P2-3/P2-4, driven by services, not shell commands in QML pages; Bluetooth remains blocked until BlueZ is available. |
@@ -195,11 +196,12 @@ broad visual redesign comes before optional new surfaces.
   `surface_opacity = 0.66`, `window_opacity = 0.72`,
   `terminal_opacity = 0.82`, `overlay_opacity = 0.32`, `bar_opacity = 0.62`,
   `shadow_blur = 32.0`, `shadow_opacity = 0.4` and `shadow_offset = 8.0`.
-  Fuzzel transparent mode sets background alpha to `0.0`, raises selection
-  alpha to `min(1.0, max(0.82, surface_opacity + 0.20))` and border alpha to
-  `0.85` when blur is enabled; Mac renders `background=1c1c1e00`,
-  `selection=184f88db`, `border=48484ad9`, and validation checks both
-  transparent and non-transparent alpha rules. Subtle 1 px top highlights
+  Fuzzel transparent mode renders a 45% graphite veil
+  (`background=1c1c1e73`), white `fg` prompt (`prompt=ffffffff`), palette
+  `match` hits (`match=64d2ffff`), neutral `border` selection at 90%
+  (`selection=48484ae6`) and border `0.85` with blur (`border=48484ad9`);
+  the launcher layer blur adds `saturation 0.65`, and validation checks both
+  transparent and non-transparent color/alpha roles. Subtle 1 px top highlights
   use `css_highlight`/`css_box_shadow` (prepended `inset 0 1px 0
   rgba(255, 255, 255, 0.08)`) in Waybar/nwg-bar/gtklock/calendar CSS, the new
   `ui/GlassHighlight.qml` on the Control Center window/cards/wallpaper picker
@@ -213,11 +215,17 @@ broad visual redesign comes before optional new surfaces.
   rejection and byte-identical restore, live Mac apply/screenshots (Control
   Center glass/cards, Fuzzel over Alacritty and over blurred wallpaper with
   readable text/selection/border), live Mac→Ash reset with generated configs
-  matching HEAD byte-for-byte and no runtime errors; awaiting evaluation
-  before P1-5.
+  matching HEAD byte-for-byte and no runtime errors. Follow-up 2026-12-26:
+  user evaluation reported oversaturated Fuzzel background and hard-to-see
+  prompt/selection on wallpaper; after screenshot comparisons (veil alpha,
+  blur saturation, prompt and selection variants) Fuzzel was balanced with a
+  45% graphite veil, white prompt, cyan matches, neutral border selection and
+  launcher blur `saturation 0.65`; live wallpaper/Alacritty screenshots,
+  isolated rollback/corrupt-color tests and Ash byte-identical checks passed.
+  Awaiting evaluation before P1-5.
 - 2026-12-24: plan refreshed from the user's additional Mac note (captured
-  2026-12-23): added P1-4 Fuzzel full transparency, P1-5 numbered workspaces,
-  P1-6 power menu, P1-7 notifications polish, P1-8 calendar alignment/theme,
+  2026-12-23): added P1-4 Fuzzel live frosted transparency, P1-5 numbered
+  workspaces, P1-6 power menu, P1-7 notifications polish, P1-8 calendar alignment/theme,
   P2-3 gear quick-settings popover and P2-4 macOS-style volume control;
   ordered P2-2 identity before P2-1 refinement. Cross-theme AshOS requests
   and the urgent duplicate-Control-Center fix are in `.ai/ASHOS_PLAN.md`. No

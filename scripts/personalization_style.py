@@ -437,29 +437,52 @@ def alacritty_style_body(style: dict) -> str:
 
 # ---------------------------------------------------------------- Fuzzel
 
+# Transparent mode keeps the live blurred backdrop visible, but a fully clear
+# surface lets vivid wallpapers dominate.  A light graphite veil keeps the
+# glass calm while preserving transparency.  Prompt and matches switch to
+# high-contrast neutral/cyan palette roles, and the selection becomes a
+# neutral frosted highlight readable over any wallpaper or window.
+FUZZEL_TRANSPARENT_BACKGROUND = 0.45
+FUZZEL_TRANSPARENT_SELECTION = 0.90
+FUZZEL_BLUR_SATURATION = 0.65
+
 
 def fuzzel_alpha_values(style: dict) -> dict[str, float]:
-    transparent = style["fuzzel_transparent"]
-    if transparent:
-        selection = min(
-            1.0, max(0.82, style["surface_opacity"] + 0.20)
-        )
-    else:
-        selection = min(1.0, style["surface_opacity"] + 0.08)
-    border = (0.85 if transparent else 0.72) if style["blur"] else 1.0
+    if style["fuzzel_transparent"]:
+        return {
+            "background": FUZZEL_TRANSPARENT_BACKGROUND,
+            "selection": FUZZEL_TRANSPARENT_SELECTION,
+            "border": 0.85 if style["blur"] else 1.0,
+        }
     return {
-        "background": 0.0 if transparent else style["surface_opacity"],
-        "selection": selection,
-        "border": border,
+        "background": style["surface_opacity"],
+        "selection": min(1.0, style["surface_opacity"] + 0.08),
+        "border": 0.72 if style["blur"] else 1.0,
     }
 
 
 def fuzzel_selection_color(style: dict, palette: dict) -> str:
-    """Blend the palette selection background toward the accent."""
+    """Return Fuzzel's selection background color for the active style."""
     colors = palette["colors"]
+    if style["fuzzel_transparent"]:
+        return colors["border"]
     return pp.blend_hex(
         colors["bg-alt"], colors["accent"], style["selection_tint"]
     )
+
+
+def fuzzel_text_roles(style: dict, palette: dict) -> dict[str, str]:
+    """Return Fuzzel prompt and match colors for the active style."""
+    colors = palette["colors"]
+    if style["fuzzel_transparent"]:
+        return {
+            "prompt": colors["fg"],
+            "match": colors["match"],
+        }
+    return {
+        "prompt": colors["accent"],
+        "match": colors["accent"],
+    }
 
 
 def fuzzel_border_body(style: dict) -> str:
@@ -513,7 +536,13 @@ def fuzzel_font_size_value(line: str) -> str | None:
 
 def apply_fuzzel_alphas(text: str, style: dict, palette: dict) -> str:
     values = fuzzel_alpha_values(style)
-    selection = fuzzel_selection_color(style, palette)[1:]
+    roles = {
+        key: color[1:]
+        for key, color in {
+            **fuzzel_text_roles(style, palette),
+            "selection": fuzzel_selection_color(style, palette),
+        }.items()
+    }
     lines = text.splitlines()
     section = None
     result = []
@@ -528,20 +557,22 @@ def apply_fuzzel_alphas(text: str, style: dict, palette: dict) -> str:
                 r"^(\s*([a-z-]+)\s*=\s*)([0-9a-fA-F]{6})([0-9a-fA-F]{2})?(.*)$",
                 line,
             )
-            if match is not None and match.group(2) in values:
+            if match is not None and (
+                match.group(2) in values or match.group(2) in roles
+            ):
                 key = match.group(2)
-                alpha = max(
-                    0, min(255, round(values[key] * 255))
-                )
-                base = (
-                    selection
-                    if key == "selection"
-                    else match.group(3).lower()
-                )
+                base = roles.get(key, match.group(3).lower())
+                if key in values:
+                    alpha = max(
+                        0, min(255, round(values[key] * 255))
+                    )
+                    alpha_text = f"{alpha:02x}"
+                else:
+                    alpha_text = match.group(4) or "ff"
                 line = (
                     match.group(1)
                     + base
-                    + f"{alpha:02x}"
+                    + alpha_text
                     + match.group(5)
                 )
         result.append(line)
@@ -1078,7 +1109,10 @@ def niri_shadow_text(style: dict, palette: dict, indent: str) -> str:
 
 
 def niri_background_effect_lines(
-    indent: str, *, xray: bool = True
+    indent: str,
+    *,
+    xray: bool = True,
+    saturation: float | None = None,
 ) -> list[str]:
     # Xray samples only the wallpaper, which makes a transparent layer-shell
     # panel look static. Layer surfaces overlap windows, so they disable it;
@@ -1089,6 +1123,8 @@ def niri_background_effect_lines(
     ]
     if not xray:
         lines.append(f"{indent}    xray false")
+    if saturation is not None:
+        lines.append(f"{indent}    saturation {saturation:g}")
     lines.append(f"{indent}}}")
     return lines
 
@@ -1158,6 +1194,7 @@ def niri_layer_rule(
     *,
     popups_radius: int | None = None,
     popups_only: bool = False,
+    saturation: float | None = None,
 ) -> str:
     shadow = style["shadow"]
     blur = style["blur"]
@@ -1181,7 +1218,11 @@ def niri_layer_rule(
                 .splitlines()
             )
         if blur:
-            lines.extend(niri_background_effect_lines("    ", xray=False))
+            lines.extend(
+                niri_background_effect_lines(
+                    "    ", xray=False, saturation=saturation
+                )
+            )
     if has_popups:
         lines.append("    popups {")
         if popups_radius > 0:
@@ -1218,6 +1259,11 @@ def niri_layer_rules_body(style: dict, palette: dict) -> str:
             "^launcher$",
             style["radius"],
             popups_radius=style["radius_small"],
+            saturation=(
+                FUZZEL_BLUR_SATURATION
+                if style["fuzzel_transparent"]
+                else None
+            ),
         ),
         niri_layer_rule(
             style,
@@ -1406,6 +1452,13 @@ def _validate_fuzzel_alphas(
             f"{FUZZEL_FILE}: [colors] selection color is "
             f"{actual_selection or 'missing'}, expected {expected_selection}"
         )
+    for key, color in fuzzel_text_roles(style, palette).items():
+        actual = found.get(key, (None, None))[0]
+        if actual != color[1:]:
+            errors.append(
+                f"{FUZZEL_FILE}: [colors] {key} color is "
+                f"{actual or 'missing'}, expected {color[1:]}"
+            )
     for key, opacity in values.items():
         expected = f"{max(0, min(255, round(opacity * 255))):02x}"
         actual = found.get(key, (None, None))[1]

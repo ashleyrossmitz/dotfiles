@@ -367,11 +367,28 @@ def selection_tint_from_theme(text, errors):
     return float(match.group(1))
 
 
-def check_fuzzel(text, palette, allowed, errors, selection_tint):
+def fuzzel_transparent_from_theme(text, errors):
+    match = re.search(
+        r"(?m)^\s*property bool fuzzelTransparent:\s*(true|false)\s*$",
+        text,
+    )
+    if match is None:
+        errors.append(f"{THEME_QML_FILE}: style.fuzzelTransparent not found")
+        return False
+    return match.group(1) == "true"
+
+
+def check_fuzzel(
+    text, palette, allowed, errors, selection_tint, fuzzel_transparent
+):
     relpath = FUZZEL_FILE
     values = parse_fuzzel_colors(text)
-    expected_selection = pp.blend_hex(
-        palette["bg-alt"], palette["accent"], selection_tint
+    expected_selection = (
+        palette["border"]
+        if fuzzel_transparent
+        else pp.blend_hex(
+            palette["bg-alt"], palette["accent"], selection_tint
+        )
     )
 
     for key, raw in values.items():
@@ -390,17 +407,19 @@ def check_fuzzel(text, palette, allowed, errors, selection_tint):
         f"{relpath}: [colors] selection",
         actual,
         expected_selection,
-        "bg-alt/accent selectionTint",
+        "border (transparent mode)"
+        if fuzzel_transparent
+        else "bg-alt/accent selectionTint",
     )
 
     roles = {
         "background": "bg",
         "text": "fg",
         "message": "fg-muted",
-        "prompt": "accent",
+        "prompt": "fg" if fuzzel_transparent else "accent",
         "placeholder": "border",
         "input": "fg",
-        "match": "accent",
+        "match": "match" if fuzzel_transparent else "accent",
         "selection-text": "fg",
         "selection-match": "match",
         "counter": "fg-muted",
@@ -571,8 +590,16 @@ def main():
     )
     check_niri(texts["configs/niri/.config/niri/config.kdl"], palette, errors)
     selection_tint = selection_tint_from_theme(texts[THEME_QML_FILE], errors)
+    fuzzel_transparent = fuzzel_transparent_from_theme(
+        texts[THEME_QML_FILE], errors
+    )
     check_fuzzel(
-        texts[FUZZEL_FILE], palette, allowed, errors, selection_tint
+        texts[FUZZEL_FILE],
+        palette,
+        allowed,
+        errors,
+        selection_tint,
+        fuzzel_transparent,
     )
     check_mako(texts[MAKO_FILE], palette, errors)
     check_vscodium_theme(texts[VSCODIUM_THEME_FILE], palette, ansi, errors)

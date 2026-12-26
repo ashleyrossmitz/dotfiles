@@ -305,17 +305,15 @@ earlier was fixed separately (see below).
 Fuzzel's selected row used palette `bg-alt` (`#242426`) at 90% alpha over the
 frosted panel, only ~1.1:1 against the Mac background and nearly invisible.
 Style token `selection_tint` (`selectionTint`, real 0..0.5, default 0, Mac
-0.45) now blends palette `bg-alt` toward `accent`; with the P1-3 palette and
-P1-4 transparent-mode alpha, Mac selects rows with `#184f88db` (RGB
-`#184f88` at alpha `db`/0.86; `fg` ~8.4:1 and selection `match` ~4.9:1 on the
-20.7 px launcher text). `apply_style` writes color and alpha inside the
-shared transaction, palette applies re-render and preserve the tint, and
-`palette-check` plus style validation verify the derived color. Ash at 0
-keeps `2a1d33ff` byte-identically. Verified with isolated tests,
-transactional rollback and a live Fuzzel screenshot (mouse hover and
-keyboard selection use the same Fuzzel `selection` style). P1-4 raised the
-transparent-mode selection and border alpha while keeping the same blended
-RGB (see below).
+0.45) blends palette `bg-alt` toward `accent` in normal mode; Ash at 0
+keeps `2a1d33ff` byte-identically. `apply_style` writes color and alpha inside
+the shared transaction, palette applies re-render and preserve the tint, and
+`palette-check` plus style validation verify the derived color. Verified with
+isolated tests, transactional rollback and a live Fuzzel screenshot (mouse
+hover and keyboard selection use the same Fuzzel `selection` style). P1-4
+follow-up (2026-12-26) replaced the blue-tinted selection in transparent mode
+with neutral palette `border` (`#48484ae6`) plus white `fg` prompt and cyan
+`match` hits; see the Fuzzel balance entry below.
 
 ### [resolved] Mac Fuzzel background looked static and opaque
 
@@ -323,14 +321,35 @@ The Mac theme used a translucent-surface alpha on Fuzzel's background and
 niri's layer blur was xray-enabled by default (any background effect enables
 xray), so a fully transparent launcher would only show blurred wallpaper
 instead of the window underneath. P1-4 adds `fuzzel_transparent` (Mac true),
-making the background alpha `00`, keeping selection `184f88db` and border
-`48484ad9` readable, and emits `xray false` in layer-rule `background-effect`
-blocks for Waybar/Fuzzel/notifications/gtk-layer-shell so the compositor
-blurs the live content below (windows keep xray). Verified live: Fuzzel over
+and emits `xray false` in layer-rule `background-effect` blocks for
+Waybar/Fuzzel/notifications/gtk-layer-shell so the compositor blurs the live
+content below (windows keep xray). The 2026-12-26 follow-up refined that mode
+to a 45% graphite veil (`background=1c1c1e73`), white prompt, cyan matches
+and neutral `border` selection (`selection=48484ae6`, border `48484ad9`),
+with launcher blur `saturation 0.65` (below). Verified live: Fuzzel over
 Alacritty shows the blurred terminal text underneath and over an empty
-workspace shows the live blurred wallpaper; text, selection and border stay
-readable. `fuzzel --check-config` and style validation (including a
-corrupt-alpha rollback test) pass; Ash reset stays byte-identical.
+workspace shows the live blurred wallpaper; text, prompt, selection and
+border stay readable. `fuzzel --check-config` and style validation
+(including corrupt-alpha/corrupt-prompt rollback tests) pass; Ash reset stays
+byte-identical.
+
+### [resolved] Mac Fuzzel background looked oversaturated and prompt/selection vanished
+
+After P1-4 the live Fuzzel background at alpha 0 with niri's default blur
+saturation amplified vivid wallpaper blue/purple, and the accent-blue prompt
+and blue-tinted selection disappeared against that wallpaper. Follow-up
+(2026-12-26): transparent mode now uses a 45% alpha `bg` graphite veil
+(`background=1c1c1e73`), white `fg` prompt (`prompt=ffffffff`), palette
+`match` hits (`match=64d2ffff`), neutral palette `border` selection at 90%
+(`selection=48484ae6`) and border `48484ad9`; the niri launcher layer rule
+adds `saturation 0.65` inside its existing `xray false` blur block. Normal
+mode/Ash defaults keep the original `selection_tint` blend and accent roles
+byte-identically. Screenshot comparison across veil alpha, blur saturation,
+selection and prompt variants selected the balanced values; background crop
+saturation dropped from ~77 to ~21 while live blurred Alacritty/wallpaper
+remained visible. Static checks, `fuzzel --check-config`, isolated
+render/rollback/corrupt-alpha/corrupt-prompt tests and live Mac screenshots
+passed.
 
 ### [resolved] Niri overview focus ring was missing top and left edges
 
@@ -441,7 +460,8 @@ balanced numbers; notifications and calendar need alignment/theme fixes; the
 unified bar lacks a power button/menu; clicking the gear opens the full Control
 Center instead of a compact quick-settings popover with a separate full
 Control Center action; and volume is not macOS-like. Fuzzel's static/opaque
-background was resolved by P1-4 (see above).
+background and later saturation/palette balance were resolved by P1-4 and
+its 2026-12-26 follow-up (see above).
 **Action:** tracked as P1-5 through P1-8, P2-3 and P2-4 in
 `.ai/MAC_THEME_PLAN.md`; update this entry as each item is resolved.
 

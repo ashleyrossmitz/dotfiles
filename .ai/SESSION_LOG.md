@@ -2,6 +2,46 @@
 
 New entries on top. Each entry: goal, done, unfinished, next step.
 
+## 2026-12-26 — Mac P1-4 follow-up: balance Fuzzel glass and palette
+
+**Goal:** fix live evaluation feedback that P1-4's transparent Fuzzel looked
+oversaturated/high-contrast on wallpaper and that the search prompt and
+selected app were sometimes invisible; keep changes Fuzzel-focused and
+preserve the active Mac state, transactional validation and Ash bytes; stop
+for evaluation before P1-5.
+
+**Done:**
+- Captured wallpaper/Alacritty screenshot matrices across background veil
+  alpha, launcher blur saturation, prompt color and selection color; picked
+  a 45% graphite veil, launcher blur `saturation 0.65`, white prompt, cyan
+  matches and neutral border selection. Background crop saturation dropped
+  from ~77 (old alpha 0, default saturation) to ~21 while live blurred
+  Alacritty/wallpaper stayed visible.
+- `scripts/personalization_style.py`: in `fuzzel_transparent` mode background
+  alpha is 0.45 (`background=1c1c1e73`), selection uses palette `border` at
+  90% (`selection=48484ae6`), prompt uses `fg` (`ffffffff`), match uses
+  palette `match` (`64d2ffff`); border stays `48484ad9`. Non-transparent
+  mode keeps `surface_opacity`, `selection_tint` blend and accent roles
+  byte-identically for Ash. Niri launcher layer rule adds `saturation 0.65`
+  inside its `background-effect { blur true; xray false }` block.
+- `scripts/palette-check`: reads `fuzzelTransparent` from `Theme.qml` and
+  validates the active mode's prompt/match/selection roles; style validation
+  rejects stale transparent-mode colors and alphas.
+- Re-applied `theme mac` live (active state preserved), verified generated
+  Fuzzel/niri configs, `fuzzel --check-config`, `niri validate`, live
+  screenshots `/tmp/opencode/fz-fixed-wallpaper-crop.png` and
+  `/tmp/opencode/fz-fixed-alacritty-crop.png`; isolated HEAD worktree test
+  confirmed Ash defaults are byte-identical, Mac renders the new values,
+  corrupt alpha/prompt colors are rejected and rollback restores bytes, and
+  switching style back restores normal-mode roles.
+
+**Unfinished / notes:**
+- Active live state remains Mac (not reset to Ash); generated config diffs in
+  the working tree are the user's live Mac state and are not committed.
+- Awaiting explicit evaluation of this P1-4 fix; do not start P1-5 yet.
+
+**Next:** wait for evaluation, then advance to P1-5 per `.ai/ROADMAP.md`.
+
 ## 2026-12-25 — Mac P1-4: frosted glass, Fuzzel transparency and radius hierarchy
 
 **Goal:** make Mac surfaces more frosted/translucent with subtle highlights

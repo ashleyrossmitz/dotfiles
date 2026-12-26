@@ -140,13 +140,16 @@ Updated: 2026-12-25
   hierarchy: added validated style tokens `fuzzel_transparent` (default
   false, Mac true) and `highlight_opacity` (default 0, Mac 0.08); Mac
   strengthens translucency and shadows and sets `window_radius = 18` above
-  card `radius = 12`; Fuzzel renders `background=1c1c1e00`,
-  `selection=184f88db`, `border=48484ad9`; subtle top highlights render in
-  CSS and via `GlassHighlight.qml`/`ThemePreview.qml`; unified Waybar gets a
-  niri layer rule and layer blur uses `xray false` so Fuzzel shows the live
-  window underneath. Verified static checks, GTK CSS parsing, isolated
-  rollback/corrupt-alpha rejection, live Mac/Ash screenshots and byte-identical
-  Ash baseline restore.
+  card `radius = 12`; Fuzzel renders `background=1c1c1e73`,
+  `prompt=ffffffff`, `match=64d2ffff`, `selection=48484ae6`,
+  `border=48484ad9` with launcher layer blur `saturation 0.65` (follow-up
+  2026-12-26 balancing saturation/palette after live screenshot comparisons);
+  subtle top highlights render in CSS and via
+  `GlassHighlight.qml`/`ThemePreview.qml`; unified Waybar gets a niri layer
+  rule and layer blur uses `xray false` so Fuzzel shows the live window
+  underneath. Verified static checks, GTK CSS parsing, isolated
+  rollback/corrupt-alpha/corrupt-prompt rejection, live Mac/Ash screenshots
+  and byte-identical Ash baseline restore.
 
 ## In progress
 
@@ -173,8 +176,8 @@ keep its own performance budget and validation/rollback guarantees.
 
 1. **A0-1** Fix multiple Control Center windows opening on theme switch —
    done 2026-12-25.
-2. **P1-4** Mac frosted glass, Fuzzel full transparency and radius hierarchy —
-   done 2026-12-25.
+2. **P1-4** Mac frosted glass, Fuzzel live transparency and radius hierarchy —
+   done 2026-12-25; Fuzzel balanced 2026-12-26.
 3. **P1-5** Mac numbered and balanced workspaces — next after P1-4
    evaluation.
 4. **P1-6** Mac Waybar power button and power menu.

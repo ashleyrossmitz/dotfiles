@@ -120,12 +120,14 @@ Alacritty, Fuzzel, mako, Waybar/nwg-bar/gtklock CSS, the Waybar calendar and
 `config.jsonc`) from `bar_style` and `bar_margin`, updates
 Fuzzel/mako/VSCodium UI font sizes
 (VSCodium `workbench.experimental.fontSize = 13 + delta`, omitted at 0;
-Pango/GTK sizes converted from px to pt), derives Fuzzel's selection color
-by blending palette `bg-alt` toward `accent` with `selection_tint`, renders
-Fuzzel's `[border]` block with `width`, `radius` and `selection-radius`
-(`radius_small`), applies `fuzzel_transparent` alpha rules (background 0
-with raised selection/border alpha) and `highlight_opacity` top highlights
-in CSS and QML, raises an enabled 1 px niri focus ring to 2 px so the
+Pango/GTK sizes converted from px to pt), derives Fuzzel's normal-mode
+selection color by blending palette `bg-alt` toward `accent` with
+`selection_tint`, renders Fuzzel's `[border]` block with `width`, `radius`
+and `selection-radius` (`radius_small`), applies `fuzzel_transparent`
+live-glass rules (45% `bg` veil, neutral `border` selection, `fg` prompt and
+`match`-token hits with higher selection/border alpha) plus
+`highlight_opacity` top highlights in CSS and QML, sets launcher layer blur
+to `saturation 0.65`, raises an enabled 1 px niri focus ring to 2 px so the
 overview does not drop its top/left edges, adds `background-effect` blocks
 with `xray false` on layer surfaces so blur samples the content below them,
 and validates the resulting files including the layout file. In unified mode
@@ -430,9 +432,11 @@ dependencies and uses no secrets. Runtime checks (`niri validate`,
   tables, then used in a config.
 - Hex is lowercase, `#rrggbb`. Alpha suffixes are allowed only where the format
   requires it (for example Fuzzel), but the base color must come from the
-  palette. The one derived color is Fuzzel's selection background: a blend of
-  palette `bg-alt` toward `accent` controlled by `selection_tint`; `palette-check`
-  reads `selectionTint` from `Theme.qml` and verifies the blend.
+  palette. Fuzzel's normal-mode selection background is derived by blending
+  palette `bg-alt` toward `accent` with `selection_tint`; transparent mode
+  reuses palette `border` for selection and `fg`/`match` for prompt/hits.
+  `palette-check` reads `selectionTint` and `fuzzelTransparent` from
+  `Theme.qml` and verifies the active mode.
 - For key places `palette-check` checks not only the presence of the color but
   also the token match; when a new config is added, the check is extended.
 - Text and state contrast is validated with WCAG relative luminance: `fg`
@@ -485,11 +489,13 @@ dependencies and uses no secrets. Runtime checks (`niri validate`,
   Ash's original layout. Mac also uses `window_radius = 18` above card
   `radius = 12` (`radius_small = 7`), stronger surface/window/terminal/bar
   translucency, `highlight_opacity = 0.08` and `fuzzel_transparent = true`;
-  layer-rule blur uses `xray false` so transparent surfaces sample the live
-  content below them. Fuzzel selection color/alpha, Fuzzel/mako font sizes,
-  VSCodium `workbench.experimental.fontSize` and the Waybar layout are
-  validated alongside them and reset to baseline defaults at their Ash
-  values.
+  Fuzzel renders a 45% graphite veil with white prompt, cyan matches and
+  neutral border selection, and launcher layer blur uses `xray false` plus
+  `saturation 0.65` so transparent surfaces sample the live content below
+  without amplifying wallpaper colors. Fuzzel selection/role colors and
+  alphas, Fuzzel/mako font sizes, VSCodium `workbench.experimental.fontSize`
+  and the Waybar layout are validated alongside them and reset to baseline
+  defaults at their Ash values.
 - Adding a built-in preset is data only; `scripts/personalization validate`
   checks references to built-in palettes and wallpapers, validates style keys
   and renders every theme style, without requiring installed fonts or

@@ -284,28 +284,34 @@ separately for a quick color check.
   outputs, including the omitted VSCodium key, match the Ash baseline.
 - Fuzzel selection contrast: style token `selection_tint` (`selectionTint`,
   real 0..0.5, default 0, Mac 0.45) blends palette `bg-alt` toward palette
-  `accent` in sRGB. `apply_style` writes the derived RGB plus the existing
-  opacity-derived alpha for Fuzzel `selection`; `palette-check` reads
-  `selectionTint` from `Theme.qml` and checks the blend, and style validation
-  rejects stale RGB/alpha. Applying a palette re-renders the style, so the
-  tint survives palette changes. At 0 the color is `bg-alt`, keeping Ash
-  byte-identical; Mac renders `selection=184f88db` (`fg` 8.36:1, `match`
-  4.86:1; alpha `db`/0.86 from the transparent-mode formula below). Fuzzel's
-  `[border]` block carries `width`, `radius` and `selection-radius` (from
+  `accent` in sRGB in normal mode. `apply_style` writes selection RGB/alpha
+  plus the mode-specific role colors; `palette-check` reads `selectionTint`
+  and `fuzzelTransparent` from `Theme.qml` and checks the active mode, and
+  style validation rejects stale RGB/alpha and prompt/match colors. Applying
+  a palette re-renders the style, so mode colors survive palette changes. At
+  0 with transparent false the color is `bg-alt`, keeping Ash byte-identical
+  (`selection=2a1d33ff` on Ash, `selection=242426ff` under the Mac palette).
+  Transparent mode replaces the blue-tinted selection with neutral palette
+  `border` (`selection=48484ae6` on Mac; `fg` 9.12:1, `match` 5.3:1),
+  `prompt=fg` (`ffffffff`) and `match=match` (`64d2ffff`). Fuzzel's `[border]`
+  block carries `width`, `radius` and `selection-radius` (from
   `radius_small`); `selection-radius` must not be placed in `[main]` because
   Fuzzel rejects it there.
 - Fuzzel transparency and radius hierarchy: style token `fuzzel_transparent`
-  (`fuzzelTransparent`, bool, default false, Mac true) zeroes Fuzzel's
-  background alpha (`background=1c1c1e00` on Mac), raises selection alpha to
-  `min(1.0, max(0.82, surface_opacity + 0.20))` and border alpha to `0.85`
-  when blur is enabled (`selection=184f88db`, `border=48484ad9` on Mac);
-  non-transparent mode keeps `surface_opacity`, selection
-  `min(1.0, surface_opacity + 0.08)` and border `0.72`. Style validation
-  checks both alpha sets. Niri layer rules emit `background-effect { blur
-  true; xray false }` so blur samples the actual window/content below layer
-  surfaces (Fuzzel over Alacritty) instead of only the wallpaper; window
-  rules keep niri's xray blur. Mac sets `window_radius = 18` larger than card
-  `radius = 12` and `radius_small = 7`, plus `shadow_blur = 32.0`,
+  (`fuzzelTransparent`, bool, default false, Mac true) switches Fuzzel to a
+  live frosted-glass surface: a 45% alpha palette `bg` graphite veil
+  (`background=1c1c1e73` on Mac), neutral `border` selection at 90%
+  (`selection=48484ae6`), `fg` prompt, palette `match` hits
+  (`match=64d2ffff`) and `border` at 0.85 alpha with blur
+  (`border=48484ad9`); non-transparent mode keeps `surface_opacity`,
+  selection `min(1.0, surface_opacity + 0.08)`, tinted blend and border
+  `0.72`. Style validation checks both alpha sets and prompt/match/selection
+  colors. Niri layer rules emit `background-effect { blur true; xray false }`
+  so blur samples the actual window/content below layer surfaces (Fuzzel
+  over Alacritty) instead of only the wallpaper; the launcher rule adds
+  `saturation 0.65` to keep vivid wallpaper backgrounds balanced, while
+  window rules keep niri's xray blur. Mac sets `window_radius = 18` larger
+  than card `radius = 12` and `radius_small = 7`, plus `shadow_blur = 32.0`,
   `shadow_opacity = 0.4`, `shadow_offset = 8.0` and `highlight_opacity = 0.08`
   (see below); Ash keeps radius 0 and no shadow/blur.
 - Glass highlights: style token `highlight_opacity` (`highlightOpacity`, real
@@ -403,7 +409,9 @@ separately for a quick color check.
   runtime errors. Static checks passed (`py_compile`, `personalization
   validate` = `OK: 2 palettes, 2 themes`, `palette-check`, `scripts/check`,
   `niri validate`, `fuzzel --check-config`, `git diff --check`, GTK3 CSS
-  parse).
+  parse). Follow-up 2026-12-26 balanced Fuzzel to `background=1c1c1e73`,
+  `prompt=ffffffff`, `match=64d2ffff`, `selection=48484ae6` and launcher blur
+  `saturation 0.65` after live wallpaper/Alacritty screenshot comparisons.
 - Mac theme and style system verified live on 2026-12-20: applied `theme mac`
   from Ash (rounded translucent Control Center and sidebar, Inter, Mac
   palette/wallpaper, pill Waybar modules, rounded niri window rule/mako/fuzzel,

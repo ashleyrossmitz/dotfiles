@@ -244,13 +244,15 @@ The size delta adds pixels to interface
 text in the Control Center, Waybar/nwg-bar/gtklock CSS, the Waybar calendar,
 Fuzzel and mako; VSCodium receives the equivalent
 `workbench.experimental.fontSize`. `selection_tint` blends Fuzzel's
-selection background from palette `bg-alt` toward `accent` (0–0.5) and
-`radius_small` sets its corner radius in Fuzzel's `[border]` block;
-`fuzzel_transparent` makes Fuzzel's background fully transparent while
-keeping the selection and border readable with higher alpha, and
-`highlight_opacity` adds a subtle 1 px top highlight to glass QML surfaces
-and CSS panels/shadows. Ash uses the defaults (0, 0, disabled and 0) and
-stays unchanged. Niri focus rings use at least 2 px
+selection background from palette `bg-alt` toward `accent` (0–0.5) in normal
+mode, and `radius_small` sets its corner radius in Fuzzel's `[border]`
+block; `fuzzel_transparent` switches Fuzzel to live frosted glass with a
+light graphite veil, a white `fg` prompt, cyan `match` hits and a neutral
+`border` selection so it stays readable over any wallpaper or window, while
+layer blur uses `saturation 0.65` and `xray false`; `highlight_opacity`
+adds a subtle 1 px top highlight to glass QML surfaces and CSS
+panels/shadows. Ash uses the defaults (0, 0, disabled and 0) and stays
+unchanged. Niri focus rings use at least 2 px
 when enabled because the overview scales windows down and a 1 px ring loses
 its top and left edges; `border_width = 0` still disables the ring. Waybar
 composition has its own tokens: `bar_style` (`separated` or `unified`),
@@ -344,12 +346,14 @@ matches and system status colors) with strongly translucent frosted layers,
 blurred windows and layer-shell surfaces, subtle top highlights, a larger
 outer window radius than inner cards (18 px vs 12 px), soft shadows, thin
 borders, compact pill controls, monochrome icons, Inter interface text, a
-2 px UI font-size increase (`font_size_delta = 2`), a blue-tinted Fuzzel
-selection (`selection_tint = 0.45`) over a fully transparent background
-(`fuzzel_transparent = true`) so the live window underneath shows through
-the compositor blur, a unified translucent top bar floating 16 px from the
-top, left and right edges like the niri window gaps (workspaces left, clock
-centre, tray, sound, network and Control Center right) and JetBrainsMono
+2 px UI font-size increase (`font_size_delta = 2`), a balanced Fuzzel glass
+surface (`fuzzel_transparent = true`: 45% graphite veil, white prompt, cyan
+matches and neutral `border` selection) whose live blurred backdrop is
+desaturated (`saturation 0.65`) so it shows the window underneath without
+amplifying wallpaper colors, a unified translucent top bar floating 16 px
+from the top, left and right edges like the niri window gaps (workspaces
+left, clock centre, tray, sound, network and Control Center right) and
+JetBrainsMono
 Nerd Font Mono for terminal/editor text on the `mac-wallpaper.jpeg` wallpaper
 (`mac-graphite.png` remains available as an alternative). Its `[style]` tokens
 and the Ash defaults are rendered into the configs by
