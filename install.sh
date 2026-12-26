@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Idempotent dotfiles installer: package profiles, stow, shell,
-# fonts, gtklock module, and VSCodium theme.
+# fonts, Waybar/gtklock modules, and VSCodium theme.
 set -Eeuo pipefail
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
@@ -357,7 +357,7 @@ show_plan() {
     ! skip_stage stow && info "stow: configs/* + assets -> $HOME"
     ! skip_stage shell && info "shell: /usr/bin/fish"
     ! skip_stage fonts && info "fonts: fc-cache -f"
-    ! skip_stage modules && info "module: gtklock"
+    ! skip_stage modules && info "modules: Waybar workspaces (cached) + gtklock"
     ! skip_stage theme && info "theme: Ash (if codium is installed)"
     ! skip_stage verify && info "checks: ./scripts/check"
     if $DRY_RUN; then
@@ -506,6 +506,11 @@ update_fonts() {
 
 install_modules() {
     skip_stage modules && return 0
+    step "Waybar workspaces module"
+    if ! run "$ROOT/scripts/waybar-workspaces"; then
+        die_code 4 "failed to build Waybar workspaces module"
+    fi
+
     step "gtklock module"
     local built="$ROOT/modules/gtklock/gtklock-info.so"
     local installed="/usr/lib/gtklock/gtklock-info.so"

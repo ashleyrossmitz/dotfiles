@@ -1,0 +1,22 @@
+#!/bin/sh
+set -eu
+
+self=$(readlink -f "$0")
+src_dir=$(dirname "$self")/../modules/waybar
+cache_home=${XDG_CACHE_HOME:-$HOME/.cache}
+cache_dir=$cache_home/waybar-workspaces
+binary=$cache_dir/waybar-workspaces.so
+
+mkdir -p "$cache_dir"
+
+if [ ! -f "$binary" ] ||
+    [ "$src_dir/waybar-workspaces.c" -nt "$binary" ] ||
+    [ "$src_dir/Makefile" -nt "$binary" ] ||
+    [ "$self" -nt "$binary" ]; then
+    tmp=$binary.$$
+    trap 'rm -f "$tmp"' EXIT HUP INT TERM
+    make -s -C "$src_dir" WORKSPACES_TARGET="$tmp" "$tmp"
+    chmod 755 "$tmp"
+    mv -f "$tmp" "$binary"
+    trap - EXIT HUP INT TERM
+fi

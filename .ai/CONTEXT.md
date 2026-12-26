@@ -44,12 +44,13 @@ configs/quickshell/ Control Center on Quickshell + QML (stow)
 assets/          stow package: fonts, OFL licenses, wallpapers
 modules/         sources of local extensions (not stow)
   gtklock/       C module for the lock screen
-  waybar/        C calendar on GTK 3 / gtk-layer-shell
+  waybar/        C calendar on GTK 3 / gtk-layer-shell and CFFI workspace pager
   ash-theme/     VSCodium theme and VSIX builder
 scripts/         utilities (not stow)
   check          unified repository check
   palette-check  palette and config check
   calendar-popup launch/build the calendar
+  waybar-workspaces build/cache the Waybar workspace pager module
   control-center launch/focus the Control Center
   personalization Personalization CLI
   personalization_lib.py, personalization_palette.py, personalization_style.py,
@@ -88,7 +89,12 @@ More about layers and rules in `.ai/ARCHITECTURE.md`.
    `~/.config/ash/cursor.kdl` optionally for the cursor theme and size.
 5. When the clock is clicked, Waybar runs `scripts/calendar-popup`; when the
    source changes, the script builds the binary into
-   `$XDG_CACHE_HOME/waybar-calendar/`.
+   `$XDG_CACHE_HOME/waybar-calendar/`. In the unified Mac layout,
+   `cffi/workspaces#mac` loads
+   `$XDG_CACHE_HOME/waybar-workspaces/waybar-workspaces.so` (built by
+   `install.sh`/personalization) and talks to niri to show at most four
+   numbered workspaces, sliding the window as the focused workspace moves;
+   click focuses a workspace and scroll moves up/down.
 6. The power button in the separated bar opens nwg-bar; Lock runs gtklock,
    Logout runs `niri msg action quit`, Reboot/Shutdown use `systemctl`.
 7. `Mod+S` or the Control Center button on the unified Mac bar runs
@@ -110,7 +116,8 @@ cd ~/dotfiles
 
 `install.sh` reads profiles from `packages/profiles/`, installs official and AUR
 packages, deploys `configs/*` and `assets` via `stow --no-folding --restow`,
-changes the login shell to fish, updates the font cache, builds and installs the
+changes the login shell to fish, updates the font cache, builds the Waybar
+workspaces module into `~/.cache/waybar-workspaces/`, builds and installs the
 gtklock module and installs the `Ash` theme if `codium` is found. Profiles
 compose: `desktop` = `core` + `desktop`, `vm`/`laptop` = `desktop` + the
 corresponding profile; `auto` selects `vm` in VirtualBox
@@ -342,15 +349,18 @@ separately for a quick color check.
   transparent with no border/shadow. `bar_style` also selects the generated
   `configs/waybar/.config/waybar/layout.jsonc` included by `config.jsonc`:
   `separated` keeps Ash's original modules and dot-glyph `niri/workspaces`
-  config in `config.jsonc`; `unified` adds a `niri/workspaces#mac` module
-  instance formatted as `{index}` and lists it on the left (Waybar's
-  documented multiple-instance suffix avoids the duplicate `niri/workspaces`
-  key that the including `config.jsonc` would win), with clock centre and
-  tray/volume/network/Control Center right. Unified CSS gives workspace
-  buttons equal symmetric 30 px targets and keeps digits centred in the
-  accent active pill via `min-width: 0`, `min-height: 30px`, `padding: 0
-  10px` and `font-feature-settings: "tnum"` (Inter digits are otherwise
-  proportional). A non-zero `bar_margin` adds `"margin": "<n> <n> 0 <n>"` at
+  config in `config.jsonc`; `unified` lists `cffi/workspaces#mac` on the left
+  with the cached `module_path` for `modules/waybar/waybar-workspaces.c` and
+  scroll actions (`on-scroll-*` → `scroll-up`/`scroll-down`), with clock
+  centre and tray/volume/network/Control Center right. The pager queries
+  niri (`Workspaces` + `EventStream` worker), filters to the bar output from
+  the window CSS class, shows at most four numbered buttons and collapses
+  hidden sides to one `•` dot each; the four-number window follows the
+  focused workspace (`start = clamp(focused - 3, 0, count - 4)`). Buttons
+  keep click-to-focus, scroll navigation, `niri-workspace`/`focused`/
+  `active`/`urgent`/`empty`/`current_output` classes, equal 30×30 px targets
+  (`min-width: 30px`, `min-height: 30px`, `padding: 0`) and tabular digits.
+  A non-zero `bar_margin` adds `"margin": "<n> <n> 0 <n>"` at
   the start of the generated layout, floating the bar from the
   top/left/right edges. Mac opts into
   unified mode (`bar_style = "unified"`, radius 12, opacity 0.62, padding 8,
@@ -420,13 +430,16 @@ separately for a quick color check.
   parse). Follow-up 2026-12-26 balanced Fuzzel to `background=1c1c1e73`,
   `prompt=ffffffff`, `match=64d2ffff`, `selection=48484ae6` and launcher blur
   `saturation 0.65` after live wallpaper/Alacritty screenshot comparisons.
-- Mac P1-5 verified on 2026-12-26: unified `layout.jsonc` uses
-  `niri/workspaces#mac` with `"format": "{index}"`; live Mac screenshots with
-  workspace 1 and workspace 2 active showed equal 30×30 px rounded buttons,
-  centred digits and an unchanged 30 px active accent pill height; Ash's
-  separated layout/dot glyphs stayed byte-identical in isolated HEAD tests
-  and live Mac↔Ash reset, with transactional rollback restoring corrupt
-  layout changes; static checks passed.
+- Mac P1-5 verified on 2026-12-26: unified `layout.jsonc` uses the local
+  `cffi/workspaces#mac` pager built into `~/.cache/waybar-workspaces/`;
+  live Mac screenshots with workspace 1, 5 and 24 active (out of 24) showed
+  `1 2 3 4 •`, `• 2 3 4 5 •` and `• 21 22 23 24` with equal 30×30 px buttons,
+  centred digits and the active accent pill; the C fake-Niri harness verified
+  pagination boundaries, dot sides, urgent/empty classes, click/scroll IPC
+  actions, output filtering and worker refresh; Ash's separated layout/dot
+  glyphs stayed byte-identical in isolated HEAD tests and live Mac↔Ash reset,
+  with transactional rollback restoring corrupt layout changes; static checks
+  passed.
 - Mac theme and style system verified live on 2026-12-20: applied `theme mac`
   from Ash (rounded translucent Control Center and sidebar, Inter, Mac
   palette/wallpaper, pill Waybar modules, rounded niri window rule/mako/fuzzel,

@@ -92,8 +92,13 @@ Beyond the configs there are a few custom pieces:
   still placeholders.
 - **gtklock module** (`modules/gtklock`): shows the user name and the current
   niri keyboard layout on the lock screen.
-- **Waybar calendar** (`modules/waybar`): a GTK 3 popup that opens on a click
-  on the clock; built on first use into `~/.cache/waybar-calendar/`.
+- **Waybar calendar and workspace pager** (`modules/waybar`): a GTK 3 popup
+  that opens on a click on the clock, built on first use into
+  `~/.cache/waybar-calendar/`, and a niri workspace pager that keeps the
+  unified Mac bar to at most four numbered workspaces, sliding the window like
+  a carousel and showing a dot for each hidden side; it is built into
+  `~/.cache/waybar-workspaces/waybar-workspaces.so` by `install.sh` and
+  personalization applies (or manually with `scripts/waybar-workspaces`).
 - **Ash theme** (`modules/ash-theme`): a VSCodium colour theme built from the
   palette.
 
@@ -111,9 +116,9 @@ cd ~/dotfiles
 
 `install.sh` installs packages for the chosen profile, stows `configs/*` and
 `assets`, makes fish the login shell, refreshes the font cache, builds the
-gtklock module, installs the Ash theme if `codium` is present, and finishes
-with `scripts/check`. Its messages are in English on purpose: the default TTY
-font has no Cyrillic.
+Waybar workspaces module and gtklock module, installs the Ash theme if
+`codium` is present, and finishes with `scripts/check`. Its messages are in
+English on purpose: the default TTY font has no Cyrillic.
 
 | Profile   | Contents                                      |
 | --------- | --------------------------------------------- |
@@ -269,10 +274,15 @@ selects the generated Waybar layout in `layout.jsonc` (included by
 `config.jsonc`): `separated` keeps workspaces, CPU, memory and tray left,
 clock centre, and network, volume and power right; `unified` keeps numbered
 workspaces left, clock centre, and tray, volume, network and Control Center
-right. The unified workspaces use a `niri/workspaces#mac` instance formatted
-as `{index}` with tabular digits in equal 30 px rounded buttons so the
-numbers stay centred under the accent active pill; `separated` keeps Ash's
-original dot glyphs. Mac opts into the unified look (`bar_style = "unified"`,
+right. The unified workspaces use a local Waybar CFFI pager
+(`cffi/workspaces#mac`) that talks to niri directly, shows at most four
+numbered workspaces and collapses hidden sides into single dots, sliding the
+four-number window like a carousel as the focused workspace moves (for
+example `. 2 3 4 5 .` when workspace 5 is active out of 24); buttons keep
+equal 30×30 px targets with tabular digits, click to focus and scroll to move
+between workspaces, and the active workspace keeps the rounded accent pill.
+The original dot-glyph `niri/workspaces` config remains in `config.jsonc` for
+`separated` (Ash). Mac opts into the unified look (`bar_style = "unified"`,
 radius 12, opacity 0.62, padding 8, margin 16, spacing 8 and no module
 background) while Ash keeps the defaults. `font` selects interface text;
 `mono_font` selects the monospace family for Alacritty, VSCodium's editor,
@@ -381,7 +391,7 @@ dotfiles/
 ├── assets/      # fonts, licences, wallpapers (stow package)
 ├── palettes/    # built-in color palettes (ash.toml, mac.toml)
 ├── themes/      # built-in theme manifests (ash, mac)
-├── modules/     # own extensions: gtklock, waybar calendar, ash-theme
+├── modules/     # own extensions: gtklock, waybar calendar/workspace pager, ash-theme
 ├── scripts/     # own utilities: check, palette-check, personalization, ...
 ├── packages/    # package snapshots and installer profiles
 ├── install.sh   # packages + configs + modules

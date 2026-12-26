@@ -73,6 +73,7 @@ PY
 
 step "Shell and Python syntax"
 sh -n scripts/calendar-popup
+sh -n scripts/waybar-workspaces
 sh -n scripts/control-center
 bash -n scripts/check
 bash -n install.sh

@@ -1084,3 +1084,41 @@ masked by include precedence; adding a custom script workspace module —
 extra IPC/process and no active/focused button classes; naming workspaces
 in niri config — static and not what "numbered workspaces" asks; using
 `min-width: 30px` alone — left-aligned unequal digits.
+
+## 2026-12-26 — Paginated Mac workspace pager via Waybar CFFI
+
+**Decision:** supersede the module-instance part of the P1-5 record above.
+In `bar_style = unified`, the generated `layout.jsonc` lists
+`cffi/workspaces#mac` with an absolute `module_path` under
+`$XDG_CACHE_HOME/waybar-workspaces/waybar-workspaces.so` and scroll actions
+mapping `on-scroll-*` to `scroll-up`/`scroll-down`. The binary is built from
+`modules/waybar/waybar-workspaces.c` by `scripts/waybar-workspaces`; the
+installer modules stage and every unified theme/palette/font apply ensure it
+exists before Waybar starts or reloads. The module uses Waybar CFFI ABI v2,
+GTK 3 and a worker thread talking to niri's `$NIRI_SOCKET` (`Workspaces` +
+`EventStream`), renders at most four numbered buttons with `start =
+clamp(focused_index - 3, 0, count - 4)`, adds one `workspace-dot` label per
+hidden side, filters workspaces by the bar output recovered from the bar
+window CSS class, and keeps the built-in-like button classes (`niri-workspace`,
+`focused`, `active`, `urgent`, `empty`, `current_output`). Click sends
+`FocusWorkspace` by id; scroll sends `FocusWorkspaceUp`/`FocusWorkspaceDown`.
+Unified CSS uses `min-width: 30px`, `min-height: 30px`, `padding: 0`,
+tabular figures and a `#workspaces .workspace-dot` rule; Ash's separated
+layout, static dot-glyph `niri/workspaces` config and style stay
+byte-identical.
+**Why:** built-in Waybar `niri/workspaces` has no page/window limit and no
+overflow dots, and `config.jsonc` precedence forced a unique module instance;
+the requested four-number carousel with hidden-side dots cannot be expressed
+with its format/icons config. A local CFFI module keeps everything in one
+GTK process, talks directly to niri without extra packages or json-glib, and
+reuses Waybar's AModule scroll/action plumbing. The cache path is literal
+because Waybar `dlopen`s `module_path`; the installer and personalization
+apply build it before Waybar can load the generated layout.
+**Rejected:** built-in `niri/workspaces` with format/icons — cannot limit or
+paginate; custom `exec`/script module — extra process, no clickable per-button
+workspace targets or native classes; showing all 24 numbered workspaces —
+overflowed the requested four-number strip; patching Waybar — out of scope;
+storing the `.so` in the repository or requiring it in `configs/` — generated
+artifact belongs in cache and must not be tracked; adding json-glib/python
+runtime dependencies — unavailable in CI and unnecessary for the small niri
+workspace schema.

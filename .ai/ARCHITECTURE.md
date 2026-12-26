@@ -117,9 +117,9 @@ patterns; when they differ, VSCodium also receives
 `personalization_style.py` renders those tokens into marker blocks in niri,
 Alacritty, Fuzzel, mako, Waybar/nwg-bar/gtklock CSS, the Waybar calendar and
 `Theme.qml`, writes the generated Waybar `layout.jsonc` (included by
-`config.jsonc`) from `bar_style` and `bar_margin` (unified adds a
-`niri/workspaces#mac` instance with `format: "{index}"` while separated
-keeps the original dot-glyph module), updates
+`config.jsonc`) from `bar_style` and `bar_margin` (unified lists
+`cffi/workspaces#mac` with the cached module path and scroll actions while
+separated keeps the original dot-glyph `niri/workspaces` module), updates
 Fuzzel/mako/VSCodium UI font sizes
 (VSCodium `workbench.experimental.fontSize = 13 + delta`, omitted at 0;
 Pango/GTK sizes converted from px to pt), derives Fuzzel's normal-mode
@@ -135,10 +135,12 @@ with `xray false` on layer surfaces so blur samples the content below them,
 and validates the resulting files including the layout file. In unified mode
 the bar pads its inner box, because CSS padding on `window#waybar` does not
 grow Waybar's layer surface, sets module horizontal padding to half
-`bar_padding`, styles workspace buttons with tabular figures and symmetric
-30 px height/horizontal padding so single-digit labels share one centered
-active-pill geometry, and emits Waybar's outer `margin` from `bar_margin` so
-the bar aligns with the niri window gaps. Imported
+`bar_padding`, styles workspace buttons as equal 30×30 px tabular targets
+with centered digits and side dots (`#workspaces .workspace-dot`), and emits
+Waybar's outer `margin` from `bar_margin` so the bar aligns with the niri
+window gaps. Before a unified style is applied to a running bar, the backend
+runs `scripts/waybar-workspaces` to ensure the cached CFFI module exists.
+Imported
 wallpapers are copied to `~/.local/share/ash/wallpapers/`; cursor previews
 are rendered to `~/.cache/ash/cursors/`.
 
@@ -256,6 +258,36 @@ the cache; it never enters the repository. `TOP_MARGIN 4` sets the top gap,
 `CLOCK_OFFSET 8` compensates for `margin-left: 8px` on `#clock` in Waybar so
 the calendar center matches the clock center.
 
+### Waybar workspace pager
+
+```text
+generated layout.jsonc (unified)
+  -> cffi/workspaces#mac
+     -> $XDG_CACHE_HOME/waybar-workspaces/waybar-workspaces.so
+        -> modules/waybar/waybar-workspaces.c (GTK 3 + Waybar CFFI ABI 2)
+           -> niri IPC "Workspaces" + "EventStream" worker thread
+           -> at most four numbered GtkButtons + workspace-dot labels
+           -> click FocusWorkspace Id; scroll FocusWorkspaceUp/Down
+scripts/waybar-workspaces
+  -> make -C modules/waybar WORKSPACES_TARGET=<cache tmp> (skips if fresh)
+install.sh modules stage and personalization applies call the builder
+```
+
+The pager queries niri directly with a dependency-free JSON parser and
+filters workspaces to the bar output recovered from the bar window CSS class
+(added by Waybar). Unified CSS keeps 30×30 px clickable buttons with
+`font-feature-settings: "tnum"` and the existing accent active pill; hidden
+sides use one `•` dot each. When there are more than four workspaces the
+window starts at `clamp(focused_index - 3, 0, count - 4)` so active 1–4 show
+`1 2 3 4 .`, active 5 shows `. 2 3 4 5 .`, active 6 shows `. 3 4 5 6 .`
+and active 24 omits the absent right dot (`. 21 22 23 24`). Buttons carry
+`niri-workspace`, `focused`, `active`, `urgent`, `empty` and `current_output`
+classes like Waybar's built-in niri module. The module path is generated as
+an absolute cache path because Waybar `dlopen`s it from the layout; the
+installer and every unified personalization action build it before Waybar
+starts or reloads. Ash's separated layout and static dot-glyph
+`niri/workspaces` config stay byte-identical.
+
 ### gtklock
 
 ```text
@@ -330,9 +362,9 @@ scripts/check
   -> scripts/personalization validate (presets, theme style renders)
   -> TOML/JSON (including palettes/*.toml, themes/*/theme.toml)
   -> sh/bash/fish + Python AST (including personalization modules,
-     personalization_style.py)
+     personalization_style.py, waybar-workspaces)
   -> make modules/gtklock
-  -> make modules/waybar
+  -> make modules/waybar (waybar-calendar + waybar-workspaces.so)
   -> make clean (trap EXIT)
 ```
 
@@ -489,9 +521,10 @@ dependencies and uses no secrets. Runtime checks (`niri validate`,
   configs are rendered from these tokens and the active palette;
   `bar_style = unified` selects the unified Waybar layout (generated
   `layout.jsonc`, Mac opts in with radius 12, opacity 0.62, padding 8,
-  margin 16, spacing 8 and transparent modules, and numbered workspaces via
-  `niri/workspaces#mac` with `format: "{index}"` and tabular 30 px buttons)
-  while `separated` keeps Ash's original dot-glyph layout byte-identically.
+  margin 16, spacing 8 and transparent modules, and paginated numbered
+  workspaces via the local `cffi/workspaces#mac` pager with equal 30×30 px
+  buttons and side dots) while `separated` keeps Ash's original dot-glyph
+  layout byte-identically.
   Mac also uses `window_radius = 18` above card
   `radius = 12` (`radius_small = 7`), stronger surface/window/terminal/bar
   translucency, `highlight_opacity = 0.08` and `fuzzel_transparent = true`;

@@ -2,6 +2,61 @@
 
 New entries on top. Each entry: goal, done, unfinished, next step.
 
+## 2026-12-26 — Mac P1-5 follow-up: paginated four-number workspace strip
+
+**Goal:** fix P1-5 follow-up: show at most four numbered workspaces in the
+unified Mac bar, collapse hidden sides into dots and slide the four-number
+window as the active workspace moves, while preserving 30×30 clickable
+buttons, accent pill, click/scroll navigation, urgent/empty states, Ash
+bytes, transactional validation/rollback and live Mac state; stop for
+evaluation before P1-6.
+
+**Done:**
+- `modules/waybar/waybar-workspaces.c`: new local Waybar CFFI ABI v2 module
+  (`cffi/workspaces#mac`, GTK 3 only). Queries niri over `$NIRI_SOCKET` with
+  a worker thread (EventStream + Workspaces) and dependency-free JSON parser,
+  filters workspaces to the bar output recovered from the bar window CSS
+  class, and renders up to four `GtkButton` numbers plus one `workspace-dot`
+  `•` label per hidden side. Window formula
+  `start = clamp(focused_index - 3, 0, count - 4)` gives `1 2 3 4 •` for
+  active 1–4, `• 2 3 4 5 •` for 5, `• 3 4 5 6 •` for 6 and
+  `• 21 22 23 24` for 24 of 24. Buttons carry `niri-workspace`, `focused`,
+  `active`, `urgent`, `empty`, `current_output` classes; click sends
+  `FocusWorkspace {reference:{Id}}`; `wbcffi_doaction` maps
+  `scroll-up`/`scroll-down` to `FocusWorkspaceUp`/`FocusWorkspaceDown`.
+- `scripts/personalization_style.py`: unified layout uses
+  `cffi/workspaces#mac` with absolute cache `module_path` and scroll
+  `actions`; unified CSS gives `#workspaces button` `min-width: 30px`,
+  `min-height: 30px`, `padding: 0`, tabular figures and styles
+  `#workspaces .workspace-dot`; separated Ash layout/style stay
+  byte-identical.
+- `scripts/waybar-workspaces`: cache builder into
+  `$XDG_CACHE_HOME/waybar-workspaces/waybar-workspaces.so`; `install.sh`
+  modules stage builds it and `personalization_lib.py` ensures it before
+  unified theme/palette/font applies; `scripts/check` syntax-checks it.
+- Verified isolated transaction harness: Ash byte-identical, cached build
+  idempotency, Mac layout/CSS/validation, corrupt layout rejection, rollback
+  byte-identical, Ash switch restore. C fake-Niri harness verified
+  pagination 1/4/5/6/7/23/24, ≤4 workspaces (no dots), urgent/empty classes,
+  click/scroll IPC requests, output filtering with two outputs and worker
+  event refresh. Live Mac apply and screenshots for active 1/5/24 of 24
+  showed the expected carousel states, 30×30 px active pill and dots; state
+  restored to workspace 1; static checks passed. Updated README and `.ai/`
+  memory (`CONTEXT`, `ARCHITECTURE`, `DECISIONS`, `KNOWN_ISSUES`,
+  `MAC_THEME_PLAN`, `ROADMAP`, `SESSION_LOG`).
+
+**Unfinished / notes:**
+- Active live state remains Mac (not reset to Ash); generated config diffs
+  in the working tree are live Mac state and are not committed.
+- Cache-cleared Waybar start needs re-running `scripts/waybar-workspaces` or
+  re-applying the theme (documented in KNOWN_ISSUES).
+- Live click/scroll buttons were exercised through the fake-Niri C harness;
+  visual live checks used niri focus changes on the single `Virtual-1`
+  output and screenshots via Quickshell.
+
+**Next:** wait for explicit evaluation of the P1-5 follow-up, then advance to
+P1-6 per `.ai/ROADMAP.md`.
+
 ## 2026-12-26 — Mac P1-5: numbered workspaces
 
 **Goal:** replace the unified Mac bar's dot-glyph workspaces with balanced

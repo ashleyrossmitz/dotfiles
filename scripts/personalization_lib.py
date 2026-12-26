@@ -1085,6 +1085,35 @@ def spawn_helper(name: str) -> None:
         pass
 
 
+def ensure_waybar_workspaces_module(style: dict) -> None:
+    if style.get("bar_style") != "unified":
+        return
+    script = ROOT / "scripts/waybar-workspaces"
+    if not script.is_file():
+        raise PersonalizationError(
+            "Waybar workspaces module builder is missing"
+        )
+    try:
+        result = subprocess.run(
+            [str(script)],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            check=False,
+            timeout=60,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise PersonalizationError(
+            f"failed to build Waybar workspaces module: {exc}"
+        ) from exc
+    if result.returncode != 0:
+        detail = (result.stderr or result.stdout).strip()
+        message = "failed to build Waybar workspaces module"
+        if detail:
+            message += f": {detail}"
+        raise PersonalizationError(message)
+
+
 def restart_helper(name: str) -> None:
     """Restart a running helper so it reloads the Fontconfig rule.
 
@@ -1180,6 +1209,7 @@ def apply_palette(palette_id: str) -> dict:
     preset = require_palette(palette_id)
     state = sync_state(load_state())
     style = read_theme_style()
+    ensure_waybar_workspaces_module(style)
 
     def write(tx: pp.FileTransaction) -> None:
         pp.apply_palette(preset["path"], tx)
@@ -1210,6 +1240,7 @@ def apply_theme(theme_id: str) -> dict:
         theme["cursor"], theme["cursor_size"]
     )
     state = sync_state(load_state())
+    ensure_waybar_workspaces_module(theme["style"])
 
     def write(tx: pp.FileTransaction) -> None:
         pp.apply_palette(palette["path"], tx)
@@ -1246,6 +1277,7 @@ def apply_font(family: str) -> dict:
     state = sync_state(load_state())
     style = read_theme_style()
     palette = read_active_palette()["palette"]
+    ensure_waybar_workspaces_module(style)
 
     def write(tx: pp.FileTransaction) -> None:
         write_font_files(

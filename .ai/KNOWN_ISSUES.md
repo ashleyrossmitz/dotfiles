@@ -84,6 +84,18 @@ TODO in the code to switch to `niri msg --json keyboard-layouts`.
 screen.
 **Action:** rewrite it to JSON when possible.
 
+### [low] Waybar workspace pager cache must exist when Waybar starts
+
+Unified Mac `layout.jsonc` loads `cffi/workspaces#mac` from
+`$XDG_CACHE_HOME/waybar-workspaces/waybar-workspaces.so`, which is a cache
+artifact built by `scripts/waybar-workspaces` (called by `install.sh` and
+unified personalization applies). If the cache is removed while Waybar is
+not running, the module fails to load on the next session start until the
+builder or a theme apply runs; other Waybar modules still load.
+**Action:** run `scripts/waybar-workspaces` or re-apply the theme after
+clearing the cache; the script rebuilds when its source, Makefile or itself
+is newer.
+
 ### [low] Shell checks without shellcheck
 
 `scripts/check` runs `sh -n`/`bash -n` but not `shellcheck`: it is not installed
@@ -354,15 +366,16 @@ passed.
 ### [resolved] Mac unified bar workspaces used dot glyphs
 
 The unified Mac bar inherited Ash's dot-glyph `niri/workspaces` module.
-P1-5 (2026-12-26) switches only the generated unified layout to a
-`niri/workspaces#mac` instance formatted as `{index}` and sizes its buttons
-in unified CSS with `min-width: 0`, `min-height: 30px`, `padding: 0 10px`
-and `font-feature-settings: "tnum"`, giving equal 30×30 px targets with
-centered digits and the existing 30 px rounded accent active pill. Ash's
-separated layout, dot-glyph module config and style block stay
-byte-identical. Verified live with workspace 1 and workspace 2 active
-(symmetrical pill geometry and no layout shift), isolated Ash byte-identical
-and corrupt-layout rollback checks, and static checks.
+P1-5 (2026-12-26) switched only the generated unified layout to numbers,
+then its follow-up replaced the built-in instance with the local
+`cffi/workspaces#mac` pager: at most four numbered workspaces slide like a
+carousel with hidden sides shown as dots, buttons keep equal 30×30 px
+tabular targets with centered digits, the accent active pill, click/scroll
+navigation and built-in-like workspace classes. Ash's separated layout,
+dot-glyph module config and style block stay byte-identical. Verified live
+with active workspaces 1/5/24 out of 24, C fake-Niri pagination/action
+checks, isolated Ash byte-identical and corrupt-layout rollback checks, and
+static checks.
 
 ### [resolved] Niri overview focus ring was missing top and left edges
 

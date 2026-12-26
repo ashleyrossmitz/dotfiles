@@ -22,6 +22,7 @@ the original values) so resetting to Ash restores its square look exactly.
 from __future__ import annotations
 
 import json
+import os
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -667,9 +668,17 @@ WAYBAR_LAYOUT_SEPARATED = {
     ],
 }
 
+WAYBAR_WORKSPACES_MODULE = "cffi/workspaces#mac"
+WAYBAR_WORKSPACES_ACTIONS = {
+    "on-scroll-up": "scroll-up",
+    "on-scroll-down": "scroll-down",
+    "on-scroll-left": "scroll-up",
+    "on-scroll-right": "scroll-down",
+}
+
 WAYBAR_LAYOUT_UNIFIED = {
     "modules-left": [
-        "niri/workspaces#mac",
+        WAYBAR_WORKSPACES_MODULE,
     ],
     "modules-center": [
         "clock",
@@ -680,18 +689,30 @@ WAYBAR_LAYOUT_UNIFIED = {
         "network",
         "custom/control-center",
     ],
-    "niri/workspaces#mac": {
-        "format": "{index}",
-    },
 }
 
 
-def waybar_layout_body(style: dict) -> str:
-    layout = dict(
-        WAYBAR_LAYOUT_UNIFIED
-        if style["bar_style"] == "unified"
-        else WAYBAR_LAYOUT_SEPARATED
+def waybar_workspaces_module_path() -> str:
+    cache_home = os.environ.get("XDG_CACHE_HOME", "").strip()
+    base = (
+        Path(cache_home).expanduser()
+        if cache_home
+        else Path.home() / ".cache"
     )
+    return os.path.abspath(
+        str(base / "waybar-workspaces" / "waybar-workspaces.so")
+    )
+
+
+def waybar_layout_body(style: dict) -> str:
+    if style["bar_style"] == "unified":
+        layout = dict(WAYBAR_LAYOUT_UNIFIED)
+        layout[WAYBAR_WORKSPACES_MODULE] = {
+            "module_path": waybar_workspaces_module_path(),
+            "actions": dict(WAYBAR_WORKSPACES_ACTIONS),
+        }
+    else:
+        layout = dict(WAYBAR_LAYOUT_SEPARATED)
     margin = style["bar_margin"]
     if margin:
         layout = {
@@ -839,10 +860,15 @@ def waybar_bar_style_body(style: dict) -> str:
         )
         parts.append(
             "#workspaces button {\n"
-            "\tmin-width: 0;\n"
+            "\tmin-width: 30px;\n"
             "\tmin-height: 30px;\n"
-            "\tpadding: 0 10px;\n"
+            "\tpadding: 0;\n"
             "\tfont-feature-settings: \"tnum\";\n"
+            "}\n"
+            "\n"
+            "#workspaces .workspace-dot {\n"
+            "\tmin-width: 16px;\n"
+            "\tcolor: alpha(@pal_fg, 0.55);\n"
             "}\n"
         )
     elif style["module_spacing"] != STYLE_DEFAULTS["module_spacing"]:

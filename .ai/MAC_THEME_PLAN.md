@@ -132,7 +132,7 @@ broad visual redesign comes before optional new surfaces.
 | P1-2 | P1 | Unified Mac top bar (done) | Unified translucent panel with slight rounding and no module frames; workspaces left, clock centre, tray/sound/network/Control Center right. `bar_style` selects the generated Waybar layout; `bar_margin` floats it 16 px from the top/left/right edges like niri's window gaps; Ash keeps its separated baseline. |
 | P1-3 | P1 | Official macOS palette (done) | Use Apple's dark-mode system palette (for example systemBlue `#0A84FF`, systemGray steps) with checked contrast and updated palette docs. |
 | P1-4 | P1 | Frosted glass, Fuzzel transparency and radius hierarchy | Stronger surface translucency/blur where supported, subtle highlights, and outer window radius larger than card radius. Mac Fuzzel is live frosted glass (45% graphite veil with desaturated blur) so the window underneath is visible (not a static panel or stale wallpaper) while prompt, text, selection and border remain readable; Ash stays byte-identical. |
-| P1-5 | P1 | Mac numbered workspaces (done) | Replaced the dot glyphs in the unified Mac bar's top-left workspaces with `{index}` numbers in a `niri/workspaces#mac` instance, aligned symmetrically in equal 30 px tabular buttons and matched the Mac bar geometry/active pill; Ash's separated workspace glyphs stay unchanged. |
+| P1-5 | P1 | Mac numbered workspaces (done) | Replaced the dot glyphs in the unified Mac bar's top-left workspaces with a local Waybar CFFI pager (`cffi/workspaces#mac`) that shows at most four numbered workspaces in equal 30×30 px tabular buttons, collapses hidden sides into dots, slides the four-number window with the focused workspace and keeps click/scroll navigation and the matching Mac active pill; Ash's separated dot-glyph workspaces stay unchanged. |
 | P1-6 | P1 | Mac Waybar power menu | Add a power button to the unified Mac bar opening a theme-matching menu with Lock, Logout, Reboot and Shutdown; reuse the existing power actions; Ash's separated layout stays unchanged. |
 | P1-7 | P1 | Mac notifications polish | Fix Mako placement, width, spacing, typography, urgency colors and icon/text alignment for Mac; verify live low, normal and critical notifications; Ash notifications stay unchanged. |
 | P1-8 | P1 | Mac calendar alignment and theme | Open the calendar below the floating Mac bar, aligned with the centered clock; style header, day names, selected/highlighted dates, frame and padding from tokens; remove stale hard-coded offsets/CSS; C compiles and GTK CSS parses; Ash alignment stays unchanged. |
@@ -187,6 +187,25 @@ broad visual redesign comes before optional new surfaces.
 
 ### Work log
 
+- 2026-12-26: P1-5 follow-up done — capped the unified Mac workspace strip
+  at four numbered workspaces. Built-in `niri/workspaces` cannot paginate, so
+  `modules/waybar/waybar-workspaces.c` implements a local Waybar CFFI ABI v2
+  module (`cffi/workspaces#mac`) that talks to niri over its Unix socket with
+  a worker thread and dependency-free JSON parser. Unified layout points at
+  `~/.cache/waybar-workspaces/waybar-workspaces.so` and maps scroll actions to
+  `FocusWorkspaceUp`/`FocusWorkspaceDown`; click sends `FocusWorkspace` by id.
+  The four-number window follows the focused workspace and shows one dot per
+  hidden side (active 1–4 `1 2 3 4 .`, 5 `. 2 3 4 5 .`, 6 `. 3 4 5 6 .`,
+  24 `. 21 22 23 24`). Buttons stay 30×30 px with tabular digits, accent pill
+  and built-in-like `niri-workspace`/`focused`/`active`/`urgent`/`empty`/
+  `current_output` classes; workspaces are filtered to the bar output via the
+  window CSS class. `scripts/waybar-workspaces` caches the build; `install.sh`
+  and unified personalization applies run it before Waybar starts/reloads.
+  Verified live Mac screenshots for active workspaces 1/5/24 with 24
+  workspaces, C fake-Niri harness for pagination/click/scroll/urgent/empty/
+  output filtering/worker refresh, isolated Ash byte-identical/corrupt-layout/
+  rollback tests, live Mac↔Ash reset and static checks. Updated README and
+  `.ai/` memory. Awaiting evaluation before P1-6.
 - 2026-12-26: P1-5 done — replaced the unified Mac bar's dot-glyph
   workspaces with numbers. `WAYBAR_LAYOUT_UNIFIED` now lists
   `niri/workspaces#mac` and configures it with `format: "{index}"`; the

@@ -150,14 +150,18 @@ Updated: 2026-12-26
   underneath. Verified static checks, GTK CSS parsing, isolated
   rollback/corrupt-alpha/corrupt-prompt rejection, live Mac/Ash screenshots
   and byte-identical Ash baseline restore.
-- [x] 2026-12-26: Mac P1-5 numbered workspaces: unified layout uses a
-  `niri/workspaces#mac` module instance formatted as `{index}`; unified CSS
-  gives buttons `min-width: 0`, `min-height: 30px`, `padding: 0 10px` and
-  `font-feature-settings: "tnum"` for equal 30×30 px centered-digit targets
-  and the existing rounded accent active pill. Separated Ash layout,
-  dot-glyph config and style stay byte-identical. Verified live with
-  workspace 1 and 2 active, isolated Ash byte-identical/corrupt-layout
-  rollback tests, live Mac↔Ash reset, GTK CSS parsing and static checks.
+- [x] 2026-12-26: Mac P1-5 numbered workspaces (follow-up pagination):
+  the unified layout uses the local `cffi/workspaces#mac` Waybar CFFI pager
+  built from `modules/waybar/waybar-workspaces.c` into
+  `~/.cache/waybar-workspaces/`; it shows at most four numbered workspaces,
+  slides the window with the focused workspace and collapses hidden sides
+  into dots, with click/scroll navigation and equal 30×30 px targets in
+  `niri-workspace`/`focused`/`active`/`urgent`/`empty`/`current_output`
+  states. Separated Ash layout, dot-glyph config and style stay
+  byte-identical. Verified live screenshots for workspaces 1/5/24 out of 24,
+  C fake-Niri harness for pagination/click/scroll/output filtering/worker
+  refresh, isolated Ash byte-identical/corrupt-layout rollback tests, live
+  Mac↔Ash reset, GTK CSS parsing and static checks.
 
 ## In progress
 
