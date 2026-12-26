@@ -1,6 +1,6 @@
 # Project context
 
-Updated: 2026-12-25
+Updated: 2026-12-26
 Repository: `~/dotfiles` (`git@github.com:ashleyrossmitz/dotfiles.git`), branch `main`.
 Memory: `.ai/` is versioned in git and available after cloning.
 
@@ -341,10 +341,18 @@ separately for a quick color check.
   `bar_padding`, and `module_background = false` makes module cards
   transparent with no border/shadow. `bar_style` also selects the generated
   `configs/waybar/.config/waybar/layout.jsonc` included by `config.jsonc`:
-  `separated` keeps Ash's original modules, `unified` uses workspaces left,
-  clock centre and tray/volume/network/Control Center right. A non-zero
-  `bar_margin` adds `"margin": "<n> <n> 0 <n>"` at the start of the generated
-  layout, floating the bar from the top/left/right edges. Mac opts into
+  `separated` keeps Ash's original modules and dot-glyph `niri/workspaces`
+  config in `config.jsonc`; `unified` adds a `niri/workspaces#mac` module
+  instance formatted as `{index}` and lists it on the left (Waybar's
+  documented multiple-instance suffix avoids the duplicate `niri/workspaces`
+  key that the including `config.jsonc` would win), with clock centre and
+  tray/volume/network/Control Center right. Unified CSS gives workspace
+  buttons equal symmetric 30 px targets and keeps digits centred in the
+  accent active pill via `min-width: 0`, `min-height: 30px`, `padding: 0
+  10px` and `font-feature-settings: "tnum"` (Inter digits are otherwise
+  proportional). A non-zero `bar_margin` adds `"margin": "<n> <n> 0 <n>"` at
+  the start of the generated layout, floating the bar from the
+  top/left/right edges. Mac opts into
   unified mode (`bar_style = "unified"`, radius 12, opacity 0.62, padding 8,
   margin 16 matching niri's default window gaps, spacing 8, transparent
   modules); unified Waybar also gets a niri layer rule with radius 12,
@@ -412,6 +420,13 @@ separately for a quick color check.
   parse). Follow-up 2026-12-26 balanced Fuzzel to `background=1c1c1e73`,
   `prompt=ffffffff`, `match=64d2ffff`, `selection=48484ae6` and launcher blur
   `saturation 0.65` after live wallpaper/Alacritty screenshot comparisons.
+- Mac P1-5 verified on 2026-12-26: unified `layout.jsonc` uses
+  `niri/workspaces#mac` with `"format": "{index}"`; live Mac screenshots with
+  workspace 1 and workspace 2 active showed equal 30×30 px rounded buttons,
+  centred digits and an unchanged 30 px active accent pill height; Ash's
+  separated layout/dot glyphs stayed byte-identical in isolated HEAD tests
+  and live Mac↔Ash reset, with transactional rollback restoring corrupt
+  layout changes; static checks passed.
 - Mac theme and style system verified live on 2026-12-20: applied `theme mac`
   from Ash (rounded translucent Control Center and sidebar, Inter, Mac
   palette/wallpaper, pill Waybar modules, rounded niri window rule/mako/fuzzel,

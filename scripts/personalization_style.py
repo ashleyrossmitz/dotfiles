@@ -669,7 +669,7 @@ WAYBAR_LAYOUT_SEPARATED = {
 
 WAYBAR_LAYOUT_UNIFIED = {
     "modules-left": [
-        "niri/workspaces",
+        "niri/workspaces#mac",
     ],
     "modules-center": [
         "clock",
@@ -680,6 +680,9 @@ WAYBAR_LAYOUT_UNIFIED = {
         "network",
         "custom/control-center",
     ],
+    "niri/workspaces#mac": {
+        "format": "{index}",
+    },
 }
 
 
@@ -832,6 +835,14 @@ def waybar_bar_style_body(style: dict) -> str:
         parts.append(
             "#workspaces,\n#tray,\n#clock {\n"
             "\tmargin-left: 0;\n"
+            "}\n"
+        )
+        parts.append(
+            "#workspaces button {\n"
+            "\tmin-width: 0;\n"
+            "\tmin-height: 30px;\n"
+            "\tpadding: 0 10px;\n"
+            "\tfont-feature-settings: \"tnum\";\n"
             "}\n"
         )
     elif style["module_spacing"] != STYLE_DEFAULTS["module_spacing"]:

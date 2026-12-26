@@ -267,14 +267,18 @@ generated layout; Mac uses 16 px to match niri's default window gaps.
 `bar_style` also
 selects the generated Waybar layout in `layout.jsonc` (included by
 `config.jsonc`): `separated` keeps workspaces, CPU, memory and tray left,
-clock centre, and network, volume and power right; `unified` keeps workspaces
-left, clock centre, and tray, volume, network and Control Center right. Mac
-opts into the unified look (`bar_style = "unified"`, radius 12, opacity 0.62,
-padding 8, margin 16, spacing 8 and no module background) while Ash keeps the
-defaults. `font` selects interface text; `mono_font` selects the
-monospace family for Alacritty, VSCodium's editor, terminal, debug and
-notebook fields, and Fontconfig `Mono`/`monospace` requests. When the two
-roles differ, VSCodium's `workbench.experimental.fontFamily` also switches
+clock centre, and network, volume and power right; `unified` keeps numbered
+workspaces left, clock centre, and tray, volume, network and Control Center
+right. The unified workspaces use a `niri/workspaces#mac` instance formatted
+as `{index}` with tabular digits in equal 30 px rounded buttons so the
+numbers stay centred under the accent active pill; `separated` keeps Ash's
+original dot glyphs. Mac opts into the unified look (`bar_style = "unified"`,
+radius 12, opacity 0.62, padding 8, margin 16, spacing 8 and no module
+background) while Ash keeps the defaults. `font` selects interface text;
+`mono_font` selects the monospace family for Alacritty, VSCodium's editor,
+terminal, debug and notebook fields, and Fontconfig `Mono`/`monospace`
+requests. When the two roles differ, VSCodium's
+`workbench.experimental.fontFamily` also switches
 its interface text (supported by the bundled VSCodium 1.143). Palette, font
 and style writes rewrite the marked blocks and generated Waybar layout in
 every tracked config and `Theme.qml` in one transaction;
@@ -351,10 +355,10 @@ surface (`fuzzel_transparent = true`: 45% graphite veil, white prompt, cyan
 matches and neutral `border` selection) whose live blurred backdrop is
 desaturated (`saturation 0.65`) so it shows the window underneath without
 amplifying wallpaper colors, a unified translucent top bar floating 16 px
-from the top, left and right edges like the niri window gaps (workspaces
-left, clock centre, tray, sound, network and Control Center right) and
-JetBrainsMono
-Nerd Font Mono for terminal/editor text on the `mac-wallpaper.jpeg` wallpaper
+from the top, left and right edges like the niri window gaps (numbered
+workspaces left, clock centre, tray, sound, network and Control Center right)
+and JetBrainsMono Nerd Font Mono for terminal/editor text on the
+`mac-wallpaper.jpeg` wallpaper
 (`mac-graphite.png` remains available as an alternative). Its `[style]` tokens
 and the Ash defaults are rendered into the configs by
 `scripts/personalization_style.py`, so switching themes updates Waybar, mako,

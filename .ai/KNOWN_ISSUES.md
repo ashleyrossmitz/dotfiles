@@ -351,6 +351,19 @@ remained visible. Static checks, `fuzzel --check-config`, isolated
 render/rollback/corrupt-alpha/corrupt-prompt tests and live Mac screenshots
 passed.
 
+### [resolved] Mac unified bar workspaces used dot glyphs
+
+The unified Mac bar inherited Ash's dot-glyph `niri/workspaces` module.
+P1-5 (2026-12-26) switches only the generated unified layout to a
+`niri/workspaces#mac` instance formatted as `{index}` and sizes its buttons
+in unified CSS with `min-width: 0`, `min-height: 30px`, `padding: 0 10px`
+and `font-feature-settings: "tnum"`, giving equal 30×30 px targets with
+centered digits and the existing 30 px rounded accent active pill. Ash's
+separated layout, dot-glyph module config and style block stay
+byte-identical. Verified live with workspace 1 and workspace 2 active
+(symmetrical pill geometry and no layout shift), isolated Ash byte-identical
+and corrupt-layout rollback checks, and static checks.
+
 ### [resolved] Niri overview focus ring was missing top and left edges
 
 The Mac theme (`border_width = 1`) showed the overview focus ring only on
@@ -455,14 +468,14 @@ above.
 ### [open] Mac shell polish gaps from the additional note
 
 The additional Mac note (captured 2026-12-23) lists several current visual and
-functional gaps: the unified bar's workspaces still use dot glyphs instead of
-balanced numbers; notifications and calendar need alignment/theme fixes; the
+functional gaps: notifications and calendar need alignment/theme fixes; the
 unified bar lacks a power button/menu; clicking the gear opens the full Control
 Center instead of a compact quick-settings popover with a separate full
 Control Center action; and volume is not macOS-like. Fuzzel's static/opaque
 background and later saturation/palette balance were resolved by P1-4 and
-its 2026-12-26 follow-up (see above).
-**Action:** tracked as P1-5 through P1-8, P2-3 and P2-4 in
+its 2026-12-26 follow-up, and the Mac bar's numbered workspaces were resolved
+by P1-5 (see above).
+**Action:** tracked as P1-6 through P1-8, P2-3 and P2-4 in
 `.ai/MAC_THEME_PLAN.md`; update this entry as each item is resolved.
 
 ## Intentional oddities

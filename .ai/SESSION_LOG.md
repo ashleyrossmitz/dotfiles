@@ -2,6 +2,46 @@
 
 New entries on top. Each entry: goal, done, unfinished, next step.
 
+## 2026-12-26 — Mac P1-5: numbered workspaces
+
+**Goal:** replace the unified Mac bar's dot-glyph workspaces with balanced
+numbers matching the Mac bar geometry and active pill, keep Ash's separated
+dot glyphs byte-identical, preserve transactional validation/rollback and the
+active Mac state; stop for evaluation before P1-6.
+
+**Done:**
+- `scripts/personalization_style.py`: `WAYBAR_LAYOUT_UNIFIED` now lists
+  `niri/workspaces#mac` and configures that module instance with
+  `"format": "{index}"`; `WAYBAR_LAYOUT_SEPARATED` is unchanged and static
+  `config.jsonc` keeps the original dot-glyph `niri/workspaces` config for
+  Ash. Unified CSS adds workspace button rules `min-width: 0`,
+  `min-height: 30px`, `padding: 0 10px` and
+  `font-feature-settings: "tnum"` (Inter's proportional digits become equal
+  width; zero min-width avoids GTK left-aligning digits in an oversized
+  content box).
+- Live `theme mac` apply regenerated `layout.jsonc`/`style.css`; live
+  screenshots with workspace 1 active and workspace 2 active confirmed
+  equal 30×30 px rounded buttons, centered digits and the unchanged 30 px
+  accent active pill height.
+- Isolated working-tree tests confirmed Ash defaults are byte-identical,
+  unified layout/CSS carry the numbered instance rules, but keep separated
+  layout unchanged, corrupt layout validation is rejected and rollback
+  restores bytes, and switching style back restores the separated layout.
+- Live Mac↔Ash reset confirmed Ash's dot glyphs render unchanged and
+  applying Mac restores numbered workspaces with active state back on Mac;
+  statics `py_compile`, `personalization validate`, `palette-check`,
+  `scripts/check`, `git diff --check` passed. Updated README and `.ai/`
+  memory (`CONTEXT`, `ARCHITECTURE`, `DECISIONS`, `KNOWN_ISSUES`,
+  `MAC_THEME_PLAN`, `ROADMAP`, `SESSION_LOG`).
+
+**Unfinished / notes:**
+- Active live state remains Mac (not reset to Ash); generated config diffs
+  in the working tree are the user's live Mac state and are not committed.
+- Live visual checks remain limited to the single `Virtual-1` VM output.
+- Awaiting explicit evaluation of P1-5; do not start P1-6 yet.
+
+**Next:** wait for evaluation, then advance to P1-6 per `.ai/ROADMAP.md`.
+
 ## 2026-12-26 — Mac P1-4 follow-up: balance Fuzzel glass and palette
 
 **Goal:** fix live evaluation feedback that P1-4's transparent Fuzzel looked

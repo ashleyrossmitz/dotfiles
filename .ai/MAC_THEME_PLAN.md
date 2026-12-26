@@ -1,6 +1,6 @@
 # MacOS theme improvement plan
 
-Updated: 2026-12-25
+Updated: 2026-12-26
 Source: user's Obsidian notes about fixing and extending the MacOS theme and
 the local `macOS_reference.jpg` reference screenshot (macOS desktop with a
 unified translucent menu bar, frosted rounded window chrome and a translucent
@@ -132,7 +132,7 @@ broad visual redesign comes before optional new surfaces.
 | P1-2 | P1 | Unified Mac top bar (done) | Unified translucent panel with slight rounding and no module frames; workspaces left, clock centre, tray/sound/network/Control Center right. `bar_style` selects the generated Waybar layout; `bar_margin` floats it 16 px from the top/left/right edges like niri's window gaps; Ash keeps its separated baseline. |
 | P1-3 | P1 | Official macOS palette (done) | Use Apple's dark-mode system palette (for example systemBlue `#0A84FF`, systemGray steps) with checked contrast and updated palette docs. |
 | P1-4 | P1 | Frosted glass, Fuzzel transparency and radius hierarchy | Stronger surface translucency/blur where supported, subtle highlights, and outer window radius larger than card radius. Mac Fuzzel is live frosted glass (45% graphite veil with desaturated blur) so the window underneath is visible (not a static panel or stale wallpaper) while prompt, text, selection and border remain readable; Ash stays byte-identical. |
-| P1-5 | P1 | Mac numbered workspaces | Replace the dot glyphs in the unified Mac bar's top-left workspaces with numbers, align them symmetrically and match the Mac bar geometry/active pill; Ash's separated workspace glyphs stay unchanged. |
+| P1-5 | P1 | Mac numbered workspaces (done) | Replaced the dot glyphs in the unified Mac bar's top-left workspaces with `{index}` numbers in a `niri/workspaces#mac` instance, aligned symmetrically in equal 30 px tabular buttons and matched the Mac bar geometry/active pill; Ash's separated workspace glyphs stay unchanged. |
 | P1-6 | P1 | Mac Waybar power menu | Add a power button to the unified Mac bar opening a theme-matching menu with Lock, Logout, Reboot and Shutdown; reuse the existing power actions; Ash's separated layout stays unchanged. |
 | P1-7 | P1 | Mac notifications polish | Fix Mako placement, width, spacing, typography, urgency colors and icon/text alignment for Mac; verify live low, normal and critical notifications; Ash notifications stay unchanged. |
 | P1-8 | P1 | Mac calendar alignment and theme | Open the calendar below the floating Mac bar, aligned with the centered clock; style header, day names, selected/highlighted dates, frame and padding from tokens; remove stale hard-coded offsets/CSS; C compiles and GTK CSS parses; Ash alignment stays unchanged. |
@@ -170,7 +170,7 @@ broad visual redesign comes before optional new surfaces.
 - [x] P1-2 Unified Mac top bar
 - [x] P1-3 Official macOS palette
 - [x] P1-4 Frosted glass, Fuzzel transparency and radius hierarchy
-- [ ] P1-5 Mac numbered workspaces
+- [x] P1-5 Mac numbered workspaces
 - [ ] P1-6 Mac Waybar power menu
 - [ ] P1-7 Mac notifications polish
 - [ ] P1-8 Mac calendar alignment and theme
@@ -187,6 +187,19 @@ broad visual redesign comes before optional new surfaces.
 
 ### Work log
 
+- 2026-12-26: P1-5 done — replaced the unified Mac bar's dot-glyph
+  workspaces with numbers. `WAYBAR_LAYOUT_UNIFIED` now lists
+  `niri/workspaces#mac` and configures it with `format: "{index}"`; the
+  original `niri/workspaces` dot-glyph config remains in static
+  `config.jsonc` for Ash's separated layout. Unified CSS gives workspace
+  buttons `min-width: 0`, `min-height: 30px`, `padding: 0 10px` and
+  `font-feature-settings: "tnum"` (Inter digits are proportional and GTK
+  left-aligns the label when extra min-width exists), producing equal 30×30
+  px targets with centered digits and the existing 30 px rounded accent
+  active pill. Verified live with workspaces 1 and 2 active, isolated Ash
+  byte-identical and corrupt-layout rollback tests, Mac↔Ash live reset and
+  static checks. Updated README and `.ai/` memory. Awaiting evaluation
+  before P1-6.
 - 2026-12-25: P1-4 done — added validated style tokens
   `fuzzel_transparent` (bool, default false, Mac true) and
   `highlight_opacity` (real 0..0.5, default 0, Mac 0.08) across the manifest

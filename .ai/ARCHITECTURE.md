@@ -117,7 +117,9 @@ patterns; when they differ, VSCodium also receives
 `personalization_style.py` renders those tokens into marker blocks in niri,
 Alacritty, Fuzzel, mako, Waybar/nwg-bar/gtklock CSS, the Waybar calendar and
 `Theme.qml`, writes the generated Waybar `layout.jsonc` (included by
-`config.jsonc`) from `bar_style` and `bar_margin`, updates
+`config.jsonc`) from `bar_style` and `bar_margin` (unified adds a
+`niri/workspaces#mac` instance with `format: "{index}"` while separated
+keeps the original dot-glyph module), updates
 Fuzzel/mako/VSCodium UI font sizes
 (VSCodium `workbench.experimental.fontSize = 13 + delta`, omitted at 0;
 Pango/GTK sizes converted from px to pt), derives Fuzzel's normal-mode
@@ -133,8 +135,10 @@ with `xray false` on layer surfaces so blur samples the content below them,
 and validates the resulting files including the layout file. In unified mode
 the bar pads its inner box, because CSS padding on `window#waybar` does not
 grow Waybar's layer surface, sets module horizontal padding to half
-`bar_padding`, and emits Waybar's outer `margin` from `bar_margin` so the bar
-aligns with the niri window gaps. Imported
+`bar_padding`, styles workspace buttons with tabular figures and symmetric
+30 px height/horizontal padding so single-digit labels share one centered
+active-pill geometry, and emits Waybar's outer `margin` from `bar_margin` so
+the bar aligns with the niri window gaps. Imported
 wallpapers are copied to `~/.local/share/ash/wallpapers/`; cursor previews
 are rendered to `~/.cache/ash/cursors/`.
 
@@ -485,8 +489,10 @@ dependencies and uses no secrets. Runtime checks (`niri validate`,
   configs are rendered from these tokens and the active palette;
   `bar_style = unified` selects the unified Waybar layout (generated
   `layout.jsonc`, Mac opts in with radius 12, opacity 0.62, padding 8,
-  margin 16, spacing 8 and transparent modules) while `separated` keeps
-  Ash's original layout. Mac also uses `window_radius = 18` above card
+  margin 16, spacing 8 and transparent modules, and numbered workspaces via
+  `niri/workspaces#mac` with `format: "{index}"` and tabular 30 px buttons)
+  while `separated` keeps Ash's original dot-glyph layout byte-identically.
+  Mac also uses `window_radius = 18` above card
   `radius = 12` (`radius_small = 7`), stronger surface/window/terminal/bar
   translucency, `highlight_opacity = 0.08` and `fuzzel_transparent = true`;
   Fuzzel renders a 45% graphite veil with white prompt, cyan matches and

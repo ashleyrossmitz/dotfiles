@@ -1056,3 +1056,31 @@ using plain accent for prompt — low contrast on purple/blue wallpaper;
 lowering global niri blur saturation — affects windows and other layer
 surfaces instead of just Fuzzel; hard-coding Mac hex colors in Fuzzel —
 breaks palette validation and theme switching.
+
+## 2026-12-26 — Mac numbered workspaces via a Waybar module instance
+
+**Decision:** in `bar_style = unified`, the generated Waybar `layout.jsonc`
+lists `niri/workspaces#mac` instead of `niri/workspaces` and configures that
+instance with `"format": "{index}"`. The original dot-glyph
+`niri/workspaces` config stays in static `config.jsonc` for Ash's separated
+layout. Unified CSS sizes workspace buttons with `min-width: 0`,
+`min-height: 30px`, `padding: 0 10px` and `font-feature-settings: "tnum"` so
+every single digit occupies the same 30×30 px target (matching the 30 px bar
+content height, `radius_small` corners and `accent`/`bg` active pill while
+staying centered).
+**Why:** Waybar's include rule gives the including `config.jsonc` precedence
+over duplicate keys in `layout.jsonc`, so overriding `niri/workspaces` there
+would be ignored; the documented `#instance` suffix creates a second
+workspaces module whose config is unique to the generated unified layout and
+leaves Ash's config/layout bytes untouched. `{index}` guarantees numeric
+labels even for named workspaces. Inter's default digits are proportional
+(`1` is narrower than `2`), and GTK packs the label at the start of the
+button content, so a plain `min-width: 30px` produced left-aligned, unequal
+buttons; tabular figures plus symmetric padding with zero min-width give
+equal width and optical centering.
+**Rejected:** switching `config.jsonc` globally to `{value}`/`{index}` —
+changes Ash's dot glyphs; putting `niri/workspaces` in `layout.jsonc` —
+masked by include precedence; adding a custom script workspace module —
+extra IPC/process and no active/focused button classes; naming workspaces
+in niri config — static and not what "numbered workspaces" asks; using
+`min-width: 30px` alone — left-aligned unequal digits.

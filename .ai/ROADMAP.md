@@ -1,6 +1,6 @@
 # Roadmap
 
-Updated: 2026-12-25
+Updated: 2026-12-26
 
 ## Done
 
@@ -150,6 +150,14 @@ Updated: 2026-12-25
   underneath. Verified static checks, GTK CSS parsing, isolated
   rollback/corrupt-alpha/corrupt-prompt rejection, live Mac/Ash screenshots
   and byte-identical Ash baseline restore.
+- [x] 2026-12-26: Mac P1-5 numbered workspaces: unified layout uses a
+  `niri/workspaces#mac` module instance formatted as `{index}`; unified CSS
+  gives buttons `min-width: 0`, `min-height: 30px`, `padding: 0 10px` and
+  `font-feature-settings: "tnum"` for equal 30×30 px centered-digit targets
+  and the existing rounded accent active pill. Separated Ash layout,
+  dot-glyph config and style stay byte-identical. Verified live with
+  workspace 1 and 2 active, isolated Ash byte-identical/corrupt-layout
+  rollback tests, live Mac↔Ash reset, GTK CSS parsing and static checks.
 
 ## In progress
 
@@ -168,8 +176,9 @@ Updated: 2026-12-25
 
 Refreshed 2026-12-24 from the user's Obsidian notes. Detailed requirements
 and acceptance live in `.ai/MAC_THEME_PLAN.md` and `.ai/ASHOS_PLAN.md`.
-A0-1 and Mac P1-4 were completed on 2026-12-25; the next task after
-evaluation is P1-5. The urgent bug came first; Mac visual foundations and P1
+A0-1 and Mac P1-4 were completed on 2026-12-25, and Mac P1-5 on
+2026-12-26; the next task after evaluation is P1-6. The urgent bug came
+first; Mac visual foundations and P1
 features follow, then cross-theme P1 features, P2
 refinements/animations/cleanup and optional P3 experiments. Every task must
 keep its own performance budget and validation/rollback guarantees.
@@ -178,9 +187,9 @@ keep its own performance budget and validation/rollback guarantees.
    done 2026-12-25.
 2. **P1-4** Mac frosted glass, Fuzzel live transparency and radius hierarchy —
    done 2026-12-25; Fuzzel balanced 2026-12-26.
-3. **P1-5** Mac numbered and balanced workspaces — next after P1-4
+3. **P1-5** Mac numbered and balanced workspaces — done 2026-12-26.
+4. **P1-6** Mac Waybar power button and power menu — next after P1-5
    evaluation.
-4. **P1-6** Mac Waybar power button and power menu.
 5. **P1-7** Mac notifications presentation polish.
 6. **P1-8** Mac calendar alignment and theme styling.
 7. **A1-1** Waybar active keyboard-layout indicator.
