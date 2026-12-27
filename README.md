@@ -369,8 +369,8 @@ matches and neutral `border` selection) whose live blurred backdrop is
 desaturated (`saturation 0.65`) so it shows the window underneath without
 amplifying wallpaper colors, a unified translucent top bar floating 16 px
 from the top, left and right edges like the niri window gaps (numbered
-workspaces left, clock centre, tray, sound, network and Control Center right)
-and JetBrainsMono Nerd Font Mono for terminal/editor text on the
+workspaces left, clock centre, tray, sound, network, Control Center and power
+right) and JetBrainsMono Nerd Font Mono for terminal/editor text on the
 `mac-wallpaper.jpeg` wallpaper
 (`mac-graphite.png` remains available as an alternative). Its `[style]` tokens
 and the Ash defaults are rendered into the configs by

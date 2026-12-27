@@ -1,6 +1,6 @@
 # Known issues and tech debt
 
-Updated: 2026-12-25
+Updated: 2026-12-27
 Statuses: `[open]`, `[resolved]`, `[intentional]`, `[low]`, `[?]`.
 
 ## Environment
@@ -481,14 +481,14 @@ above.
 ### [open] Mac shell polish gaps from the additional note
 
 The additional Mac note (captured 2026-12-23) lists several current visual and
-functional gaps: notifications and calendar need alignment/theme fixes; the
-unified bar lacks a power button/menu; clicking the gear opens the full Control
-Center instead of a compact quick-settings popover with a separate full
-Control Center action; and volume is not macOS-like. Fuzzel's static/opaque
-background and later saturation/palette balance were resolved by P1-4 and
-its 2026-12-26 follow-up, and the Mac bar's numbered workspaces were resolved
-by P1-5 (see above).
-**Action:** tracked as P1-6 through P1-8, P2-3 and P2-4 in
+functional gaps: notifications and calendar need alignment/theme fixes;
+clicking the gear opens the full Control Center instead of a compact
+quick-settings popover with a separate full Control Center action; and volume
+is not macOS-like. Fuzzel's static/opaque background and later
+saturation/palette balance were resolved by P1-4 and its 2026-12-26 follow-up,
+the Mac bar's numbered workspaces were resolved by P1-5, and its power
+button/menu was resolved by P1-6 (see above).
+**Action:** tracked as P1-7, P1-8, P2-3 and P2-4 in
 `.ai/MAC_THEME_PLAN.md`; update this entry as each item is resolved.
 
 ## Intentional oddities
