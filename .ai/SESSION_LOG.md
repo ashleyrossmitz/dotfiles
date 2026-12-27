@@ -2,6 +2,46 @@
 
 New entries on top. Each entry: goal, done, unfinished, next step.
 
+## 2026-12-27 — Mac P1-7 follow-up: Remove notification layer shadow
+
+**Goal:** after the blur-only fix the user still saw a glass-like blurred
+backdrop around notifications; remove all compositor effects outside the Mako
+cards while keeping the translucent card background and validation tests.
+
+**Done:**
+- `scripts/personalization_style.py`: `niri_layer_rule` gained
+  `layer_shadow=False`; the `^notifications$` rule now passes both
+  `layer_blur=False` and `layer_shadow=False`, omitting layer/popup
+  `background-effect` and the layer `shadow` block (which was applied to
+  Mako's larger surface including transparent 10 px margins). Card/popup
+  radius metadata remains; Waybar/launcher/gtk-layer-shell keep blur and
+  shadow.
+- Applied live `./scripts/personalization theme mac`; `palette-check` and
+  `personalization validate` passed. Isolated harness re-run passed all
+  checks including the notification rule having neither `background-effect`
+  nor `shadow` while other layer rules keep both, Ash baseline/reset
+  byte-identical, 17 invalid token cases, corrupt input rejection and
+  rollback.
+- Live verification: captured low/normal/critical notifications over the
+  sharp wallpaper (`/tmp/opencode/p17-shadow-final.png`, crop
+  `/tmp/opencode/p17-shadow-final-crop.jpg`, screenshot also restored at
+  `~/Pictures/Screenshots/Screenshot from 2026-12-27 16-35-24.png`) and
+  compared against a no-notification baseline of the same wallpaper: zero
+  changed pixels outside the three card rectangles (critical 360×106 at
+  y=80..185, normal y=196..301, low y=312..417, 10 px gaps); critical border
+  red, neutral borders, `#1c1c1e99` translucent cards readable over wallpaper.
+- Updated `.ai/` memory (`MAC_THEME_PLAN`, `KNOWN_ISSUES`, `ROADMAP`,
+  `DECISIONS`, `CONTEXT`, `ARCHITECTURE`, `SESSION_LOG`).
+
+**Unfinished / notes:**
+- Active live state remains Mac; the 15 generated Mac config diffs stay
+  uncommitted.
+- Niri layer rule still carries `geometry-corner-radius 12` and popup radius
+  7 metadata, but no layer effects are rendered around cards.
+
+**Next:** wait for explicit evaluation, then advance to P1-8 per
+`.ai/MAC_THEME_PLAN.md` and `.ai/ROADMAP.md`.
+
 ## 2026-12-27 — Mac P1-7 follow-up: Sharp translucent notifications
 
 **Goal:** after reviewing the latest screenshots, remove the blurred
@@ -47,8 +87,8 @@ validation intact.
 
 **Unfinished / notes:**
 - Active live state remains Mac; the 15 generated Mac config diffs stay
-  uncommitted. Notification layer shadow remains; only the blur backdrop was
-  removed.
+  uncommitted. The notification layer shadow remained after this first pass
+  and was removed in the next entry.
 
 **Next:** wait for explicit evaluation, then advance to P1-8 per
 `.ai/MAC_THEME_PLAN.md` and `.ai/ROADMAP.md`.

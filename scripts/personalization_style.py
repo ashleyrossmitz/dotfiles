@@ -1307,8 +1307,9 @@ def niri_layer_rule(
     popups_only: bool = False,
     saturation: float | None = None,
     layer_blur: bool = True,
+    layer_shadow: bool = True,
 ) -> str:
-    shadow = style["shadow"]
+    shadow = style["shadow"] and layer_shadow
     blur = style["blur"] and layer_blur
     has_popups = popups_radius is not None and (
         popups_radius > 0 or blur
@@ -1378,7 +1379,8 @@ def niri_layer_rules_body(style: dict, palette: dict) -> str:
             ),
         ),
         # Mako's layer surface includes transparent margins around each card,
-        # so niri's layer blur would paint a blurred rectangle outside it.
+        # so niri's layer blur/shadow would paint a blurred backdrop outside
+        # the card; keep only the compositor radius/popup metadata.
         niri_layer_rule(
             style,
             palette,
@@ -1386,6 +1388,7 @@ def niri_layer_rules_body(style: dict, palette: dict) -> str:
             style["radius"],
             popups_radius=style["radius_small"],
             layer_blur=False,
+            layer_shadow=False,
         ),
         niri_layer_rule(
             style,

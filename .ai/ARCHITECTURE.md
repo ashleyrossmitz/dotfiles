@@ -141,9 +141,9 @@ to `saturation 0.65`, raises an enabled 1 px niri focus ring to 2 px so the
 overview does not drop its top/left edges, adds `background-effect` blocks
 with `xray false` on layer surfaces so blur samples the content below them
 (except `^notifications$`, where Mako's transparent surface margins would
-paint a blurred halo outside the cards; that rule keeps radius/shadow and
-popup radius without layer/popup blur), and validates the resulting files
-including the layout file. In unified mode
+paint a blurred/shadowed backdrop outside the cards; that rule keeps only
+radius and popup radius without layer/popup blur or layer shadow), and
+validates the resulting files including the layout file. In unified mode
 the bar pads its inner box, because CSS padding on `window#waybar` does not
 grow Waybar's layer surface, sets module horizontal padding to half
 `bar_padding`, styles workspace buttons as equal 30×30 px tabular targets
@@ -557,8 +557,8 @@ dependencies and uses no secrets. Runtime checks (`niri validate`,
   separated modules. Marker blocks (`BEGIN/END theme-style`) in native
   configs are rendered from these tokens and the active palette; Mako's
   urgency rules stay outside the marker block and are validated with the
-  active palette, and the notification layer rule omits blur while other
-  layer surfaces keep it;
+  active palette, and the notification layer rule omits blur and shadow
+  while other layer surfaces keep both;
   `bar_style = unified` selects the unified Waybar layout (generated
   `layout.jsonc`, Mac opts in with radius 12, opacity 0.62, padding 8,
   margin 16, spacing 8 and transparent modules, and paginated numbered
@@ -575,8 +575,9 @@ dependencies and uses no secrets. Runtime checks (`niri validate`,
   without amplifying wallpaper colors. Mac's Mako notifications use 360 px
   wide cards, 180 px max height, 40 px icons with 8 px radius, padding 14,
   a sharp 60% opaque `bg` card background (`#1c1c1e99`) with no layer blur
-  outside its transparent margins, `border` low-priority border, critical
-  `bg-card` at 0.86 opacity and a smaller body span with a bold title. Fuzzel
+  or shadow outside its transparent margins, `border` low-priority border,
+  critical `bg-card` at 0.86 opacity and a smaller body span with a bold
+  title. Fuzzel
   selection/role colors and alphas, Fuzzel/mako font sizes, Mako main
   background/urgency colors and opacities, VSCodium
   `workbench.experimental.fontSize` and the Waybar layout are validated

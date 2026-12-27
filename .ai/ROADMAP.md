@@ -185,13 +185,14 @@ Updated: 2026-12-27
   byte-identical. Verified live low/normal/critical notifications, isolated
   apply/palette-switch/rollback/corrupt-input tests and static checks.
 - [x] 2026-12-27: Mac P1-7 follow-up: removed the niri notification layer and
-  popup blur (no blurred rectangle outside Mako's transparent margins) and
+  popup blur plus the layer shadow (no blurred/glassy backdrop outside Mako's
+  transparent margins; only card pixels change against the baseline) and
   added a validated `notification_opacity` token (default 1.0, Mac 0.6 →
   `#1c1c1e99`) independent of `surface_opacity`, with `palette-check`
   validating the main Mako background alpha from `Theme.qml`. Ash marker bytes
   stay byte-identical. Verified live low/normal/critical notifications over
-  sharp wallpaper, isolated apply/palette/rollback/corrupt-input tests and
-  static checks.
+  sharp wallpaper with zero changed pixels outside cards, isolated
+  apply/palette/rollback/corrupt-input tests and static checks.
 
 ## In progress
 

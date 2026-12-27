@@ -400,10 +400,11 @@ separately for a quick color check.
   `palette-check` reads `notificationLowBorderRole`/`notificationCriticalOpacity`/
   `notificationOpacity` from `Theme.qml` so palette switches and main
   background alpha stay validated. Niri's `^notifications$` layer rule omits
-  layer and popup `background-effect` blur (Mako's surface includes
-  transparent margins; blur painted a halo outside cards) while keeping card
-  radius/shadow and popup radius; other layer rules keep blur. Mako's 12.5 pt
-  Inter comes from `font_size_delta = 2`.
+  layer and popup `background-effect` blur and the layer shadow (Mako's
+  surface includes transparent margins; blur/shadow painted a visible
+  backdrop around cards) while keeping only radius/popup metadata; other
+  layer rules keep blur and shadow. Mako's 12.5 pt Inter comes from
+  `font_size_delta = 2`.
 - The Control Center theme takes colors from `palette.toml` and style tokens
   from `Theme.qml` (checked by `palette-check` and style validation); the
   default font is Departure Mono. `Theme` color properties, `fontFamily` and
@@ -463,13 +464,14 @@ separately for a quick color check.
   `prompt=ffffffff`, `match=64d2ffff`, `selection=48484ae6` and launcher blur
   `saturation 0.65` after live wallpaper/Alacritty screenshot comparisons.
 - Mac P1-7 follow-up verified on 2026-12-27: live low/normal/critical
-  notifications over the sharp wallpaper (`/tmp/opencode/p17-followup-final.png`
-  and crop `p17-followup-final-crop.jpg`) show no blurred halo outside the
-  360 px cards, margin samples match the no-notification wallpaper baseline,
-  and `#1c1c1e99` cards let the wallpaper show through with readable text;
-  critical stays `#2c2c2edb` with red border and low priority uses muted text.
-  Isolated harness verified Ash baseline/reset byte-identical, Mac apply with
-  Niri notification blur omitted while other layers keep blur, Mac
+  notifications over the sharp wallpaper (`/tmp/opencode/p17-shadow-final.png`
+  and crop `p17-shadow-final-crop.jpg`) show no blurred or shadowed halo
+  outside the 360 px cards, and a pixel diff against the no-notification
+  baseline has zero changed pixels outside the three card rectangles;
+  `#1c1c1e99` cards let the wallpaper show through with readable text, critical
+  stays `#2c2c2edb` with red border and low priority uses muted text. Isolated
+  harness verified Ash baseline/reset byte-identical, Mac apply with Niri
+  notification blur and shadow omitted while other layers keep both, Mac
   palette-switch validation, 17 invalid token cases, corrupt main alpha/
   marker/urgency rejection and transactional rollback; `./scripts/check`,
   `./scripts/palette-check` and `./scripts/personalization validate` passed.
