@@ -246,6 +246,13 @@ Singleton {
         if (style.notificationPadding !== undefined) Theme.notificationPadding = style.notificationPadding;
         if (style.notificationMargin !== undefined) Theme.notificationMargin = style.notificationMargin;
         if (style.notificationOuterMargin !== undefined) Theme.notificationOuterMargin = style.notificationOuterMargin;
+        if (style.notificationWidth !== undefined) Theme.notificationWidth = style.notificationWidth;
+        if (style.notificationHeight !== undefined) Theme.notificationHeight = style.notificationHeight;
+        if (style.notificationIconSize !== undefined) Theme.notificationIconSize = style.notificationIconSize;
+        if (style.notificationIconRadius !== undefined) Theme.notificationIconRadius = style.notificationIconRadius;
+        if (style.notificationBodyStyle !== undefined) Theme.notificationBodyStyle = style.notificationBodyStyle;
+        if (style.notificationLowBorderRole !== undefined) Theme.notificationLowBorderRole = style.notificationLowBorderRole;
+        if (style.notificationCriticalOpacity !== undefined) Theme.notificationCriticalOpacity = style.notificationCriticalOpacity;
         if (style.calendarPadding !== undefined) Theme.calendarPadding = style.calendarPadding;
     }
 

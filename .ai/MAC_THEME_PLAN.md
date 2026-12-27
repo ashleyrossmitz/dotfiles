@@ -1,6 +1,6 @@
 # MacOS theme improvement plan
 
-Updated: 2026-12-26
+Updated: 2026-12-27
 Source: user's Obsidian notes about fixing and extending the MacOS theme and
 the local `macOS_reference.jpg` reference screenshot (macOS desktop with a
 unified translucent menu bar, frosted rounded window chrome and a translucent
@@ -134,7 +134,7 @@ broad visual redesign comes before optional new surfaces.
 | P1-4 | P1 | Frosted glass, Fuzzel transparency and radius hierarchy | Stronger surface translucency/blur where supported, subtle highlights, and outer window radius larger than card radius. Mac Fuzzel is live frosted glass (45% graphite veil with desaturated blur) so the window underneath is visible (not a static panel or stale wallpaper) while prompt, text, selection and border remain readable; Ash stays byte-identical. |
 | P1-5 | P1 | Mac numbered workspaces (done) | Replaced the dot glyphs in the unified Mac bar's top-left workspaces with a local Waybar CFFI pager (`cffi/workspaces#mac`) that shows at most four numbered workspaces in equal 30×30 px tabular buttons, collapses hidden sides into dots, slides the four-number window with the focused workspace and keeps click/scroll navigation and the matching Mac active pill; Ash's separated dot-glyph workspaces stay unchanged. |
 | P1-6 | P1 | Mac Waybar power menu (done) | Added the existing `custom/power` button to the unified Mac bar after Control Center; it opens the existing themed `nwg-bar` menu with Lock, Logout, Reboot and Shutdown, reusing the shared module/actions and Mac style tokens with a symmetric bar inset. Ash's separated layout stays unchanged. |
-| P1-7 | P1 | Mac notifications polish | Fix Mako placement, width, spacing, typography, urgency colors and icon/text alignment for Mac; verify live low, normal and critical notifications; Ash notifications stay unchanged. |
+| P1-7 | P1 | Mac notifications polish (done) | Fix Mako placement, width, spacing, typography, urgency colors and icon/text alignment for Mac; verify live low, normal and critical notifications; Ash notifications stay unchanged. |
 | P1-8 | P1 | Mac calendar alignment and theme | Open the calendar below the floating Mac bar, aligned with the centered clock; style header, day names, selected/highlighted dates, frame and padding from tokens; remove stale hard-coded offsets/CSS; C compiles and GTK CSS parses; Ash alignment stays unchanged. |
 | P2-2 | P2 | Dynamic window/brand identity (before P2-1) | Replace hard-coded `Ash Control Center` title and Sidebar `Ash`/`A` brand with theme/app identity tokens or properties; Ash remains the default identity; update launcher window matching; no per-theme QML trees. |
 | P2-1 | P2 | Control Center refinement | Token-driven lighter sidebar with monochrome icons (remove the Ash brand lock, `SETTINGS` heading and footer captions from the Mac variant), grouped cards with separators instead of border-heavy cards, typography hierarchy, unified switches/sliders/dropdowns/buttons and restrained window/page animations; Ash stays unchanged. |
@@ -172,7 +172,7 @@ broad visual redesign comes before optional new surfaces.
 - [x] P1-4 Frosted glass, Fuzzel transparency and radius hierarchy
 - [x] P1-5 Mac numbered workspaces
 - [x] P1-6 Mac Waybar power menu
-- [ ] P1-7 Mac notifications polish
+- [x] P1-7 Mac notifications polish
 - [ ] P1-8 Mac calendar alignment and theme
 - [ ] P2-2 Dynamic window/brand identity
 - [ ] P2-1 Control Center refinement
@@ -187,6 +187,34 @@ broad visual redesign comes before optional new surfaces.
 
 ### Work log
 
+- 2026-12-27: P1-7 done — added seven validated Mako style tokens:
+  `notification_width` (200–640, default 300, Mac 360),
+  `notification_height` (60–480, default 100, Mac 180),
+  `notification_icon_size` (16–128, default 64, Mac 40),
+  `notification_icon_radius` (0–32, default 0, Mac 8),
+  `notification_body_style` (`same`/`smaller`, default `same`, Mac
+  `smaller` via `<b>%s</b>\n<span size="smaller">%b</span>`),
+  `notification_low_border_role` (`accent-dim`/`border`, default
+  `accent-dim`, Mac `border`) and `notification_critical_opacity`
+  (0.25–1.0, default 1.0, Mac 0.86 → `#2c2c2edb`). The marker block emits
+  width/height/icon-size/icon-radius/format only when non-default; the
+  renderer updates `[urgency=low] border-color` and
+  `[urgency=critical] background-color` outside the marker block, and style
+  validation plus `palette-check` read the active roles/opacity from
+  `Theme.qml` so palette switches follow. Mac also uses
+  `notification_padding = 14` with `margin = 10` and `outer_margin = 6`,
+  preserving the 16 px top/right inset aligned below the floating bar,
+  Inter 12.5 pt (bold title, smaller body), 40 px rounded icons, muted low
+  text and a translucent critical surface. Ash defaults keep the original
+  marker bytes and rewrite urgency lines to the same bytes, so reset remains
+  byte-identical. Verified live low/normal/critical notifications: 360 px
+  wide cards, ~106 px dynamic height with no truncation, 10 px gaps, 16 px
+  insets, 40 px rounded icons, red critical border and muted low priority;
+  isolated harness verified Ash baseline/reset byte-identical, Mac
+  apply/palette switches, 14 invalid token cases, corrupt Mako/marker
+  rejection, palette-check rejection and transaction rollback;
+  `./scripts/check` and `./scripts/personalization validate` pass. Updated
+  README and `.ai/` memory. Awaiting evaluation before P1-8.
 - 2026-12-26: P1-6 done — added the existing `custom/power` module to the
   unified Mac bar after `custom/control-center` in the generated layout, so
   its `on-click: nwg-bar` opens the same four-action menu as the separated

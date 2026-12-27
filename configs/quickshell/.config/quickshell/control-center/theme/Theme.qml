@@ -50,6 +50,13 @@ Singleton {
     property int notificationPadding: 5
     property int notificationMargin: 10
     property int notificationOuterMargin: 0
+    property int notificationWidth: 300
+    property int notificationHeight: 100
+    property int notificationIconSize: 64
+    property int notificationIconRadius: 0
+    property string notificationBodyStyle: "same"
+    property string notificationLowBorderRole: "accent-dim"
+    property real notificationCriticalOpacity: 1.0
     property int calendarPadding: 8
     // END theme-style
 

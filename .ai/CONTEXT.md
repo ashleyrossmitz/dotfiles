@@ -1,6 +1,6 @@
 # Project context
 
-Updated: 2026-12-26
+Updated: 2026-12-27
 Repository: `~/dotfiles` (`git@github.com:ashleyrossmitz/dotfiles.git`), branch `main`.
 Memory: `.ai/` is versioned in git and available after cloning.
 
@@ -244,14 +244,17 @@ separately for a quick color check.
   optional `fit` and optional `[style]` (radii,
   border widths, shadow, blur, surface/window/terminal/overlay opacity,
   spacing, animations, title size, pill controls, monochrome icons,
-  notification geometry, calendar padding, Fuzzel selection tint and
-  transparency, glass highlight opacity, Waybar composition). Ash omits
+  notification geometry, icon/body typography, low/critical urgency roles,
+  calendar padding, Fuzzel selection tint and transparency, glass highlight
+  opacity, Waybar composition). Ash omits
   `[style]` and uses defaults that reproduce the original square opaque look;
   Mac sets rounded corners with outer `window_radius = 18` above card
   `radius = 12`, strongly translucent layers (`surface_opacity = 0.66`,
   `window_opacity = 0.72`, `terminal_opacity = 0.82`, `bar_opacity = 0.62`),
-  soft shadows, blur, subtle top highlights, pill controls, monochrome icons
-  and a unified top bar, with Inter for interface and JetBrainsMono Nerd Font
+  soft shadows, blur, subtle top highlights, pill controls, monochrome icons,
+  a unified top bar and polished Mako notifications (360 px cards, 40 px
+  rounded icons, smaller body, muted low urgency, translucent critical
+  surface), with Inter for interface and JetBrainsMono Nerd Font
   Mono for terminal/editor text, with the Apple dark-mode system palette on
   `mac-wallpaper.jpeg`; `mac-graphite.png` stays as an alternative. Style
   tokens and palette colors are rendered into marker blocks in niri,
@@ -378,10 +381,26 @@ separately for a quick color check.
   validation rejects a stale layout and rejects invalid enum values;
   rollback restores it with the other style files. String tokens are
   validated against `STYLE_CHOICES` and serialized as quoted QML strings.
+- Notifications (Mako): style tokens `notification_padding`,
+  `notification_margin`, `notification_outer_margin`, `notification_width`,
+  `notification_height`, `notification_icon_size`, `notification_icon_radius`,
+  `notification_body_style`, `notification_low_border_role` and
+  `notification_critical_opacity`. `mako_style_body` adds
+  width/height/max-icon-size/icon-border-radius/format only when non-default;
+  the default marker block matches Ash byte-identically. Mac sets padding 14,
+  margin 10, outer margin 6 (16 px top/right inset aligned below the floating
+  bar), width 360, height 180, icon size 40, icon radius 8, `smaller` body
+  (`<b>%s</b>` title plus smaller body span), low border `border` and critical
+  opacity 0.86 (`#2c2c2edb`). Urgency lines live outside the marker block:
+  `apply_style` rewrites `[urgency=low] border-color` and
+  `[urgency=critical] background-color`, style validation checks them, and
+  `palette-check` reads `notificationLowBorderRole`/`notificationCriticalOpacity`
+  from `Theme.qml` so palette switches re-render both roles. Mako's 12.5 pt
+  Inter comes from `font_size_delta = 2`.
 - The Control Center theme takes colors from `palette.toml` and style tokens
   from `Theme.qml` (checked by `palette-check` and style validation); the
   default font is Departure Mono. `Theme` color properties, `fontFamily` and
-  the 42 style tokens are writable so `PersonalizationService` updates the UI
+  the 49 style tokens are writable so `PersonalizationService` updates the UI
   immediately from action results; derived surfaces, `accentSoft`, `hover`,
   `highlight`, `overlay` and `accentText` adapt controls. `shell.qml` uses a
   transparent `FloatingWindow` with a rounded surface backdrop, rounded
@@ -436,6 +455,16 @@ separately for a quick color check.
   parse). Follow-up 2026-12-26 balanced Fuzzel to `background=1c1c1e73`,
   `prompt=ffffffff`, `match=64d2ffff`, `selection=48484ae6` and launcher blur
   `saturation 0.65` after live wallpaper/Alacritty screenshot comparisons.
+- Mac P1-7 verified on 2026-12-27: live low/normal/critical Mako
+  notifications rendered 360 px wide cards with dynamic ~106 px height,
+  10 px gaps, 16 px top/right insets aligned below the floating bar, 40 px
+  rounded icons, bold title/smaller body, muted low-priority text, neutral
+  borders and translucent critical surface (`2c2c2edb`, red border) without
+  truncation; `makoctl list -j` confirmed all three urgencies. Isolated tests
+  verified Ash baseline/reset byte-identical (Mako matches HEAD), Mac
+  apply/palette switches, 14 invalid token cases, corrupt Mako/marker
+  rejection by style validation and palette-check, and transactional rollback;
+  `./scripts/check` and `./scripts/personalization validate` passed.
 - Mac P1-6 verified on 2026-12-26: the unified Mac layout appends the shared
   `custom/power` module after `custom/control-center`; its existing
   `on-click: nwg-bar` opens the unchanged four-action menu (Lock, Logout,

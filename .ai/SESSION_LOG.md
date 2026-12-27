@@ -2,6 +2,66 @@
 
 New entries on top. Each entry: goal, done, unfinished, next step.
 
+## 2026-12-27 — Mac P1-7: Notifications polish
+
+**Goal:** make Mac Mako notifications readable and macOS-like (placement,
+width, spacing, typography, urgency colors, icon/text alignment), verify live
+low/normal/critical notifications, keep Ash bytes unchanged and preserve
+transactional validation/rollback and the live Mac state; stop for evaluation
+before P1-8.
+
+**Done:**
+- `scripts/personalization_style.py`: added seven validated style tokens:
+  `notification_width` (200–640, default 300, Mac 360),
+  `notification_height` (60–480, default 100, Mac 180),
+  `notification_icon_size` (16–128, default 64, Mac 40),
+  `notification_icon_radius` (0–32, default 0, Mac 8),
+  `notification_body_style` (`same`/`smaller`, default `same`, Mac
+  `smaller` using a bold summary and `<span size="smaller">%b</span>` body
+  format), `notification_low_border_role` (`accent-dim`/`border`, default
+  `accent-dim`, Mac `border`) and `notification_critical_opacity`
+  (0.25–1.0, default 1.0, Mac 0.86 → `#2c2c2edb`). `mako_style_body` emits
+  width/height/max-icon-size/icon-border-radius/format only when non-default;
+  `mako_urgency_values`/`update_mako_urgency` rewrite `[urgency=low]
+  border-color` and `[urgency=critical] background-color` outside the marker
+  block and fail when a line is missing or duplicated; `_validate_mako_urgency`
+  checks both lines.
+- `scripts/palette-check`: reads `notificationLowBorderRole` and
+  `notificationCriticalOpacity` from `Theme.qml` and validates the low-border
+  palette role plus exact critical background alpha.
+- `Theme.qml` defaults and `PersonalizationService.qml` live sync gained the
+  seven new token properties; `themes/mac/theme.toml` sets padding 14, margin
+  10, outer margin 6, width 360, height 180, icon size 40, icon radius 8,
+  smaller body, low border `border` and critical opacity 0.86. The combined
+  outer margin + margin keeps the 16 px top/right inset aligned with the
+  floating bar.
+- Live verification: captured the final low/normal/critical notifications
+  with `makoctl list -j`, `/tmp/opencode/p17-final.png` and crop
+  `/tmp/opencode/p17-final-crop.jpg`; cards were 360 px wide with a dynamic
+  ~106 px height (three-line body, no truncation), 10 px gaps, 16 px top and
+  right insets, 40 px rounded icons, bold title/smaller body, muted low text
+  with neutral border, and critical `#2c2c2edb` surface with red border.
+  `makoctl reload` accepted the config.
+- Isolated harness: Ash baseline validation and byte-identical reset (Mako
+  matches HEAD), Mac apply output, Mac style under Ash/Mac palette switches,
+  14 invalid token cases rejected, corrupt Mako urgency/marker rejected by
+  style validation and palette-check, rollback restored all 15 target files
+  byte-identically, and corrupt Mako aborted apply with rollback.
+  `./scripts/check` and `./scripts/personalization validate` pass.
+- Updated README and `.ai/` memory (`CONTEXT`, `ARCHITECTURE`, `DECISIONS`,
+  `MAC_THEME_PLAN`, `KNOWN_ISSUES`, `ROADMAP`, `SESSION_LOG`).
+
+**Unfinished / notes:**
+- Active live state remains Mac; the 15 generated Mac config diffs stay
+  uncommitted.
+- Live icon verification used explicit AdwaitaLegacy PNG paths
+  (`/usr/share/icons/AdwaitaLegacy/48x48/legacy/dialog-*.png`) because Mako's
+  default icon lookup does not resolve symbolic theme names without an
+  `icon-path` entry; icon theme lookup was left unchanged.
+
+**Next:** wait for explicit evaluation of P1-7, then advance to P1-8 per
+`.ai/MAC_THEME_PLAN.md` and `.ai/ROADMAP.md`.
+
 ## 2026-12-26 — Mac P1-6: Waybar power button and themed menu
 
 **Goal:** add a power button to the unified Mac Waybar opening a

@@ -112,11 +112,20 @@ STYLE_SPEC = (
     ("notification_padding", "notificationPadding", "int", 5, 0, 32),
     ("notification_margin", "notificationMargin", "int", 10, 0, 32),
     ("notification_outer_margin", "notificationOuterMargin", "int", 0, 0, 48),
+    ("notification_width", "notificationWidth", "int", 300, 200, 640),
+    ("notification_height", "notificationHeight", "int", 100, 60, 480),
+    ("notification_icon_size", "notificationIconSize", "int", 64, 16, 128),
+    ("notification_icon_radius", "notificationIconRadius", "int", 0, 0, 32),
+    ("notification_body_style", "notificationBodyStyle", "string", "same", None, None),
+    ("notification_low_border_role", "notificationLowBorderRole", "string", "accent-dim", None, None),
+    ("notification_critical_opacity", "notificationCriticalOpacity", "real", 1.0, 0.25, 1.0),
     ("calendar_padding", "calendarPadding", "int", 8, 0, 32),
 )
 
 STYLE_CHOICES = {
     "bar_style": ("separated", "unified"),
+    "notification_body_style": ("same", "smaller"),
+    "notification_low_border_role": ("accent-dim", "border"),
 }
 
 STYLE_DEFAULTS = {entry[0]: entry[3] for entry in STYLE_SPEC}
@@ -631,16 +640,72 @@ def update_vscodium_font_size(text: str, delta: int) -> str:
     return json.dumps(data, indent=4, ensure_ascii=False) + "\n"
 
 
+MAKO_DEFAULT_WIDTH = 300
+MAKO_DEFAULT_HEIGHT = 100
+MAKO_DEFAULT_ICON_SIZE = 64
+MAKO_SMALLER_BODY_FORMAT = r'<b>%s</b>\n<span size="smaller">%b</span>'
+
+
 def mako_style_body(style: dict, palette: dict) -> str:
     background = alpha_hex(palette["colors"]["bg"], style["surface_opacity"])
-    return (
-        f"background-color={background}\n"
-        f"border-size={style['border_width']}\n"
-        f"border-radius={style['radius']}\n"
-        f"padding={style['notification_padding']}\n"
-        f"margin={style['notification_margin']}\n"
-        f"outer-margin={style['notification_outer_margin']}\n"
-    )
+    lines = [
+        f"background-color={background}",
+        f"border-size={style['border_width']}",
+        f"border-radius={style['radius']}",
+        f"padding={style['notification_padding']}",
+        f"margin={style['notification_margin']}",
+        f"outer-margin={style['notification_outer_margin']}",
+    ]
+    if style["notification_width"] != MAKO_DEFAULT_WIDTH:
+        lines.append(f"width={style['notification_width']}")
+    if style["notification_height"] != MAKO_DEFAULT_HEIGHT:
+        lines.append(f"height={style['notification_height']}")
+    if style["notification_icon_size"] != MAKO_DEFAULT_ICON_SIZE:
+        lines.append(f"max-icon-size={style['notification_icon_size']}")
+    if style["notification_icon_radius"] != 0:
+        lines.append(f"icon-border-radius={style['notification_icon_radius']}")
+    if style["notification_body_style"] == "smaller":
+        lines.append(f"format={MAKO_SMALLER_BODY_FORMAT}")
+    return "\n".join(lines) + "\n"
+
+
+def mako_urgency_values(style: dict, palette: dict) -> dict[tuple[str, str], str]:
+    return {
+        ("urgency=low", "border-color"): palette["colors"][
+            style["notification_low_border_role"]
+        ],
+        ("urgency=critical", "background-color"): alpha_hex(
+            palette["colors"]["bg-card"],
+            style["notification_critical_opacity"],
+        ),
+    }
+
+
+def update_mako_urgency(text: str, style: dict, palette: dict) -> str:
+    replacements = mako_urgency_values(style, palette)
+    found = {key: 0 for key in replacements}
+    section = None
+    result = []
+    for line in text.splitlines():
+        stripped = line.strip()
+        if stripped.startswith("[") and stripped.endswith("]"):
+            section = stripped[1:-1].strip()
+            result.append(line)
+            continue
+        match = re.match(r"^(\s*([a-z-]+)\s*=\s*)(.*)$", line)
+        if match is not None:
+            key = (section, match.group(2))
+            if key in replacements:
+                line = match.group(1) + replacements[key]
+                found[key] += 1
+        result.append(line)
+    for (urgency, option), count in found.items():
+        if count != 1:
+            raise StyleError(
+                f"{MAKO_FILE}: expected one [{urgency}] {option} line, "
+                f"found {count}"
+            )
+    return "\n".join(result) + ("\n" if text.endswith("\n") else "")
 
 
 # ---------------------------------------------------------------- Waybar
@@ -1449,6 +1514,7 @@ def apply_style(style: dict, palette: dict, tx: pp.FileTransaction) -> None:
             text = update_fuzzel_font_size(text, style)
         elif relpath == MAKO_FILE:
             text = update_mako_font_size(text, style)
+            text = update_mako_urgency(text, style, palette)
         pp.write_text(path, text)
 
     layout = ROOT / WAYBAR_LAYOUT_FILE
@@ -1549,6 +1615,37 @@ def _validate_mako_font_size(text: str, style: dict) -> list[str]:
     return []
 
 
+def _validate_mako_urgency(text: str, style: dict, palette: dict) -> list[str]:
+    expected = mako_urgency_values(style, palette)
+    found: dict[tuple[str, str], list[str]] = {key: [] for key in expected}
+    section = None
+    for line in text.splitlines():
+        stripped = line.strip()
+        if stripped.startswith("[") and stripped.endswith("]"):
+            section = stripped[1:-1].strip()
+            continue
+        if stripped == "" or stripped.startswith("#") or "=" not in stripped:
+            continue
+        option, value = stripped.split("=", 1)
+        key = (section, option.strip())
+        if key in found:
+            found[key].append(value.strip())
+    errors = []
+    for (urgency, option), expected_value in expected.items():
+        values = found[(urgency, option)]
+        if len(values) != 1:
+            errors.append(
+                f"{MAKO_FILE}: expected one [{urgency}] {option} line, "
+                f"found {len(values)}"
+            )
+        elif values[0] != expected_value:
+            errors.append(
+                f"{MAKO_FILE}: [{urgency}] {option} is {values[0]}, "
+                f"expected {expected_value}"
+            )
+    return errors
+
+
 def _validate_vscodium_font_size(text: str, style: dict) -> list[str]:
     try:
         data = json.loads(text)
@@ -1601,6 +1698,7 @@ def validate_style_files(style: dict, palette: dict) -> None:
             errors.extend(_validate_fuzzel_font_size(text, style))
         elif relpath == MAKO_FILE:
             errors.extend(_validate_mako_font_size(text, style))
+            errors.extend(_validate_mako_urgency(text, style, palette))
     layout_path = ROOT / WAYBAR_LAYOUT_FILE
     try:
         layout_text = pp.read_text(layout_path)

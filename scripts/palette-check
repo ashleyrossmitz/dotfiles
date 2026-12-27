@@ -291,6 +291,26 @@ def parse_sections(text):
     return values
 
 
+def parse_section_hex(text):
+    section = None
+    values = {}
+
+    for line in text.splitlines():
+        stripped = line.strip()
+        if stripped.startswith("[") and stripped.endswith("]"):
+            section = stripped[1:-1].strip()
+            continue
+        if "=" not in stripped or stripped.startswith("#"):
+            continue
+
+        key, value = stripped.split("=", 1)
+        hex_match = HEX_RE.search(value)
+        if hex_match is not None:
+            values[(section, key.strip())] = hex_match.group(0).lower()
+
+    return values
+
+
 def check_alacritty(text, palette, ansi, allowed, errors):
     relpath = "configs/alacritty/.config/alacritty/alacritty.toml"
     values = parse_sections(text)
@@ -431,9 +451,39 @@ def check_fuzzel(
         expect(errors, f"{relpath}: [colors] {key}", actual, palette[token], token)
 
 
-def check_mako(text, palette, errors):
+def mako_low_border_role_from_theme(text, errors):
+    match = re.search(
+        r'(?m)^\s*property string notificationLowBorderRole:\s*"([^"]*)"\s*$',
+        text,
+    )
+    if match is None:
+        errors.append(
+            f"{THEME_QML_FILE}: style.notificationLowBorderRole not found"
+        )
+        return "accent-dim"
+    return match.group(1)
+
+
+def mako_critical_opacity_from_theme(text, errors):
+    match = re.search(
+        r"(?m)^\s*property real notificationCriticalOpacity:\s*"
+        r"([0-9]+(?:\.[0-9]+)?)\s*$",
+        text,
+    )
+    if match is None:
+        errors.append(
+            f"{THEME_QML_FILE}: style.notificationCriticalOpacity not found"
+        )
+        return 1.0
+    return float(match.group(1))
+
+
+def check_mako(
+    text, palette, errors, low_border_role="accent-dim", critical_opacity=1.0
+):
     relpath = MAKO_FILE
     values = parse_sections(text)
+    raw_values = parse_section_hex(text)
 
     roles = {
         (None, "background-color"): "bg",
@@ -441,14 +491,38 @@ def check_mako(text, palette, errors):
         (None, "border-color"): "border",
         (None, "progress-color"): "accent",
         ("urgency=low", "text-color"): "fg-muted",
-        ("urgency=low", "border-color"): "accent-dim",
-        ("urgency=critical", "background-color"): "bg-card",
         ("urgency=critical", "text-color"): "fg",
         ("urgency=critical", "border-color"): "error",
     }
     for (section, key), token in roles.items():
         label = relpath if section is None else f"{relpath}: [{section}]"
         expect(errors, f"{label}: {key}", values.get((section, key)), palette[token], token)
+
+    expected_low_border = palette.get(low_border_role)
+    if expected_low_border is None:
+        errors.append(
+            f"{relpath}: unknown low border palette role {low_border_role!r}"
+        )
+    else:
+        expect(
+            errors,
+            f"{relpath}: [urgency=low]: border-color",
+            raw_values.get(("urgency=low", "border-color")),
+            expected_low_border,
+            low_border_role,
+        )
+
+    alpha = max(0, min(255, round(critical_opacity * 255)))
+    expected_critical_bg = palette["bg-card"] + (
+        "" if alpha == 255 else f"{alpha:02x}"
+    )
+    expect(
+        errors,
+        f"{relpath}: [urgency=critical]: background-color",
+        raw_values.get(("urgency=critical", "background-color")),
+        expected_critical_bg,
+        f"bg-card at opacity {critical_opacity:g}",
+    )
 
     if re.search(r"(?m)^progress-color=(?!over\s+)", text) is not None:
         errors.append(f"{relpath}: progress-color must use over")
@@ -601,7 +675,19 @@ def main():
         selection_tint,
         fuzzel_transparent,
     )
-    check_mako(texts[MAKO_FILE], palette, errors)
+    low_border_role = mako_low_border_role_from_theme(
+        texts[THEME_QML_FILE], errors
+    )
+    critical_opacity = mako_critical_opacity_from_theme(
+        texts[THEME_QML_FILE], errors
+    )
+    check_mako(
+        texts[MAKO_FILE],
+        palette,
+        errors,
+        low_border_role,
+        critical_opacity,
+    )
     check_vscodium_theme(texts[VSCODIUM_THEME_FILE], palette, ansi, errors)
 
     check_defines(

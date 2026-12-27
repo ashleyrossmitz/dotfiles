@@ -1,6 +1,6 @@
 # Architecture
 
-Updated: 2026-12-25
+Updated: 2026-12-27
 
 ## Layers
 
@@ -102,7 +102,9 @@ theme manifest contains `name`, `description`, `palette`, `font`, optional
 `cursor`, `cursor_size`, optional `fit` and optional `[style]`. Style tokens
 cover corners, borders, shadows, blur, surface/window/terminal/overlay
 opacity, spacing, animation timing, pill controls, monochrome icons,
-notification geometry, calendar padding, Waybar composition (enum
+notification geometry/typography/urgency (width, max height, icon size/radius,
+smaller body format, low-border palette role, critical background opacity),
+calendar padding, Waybar composition (enum
 `bar_style`, `bar_radius`, `bar_opacity`, `bar_padding`, `bar_margin`,
 `module_spacing`, `module_background`), a `font_size_delta` UI size increase
 (default 0; Mac 2), a `selection_tint` Fuzzel highlight blend (default 0; Mac
@@ -123,7 +125,11 @@ reuses `custom/power` after `custom/control-center` while separated keeps
 the original dot-glyph `niri/workspaces` module), updates
 Fuzzel/mako/VSCodium UI font sizes
 (VSCodium `workbench.experimental.fontSize = 13 + delta`, omitted at 0;
-Pango/GTK sizes converted from px to pt), derives Fuzzel's normal-mode
+Pango/GTK sizes converted from px to pt), emits Mako marker overrides
+(`width`, `height`, `max-icon-size`, `icon-border-radius`, `format`) only
+when non-default and rewrites `[urgency=low] border-color` and
+`[urgency=critical] background-color` outside the marker block, derives
+Fuzzel's normal-mode
 selection color by blending palette `bg-alt` toward `accent` with
 `selection_tint`, renders Fuzzel's `[border]` block with `width`, `radius`
 and `selection-radius` (`radius_small`), applies `fuzzel_transparent`
@@ -419,7 +425,8 @@ dependencies and uses no secrets. Runtime checks (`niri validate`,
   style tokens (radii, borders, opacity, blur, shadows, spacing, animation,
   title size, UI font-size delta, selection tint, Fuzzel transparency,
   highlight opacity, Waybar composition tokens, pill controls, monochrome
-  icons) and derives surfaces, `accentSoft`, `hover`, `highlight`, `overlay`,
+  icons, notification geometry/typography/urgency) and derives surfaces,
+  `accentSoft`, `hover`, `highlight`, `overlay`,
   `shadowColor` and `accentText`.
   `Theme.fontSize(base)` adds the active `fontSizeDelta` to Control Center
   text; fixed text containers and buttons grow with the delta, and
@@ -540,10 +547,13 @@ dependencies and uses no secrets. Runtime checks (`niri validate`,
   Fuzzel transparency, highlight opacity, Waybar composition tokens
   (`bar_style` enum `separated`/`unified`, `bar_radius`, `bar_opacity`,
   `bar_padding`, `bar_margin`, `module_spacing`, `module_background`), pill
-  controls, monochrome icons, notification geometry and calendar padding;
+  controls, monochrome icons, notification geometry/typography/urgency and
+  calendar padding;
   Ash omits `[style]` so the defaults reproduce the original Ash look and
   separated modules. Marker blocks (`BEGIN/END theme-style`) in native
-  configs are rendered from these tokens and the active palette;
+  configs are rendered from these tokens and the active palette; Mako's
+  urgency rules stay outside the marker block and are validated with the
+  active palette;
   `bar_style = unified` selects the unified Waybar layout (generated
   `layout.jsonc`, Mac opts in with radius 12, opacity 0.62, padding 8,
   margin 16, spacing 8 and transparent modules, and paginated numbered
@@ -557,10 +567,13 @@ dependencies and uses no secrets. Runtime checks (`niri validate`,
   Fuzzel renders a 45% graphite veil with white prompt, cyan matches and
   neutral border selection, and launcher layer blur uses `xray false` plus
   `saturation 0.65` so transparent surfaces sample the live content below
-  without amplifying wallpaper colors. Fuzzel selection/role colors and
-  alphas, Fuzzel/mako font sizes, VSCodium `workbench.experimental.fontSize`
-  and the Waybar layout are validated alongside them and reset to baseline
-  defaults at their Ash values.
+  without amplifying wallpaper colors. Mac's Mako notifications use 360 px
+  wide cards, 180 px max height, 40 px icons with 8 px radius, padding 14,
+  `border` low-priority border, critical `bg-card` at 0.86 opacity and a
+  smaller body span with a bold title. Fuzzel selection/role colors and
+  alphas, Fuzzel/mako font sizes, Mako urgency colors/opacity, VSCodium
+  `workbench.experimental.fontSize` and the Waybar layout are validated
+  alongside them and reset to baseline defaults at their Ash values.
 - Adding a built-in preset is data only; `scripts/personalization validate`
   checks references to built-in palettes and wallpapers, validates style keys
   and renders every theme style, without requiring installed fonts or

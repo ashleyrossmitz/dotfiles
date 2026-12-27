@@ -1153,3 +1153,41 @@ passing `nwg-bar` CLI margins/position from the shared Waybar module config —
 would also alter Ash's separated bar; changing nwg-bar geometry or adding new
 style tokens — existing token-driven Mac marker already matches the bar and
 P1-6 does not ask for a new presentation model.
+
+## 2026-12-27 — Mac notification presentation via Mako tokens
+
+**Decision:** add seven validated style tokens for Mako notifications:
+`notification_width` (int 200–640, default 300, Mac 360),
+`notification_height` (int 60–480 max card height, default 100, Mac 180),
+`notification_icon_size` (int 16–128, default 64, Mac 40),
+`notification_icon_radius` (int 0–32, default 0, Mac 8),
+`notification_body_style` (enum `same`/`smaller`, default `same`, Mac
+`smaller`), `notification_low_border_role` (enum `accent-dim`/`border`,
+default `accent-dim`, Mac `border`) and `notification_critical_opacity`
+(real 0.25–1.0, default 1.0, Mac 0.86). `mako_style_body` emits `width`,
+`height`, `max-icon-size`, `icon-border-radius` and the bold-title/smaller-body
+`format` only when non-default. The `[urgency=low] border-color` and
+`[urgency=critical] background-color` lines stay outside the marker block and
+are rewritten by `apply_style` and checked by style validation and
+`palette-check` (reading `notificationLowBorderRole` and
+`notificationCriticalOpacity` from `Theme.qml`), so palette switches re-render
+them. Mac keeps `margin = 10`, `outer_margin = 6` and `font_size_delta = 2`,
+raising padding to 14: the 16 px top/right card inset aligns with the floating
+bar, 360 px width and 180 px max height fit wrapped bodies, 40 px rounded
+icons align with the title, and the critical surface stays readable at
+`#2c2c2edb` with its red border. Ash defaults reproduce the original marker
+bytes and rewrite the urgency lines to their original values byte-identically.
+**Why:** Mako's 300 px/100 px defaults and 64 px icons clipped multi-line
+text, the blue `accent-dim` low-urgency border drew too much attention, and
+the opaque critical card broke the frosted Mac language. Tokens keep the
+behavior in the established schema/Theme.qml/payload/live-sync path,
+transactional validation and palette-aware rendering instead of hard-coding
+Mac values; matching Mako defaults at Ash values preserves the reset target.
+**Rejected:** hard-coding Mac geometry or colors in Mako's static config —
+bypasses transactional style/palette updates and preset switching; moving the
+urgency sections into the marker block or regenerating the whole Mako file —
+changes Ash's baseline structure unnecessarily; adding a separate body font
+size token or fixed Pango point size — a relative `smaller` span keeps the
+title/body hierarchy with `font_size_delta`; adding `icon-path`/symbolic icon
+theme lookup in this task — separate lookup behavior (the live check used
+explicit AdwaitaLegacy PNG paths to verify alignment).

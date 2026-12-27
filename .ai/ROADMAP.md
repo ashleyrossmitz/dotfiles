@@ -1,6 +1,6 @@
 # Roadmap
 
-Updated: 2026-12-26
+Updated: 2026-12-27
 
 ## Done
 
@@ -172,6 +172,18 @@ Updated: 2026-12-26
   stay byte-identical. Verified live bar and menu screenshots, GTK CSS
   parsing, isolated Ash byte-identical/corrupt-layout rollback tests and
   static checks.
+- [x] 2026-12-27: Mac P1-7 notifications polish: added validated style
+  tokens for Mako card width/height, icon size/radius, smaller body style,
+  low-border palette role and critical background opacity; the marker block
+  emits geometry/format overrides only when non-default and `apply_style`,
+  validation and `palette-check` manage the urgency lines outside the marker
+  block, so palette switching re-renders them. Mac uses 360 px cards, 180 px
+  max height, 40 px rounded icons, padding 14, neutral low border/muted text,
+  critical `bg-card` at 0.86 opacity (`2c2c2edb`) and Inter 12.5 pt with a
+  bold title and smaller body, keeping 16 px top/right insets aligned below
+  the floating bar. Ash defaults keep marker bytes and urgency lines
+  byte-identical. Verified live low/normal/critical notifications, isolated
+  apply/palette-switch/rollback/corrupt-input tests and static checks.
 
 ## In progress
 
@@ -190,8 +202,9 @@ Updated: 2026-12-26
 
 Refreshed 2026-12-24 from the user's Obsidian notes. Detailed requirements
 and acceptance live in `.ai/MAC_THEME_PLAN.md` and `.ai/ASHOS_PLAN.md`.
-A0-1 and Mac P1-4 were completed on 2026-12-25, and Mac P1-5 and P1-6 on
-2026-12-26; the next task after evaluation is P1-7. The urgent bug came
+A0-1 and Mac P1-4 were completed on 2026-12-25, Mac P1-5 and P1-6 on
+2026-12-26, and Mac P1-7 on 2026-12-27; the next task after evaluation is
+P1-8. The urgent bug came
 first; Mac visual foundations and P1
 features follow, then cross-theme P1 features, P2
 refinements/animations/cleanup and optional P3 experiments. Every task must
@@ -203,9 +216,9 @@ keep its own performance budget and validation/rollback guarantees.
    done 2026-12-25; Fuzzel balanced 2026-12-26.
 3. **P1-5** Mac numbered and balanced workspaces — done 2026-12-26.
 4. **P1-6** Mac Waybar power button and power menu — done 2026-12-26.
-5. **P1-7** Mac notifications presentation polish — next after P1-6
+5. **P1-7** Mac notifications presentation polish — done 2026-12-27.
+6. **P1-8** Mac calendar alignment and theme styling — next after P1-7
    evaluation.
-6. **P1-8** Mac calendar alignment and theme styling.
 7. **A1-1** Waybar active keyboard-layout indicator.
 8. **A1-2** Theme-aware wallpaper menu on `Mod+W` with per-theme catalogs and
    pinned wallpapers.

@@ -478,17 +478,36 @@ above.
 
 ## Mac theme
 
+### [resolved] Mac notifications were cramped and off-style
+
+The Mac Mako config inherited Mako's 300 px width and 100 px height defaults,
+so multi-line notification bodies truncated; low urgency used a bright blue
+`accent-dim` border, critical used an opaque `bg-card` surface, and 64 px
+icons dominated the card. P1-7 (2026-12-27) added validated style tokens for
+notification width/height, icon size/radius, body style, low-border palette
+role and critical background opacity, and taught `apply_style`, validation
+and `palette-check` to manage the urgency lines outside the marker block. Mac
+now renders 360 px wide cards with 180 px max height (cards grow to fit, ~106 px
+for three body lines), 10 px gaps, 16 px top/right insets aligned below the
+floating bar, 40 px icons with 8 px radius, Inter 12.5 pt with a bold title and
+smaller body, muted low-priority text over a neutral `border` outline, and a
+translucent critical surface (`bg-card` at 0.86, `#2c2c2edb`) with a red
+border. Ash defaults emit the original marker bytes and rewrite urgency lines
+to their original values, so reset stays byte-identical. Verified live
+low/normal/critical notifications and isolated apply/palette/rollback/
+corrupt-input tests plus static checks.
+
 ### [open] Mac shell polish gaps from the additional note
 
 The additional Mac note (captured 2026-12-23) lists several current visual and
-functional gaps: notifications and calendar need alignment/theme fixes;
-clicking the gear opens the full Control Center instead of a compact
-quick-settings popover with a separate full Control Center action; and volume
-is not macOS-like. Fuzzel's static/opaque background and later
-saturation/palette balance were resolved by P1-4 and its 2026-12-26 follow-up,
-the Mac bar's numbered workspaces were resolved by P1-5, and its power
-button/menu was resolved by P1-6 (see above).
-**Action:** tracked as P1-7, P1-8, P2-3 and P2-4 in
+functional gaps: calendar needs alignment/theme fixes; clicking the gear
+opens the full Control Center instead of a compact quick-settings popover with
+a separate full Control Center action; and volume is not macOS-like. Fuzzel's
+static/opaque background and later saturation/palette balance were resolved by
+P1-4 and its 2026-12-26 follow-up, the Mac bar's numbered workspaces were
+resolved by P1-5, its power button/menu was resolved by P1-6, and
+notifications were resolved by P1-7 (see above).
+**Action:** tracked as P1-8, P2-3 and P2-4 in
 `.ai/MAC_THEME_PLAN.md`; update this entry as each item is resolved.
 
 ## Intentional oddities
