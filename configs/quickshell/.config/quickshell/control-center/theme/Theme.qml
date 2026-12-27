@@ -50,6 +50,7 @@ Singleton {
     property int notificationPadding: 5
     property int notificationMargin: 10
     property int notificationOuterMargin: 0
+    property real notificationOpacity: 1.0
     property int notificationWidth: 300
     property int notificationHeight: 100
     property int notificationIconSize: 64

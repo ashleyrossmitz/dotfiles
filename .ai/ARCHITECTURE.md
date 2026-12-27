@@ -102,9 +102,10 @@ theme manifest contains `name`, `description`, `palette`, `font`, optional
 `cursor`, `cursor_size`, optional `fit` and optional `[style]`. Style tokens
 cover corners, borders, shadows, blur, surface/window/terminal/overlay
 opacity, spacing, animation timing, pill controls, monochrome icons,
-notification geometry/typography/urgency (width, max height, icon size/radius,
-smaller body format, low-border palette role, critical background opacity),
-calendar padding, Waybar composition (enum
+notification background/geometry/typography/urgency (card background
+opacity, width, max height, icon size/radius, smaller body format, low-border
+palette role, critical background opacity), calendar padding, Waybar
+composition (enum
 `bar_style`, `bar_radius`, `bar_opacity`, `bar_padding`, `bar_margin`,
 `module_spacing`, `module_background`), a `font_size_delta` UI size increase
 (default 0; Mac 2), a `selection_tint` Fuzzel highlight blend (default 0; Mac
@@ -125,11 +126,11 @@ reuses `custom/power` after `custom/control-center` while separated keeps
 the original dot-glyph `niri/workspaces` module), updates
 Fuzzel/mako/VSCodium UI font sizes
 (VSCodium `workbench.experimental.fontSize = 13 + delta`, omitted at 0;
-Pango/GTK sizes converted from px to pt), emits Mako marker overrides
-(`width`, `height`, `max-icon-size`, `icon-border-radius`, `format`) only
-when non-default and rewrites `[urgency=low] border-color` and
-`[urgency=critical] background-color` outside the marker block, derives
-Fuzzel's normal-mode
+Pango/GTK sizes converted from px to pt), renders Mako's main background from
+`notification_opacity`, emits marker overrides (`width`, `height`,
+`max-icon-size`, `icon-border-radius`, `format`) only when non-default and
+rewrites `[urgency=low] border-color` and `[urgency=critical] background-color`
+outside the marker block, derives Fuzzel's normal-mode
 selection color by blending palette `bg-alt` toward `accent` with
 `selection_tint`, renders Fuzzel's `[border]` block with `width`, `radius`
 and `selection-radius` (`radius_small`), applies `fuzzel_transparent`
@@ -138,8 +139,11 @@ live-glass rules (45% `bg` veil, neutral `border` selection, `fg` prompt and
 `highlight_opacity` top highlights in CSS and QML, sets launcher layer blur
 to `saturation 0.65`, raises an enabled 1 px niri focus ring to 2 px so the
 overview does not drop its top/left edges, adds `background-effect` blocks
-with `xray false` on layer surfaces so blur samples the content below them,
-and validates the resulting files including the layout file. In unified mode
+with `xray false` on layer surfaces so blur samples the content below them
+(except `^notifications$`, where Mako's transparent surface margins would
+paint a blurred halo outside the cards; that rule keeps radius/shadow and
+popup radius without layer/popup blur), and validates the resulting files
+including the layout file. In unified mode
 the bar pads its inner box, because CSS padding on `window#waybar` does not
 grow Waybar's layer surface, sets module horizontal padding to half
 `bar_padding`, styles workspace buttons as equal 30×30 px tabular targets
@@ -425,8 +429,8 @@ dependencies and uses no secrets. Runtime checks (`niri validate`,
   style tokens (radii, borders, opacity, blur, shadows, spacing, animation,
   title size, UI font-size delta, selection tint, Fuzzel transparency,
   highlight opacity, Waybar composition tokens, pill controls, monochrome
-  icons, notification geometry/typography/urgency) and derives surfaces,
-  `accentSoft`, `hover`, `highlight`, `overlay`,
+  icons, notification background/geometry/typography/urgency) and derives
+  surfaces, `accentSoft`, `hover`, `highlight`, `overlay`,
   `shadowColor` and `accentText`.
   `Theme.fontSize(base)` adds the active `fontSizeDelta` to Control Center
   text; fixed text containers and buttons grow with the delta, and
@@ -547,13 +551,14 @@ dependencies and uses no secrets. Runtime checks (`niri validate`,
   Fuzzel transparency, highlight opacity, Waybar composition tokens
   (`bar_style` enum `separated`/`unified`, `bar_radius`, `bar_opacity`,
   `bar_padding`, `bar_margin`, `module_spacing`, `module_background`), pill
-  controls, monochrome icons, notification geometry/typography/urgency and
-  calendar padding;
+  controls, monochrome icons, notification background/geometry/typography/
+  urgency and calendar padding;
   Ash omits `[style]` so the defaults reproduce the original Ash look and
   separated modules. Marker blocks (`BEGIN/END theme-style`) in native
   configs are rendered from these tokens and the active palette; Mako's
   urgency rules stay outside the marker block and are validated with the
-  active palette;
+  active palette, and the notification layer rule omits blur while other
+  layer surfaces keep it;
   `bar_style = unified` selects the unified Waybar layout (generated
   `layout.jsonc`, Mac opts in with radius 12, opacity 0.62, padding 8,
   margin 16, spacing 8 and transparent modules, and paginated numbered
@@ -569,9 +574,11 @@ dependencies and uses no secrets. Runtime checks (`niri validate`,
   `saturation 0.65` so transparent surfaces sample the live content below
   without amplifying wallpaper colors. Mac's Mako notifications use 360 px
   wide cards, 180 px max height, 40 px icons with 8 px radius, padding 14,
-  `border` low-priority border, critical `bg-card` at 0.86 opacity and a
-  smaller body span with a bold title. Fuzzel selection/role colors and
-  alphas, Fuzzel/mako font sizes, Mako urgency colors/opacity, VSCodium
+  a sharp 60% opaque `bg` card background (`#1c1c1e99`) with no layer blur
+  outside its transparent margins, `border` low-priority border, critical
+  `bg-card` at 0.86 opacity and a smaller body span with a bold title. Fuzzel
+  selection/role colors and alphas, Fuzzel/mako font sizes, Mako main
+  background/urgency colors and opacities, VSCodium
   `workbench.experimental.fontSize` and the Waybar layout are validated
   alongside them and reset to baseline defaults at their Ash values.
 - Adding a built-in preset is data only; `scripts/personalization validate`

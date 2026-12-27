@@ -187,6 +187,23 @@ broad visual redesign comes before optional new surfaces.
 
 ### Work log
 
+- 2026-12-27: P1-7 follow-up — removed the niri notification layer blur so
+  no blurred rectangle is painted outside Mako's transparent margins (the
+  notifications layer rule keeps its card radius/shadow and popup radius but
+  omits layer and popup `background-effect`; other layer surfaces keep blur).
+  Added a validated `notification_opacity` token (real 0.25–1.0, default 1.0,
+  Mac 0.6 → Mako `background-color=#1c1c1e99`), independent of
+  `surface_opacity`; `palette-check` now verifies the main Mako background
+  alpha from `Theme.qml` as well. `Theme.qml` gains default
+  `notificationOpacity: 1.0`, `PersonalizationService.qml` syncs it live
+  (50 style tokens total), and Ash keeps byte-identical marker bytes. Verified
+  live low/normal/critical notifications: sharp wallpaper visible through
+  the translucent cards, no blurred halo outside frames, 360 px width,
+  10 px gaps, 16 px insets, critical `#2c2c2edb`/red border and muted low
+  priority readable; isolated harness passed Ash baseline/reset byte-identical,
+  Mac apply/palette switches, 17 invalid token cases, Niri notification blur
+  omission, corrupt Mako/marker/alpha rejection, palette-check rejection and
+  rollback; `./scripts/check` and `./scripts/personalization validate` pass.
 - 2026-12-27: P1-7 done — added seven validated Mako style tokens:
   `notification_width` (200–640, default 300, Mac 360),
   `notification_height` (60–480, default 100, Mac 180),

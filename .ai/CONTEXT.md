@@ -244,17 +244,18 @@ separately for a quick color check.
   optional `fit` and optional `[style]` (radii,
   border widths, shadow, blur, surface/window/terminal/overlay opacity,
   spacing, animations, title size, pill controls, monochrome icons,
-  notification geometry, icon/body typography, low/critical urgency roles,
-  calendar padding, Fuzzel selection tint and transparency, glass highlight
-  opacity, Waybar composition). Ash omits
+  notification geometry, card background opacity, icon/body typography,
+  low/critical urgency roles, calendar padding, Fuzzel selection tint and
+  transparency, glass highlight opacity, Waybar composition). Ash omits
   `[style]` and uses defaults that reproduce the original square opaque look;
   Mac sets rounded corners with outer `window_radius = 18` above card
   `radius = 12`, strongly translucent layers (`surface_opacity = 0.66`,
   `window_opacity = 0.72`, `terminal_opacity = 0.82`, `bar_opacity = 0.62`),
   soft shadows, blur, subtle top highlights, pill controls, monochrome icons,
   a unified top bar and polished Mako notifications (360 px cards, 40 px
-  rounded icons, smaller body, muted low urgency, translucent critical
-  surface), with Inter for interface and JetBrainsMono Nerd Font
+  rounded icons, smaller body, muted low urgency, sharp 60% translucent card
+  background without layer blur, translucent critical surface), with Inter
+  for interface and JetBrainsMono Nerd Font
   Mono for terminal/editor text, with the Apple dark-mode system palette on
   `mac-wallpaper.jpeg`; `mac-graphite.png` stays as an alternative. Style
   tokens and palette colors are rendered into marker blocks in niri,
@@ -382,10 +383,12 @@ separately for a quick color check.
   rollback restores it with the other style files. String tokens are
   validated against `STYLE_CHOICES` and serialized as quoted QML strings.
 - Notifications (Mako): style tokens `notification_padding`,
-  `notification_margin`, `notification_outer_margin`, `notification_width`,
-  `notification_height`, `notification_icon_size`, `notification_icon_radius`,
-  `notification_body_style`, `notification_low_border_role` and
-  `notification_critical_opacity`. `mako_style_body` adds
+  `notification_margin`, `notification_outer_margin`, `notification_opacity`,
+  `notification_width`, `notification_height`, `notification_icon_size`,
+  `notification_icon_radius`, `notification_body_style`,
+  `notification_low_border_role` and `notification_critical_opacity`.
+  `mako_style_body` renders the main background from `notification_opacity`
+  (default 1.0 → opaque Ash `#1c171d`; Mac 0.6 → `#1c1c1e99`) and adds
   width/height/max-icon-size/icon-border-radius/format only when non-default;
   the default marker block matches Ash byte-identically. Mac sets padding 14,
   margin 10, outer margin 6 (16 px top/right inset aligned below the floating
@@ -394,13 +397,17 @@ separately for a quick color check.
   opacity 0.86 (`#2c2c2edb`). Urgency lines live outside the marker block:
   `apply_style` rewrites `[urgency=low] border-color` and
   `[urgency=critical] background-color`, style validation checks them, and
-  `palette-check` reads `notificationLowBorderRole`/`notificationCriticalOpacity`
-  from `Theme.qml` so palette switches re-render both roles. Mako's 12.5 pt
+  `palette-check` reads `notificationLowBorderRole`/`notificationCriticalOpacity`/
+  `notificationOpacity` from `Theme.qml` so palette switches and main
+  background alpha stay validated. Niri's `^notifications$` layer rule omits
+  layer and popup `background-effect` blur (Mako's surface includes
+  transparent margins; blur painted a halo outside cards) while keeping card
+  radius/shadow and popup radius; other layer rules keep blur. Mako's 12.5 pt
   Inter comes from `font_size_delta = 2`.
 - The Control Center theme takes colors from `palette.toml` and style tokens
   from `Theme.qml` (checked by `palette-check` and style validation); the
   default font is Departure Mono. `Theme` color properties, `fontFamily` and
-  the 49 style tokens are writable so `PersonalizationService` updates the UI
+  the 50 style tokens are writable so `PersonalizationService` updates the UI
   immediately from action results; derived surfaces, `accentSoft`, `hover`,
   `highlight`, `overlay` and `accentText` adapt controls. `shell.qml` uses a
   transparent `FloatingWindow` with a rounded surface backdrop, rounded
@@ -455,6 +462,17 @@ separately for a quick color check.
   parse). Follow-up 2026-12-26 balanced Fuzzel to `background=1c1c1e73`,
   `prompt=ffffffff`, `match=64d2ffff`, `selection=48484ae6` and launcher blur
   `saturation 0.65` after live wallpaper/Alacritty screenshot comparisons.
+- Mac P1-7 follow-up verified on 2026-12-27: live low/normal/critical
+  notifications over the sharp wallpaper (`/tmp/opencode/p17-followup-final.png`
+  and crop `p17-followup-final-crop.jpg`) show no blurred halo outside the
+  360 px cards, margin samples match the no-notification wallpaper baseline,
+  and `#1c1c1e99` cards let the wallpaper show through with readable text;
+  critical stays `#2c2c2edb` with red border and low priority uses muted text.
+  Isolated harness verified Ash baseline/reset byte-identical, Mac apply with
+  Niri notification blur omitted while other layers keep blur, Mac
+  palette-switch validation, 17 invalid token cases, corrupt main alpha/
+  marker/urgency rejection and transactional rollback; `./scripts/check`,
+  `./scripts/palette-check` and `./scripts/personalization validate` passed.
 - Mac P1-7 verified on 2026-12-27: live low/normal/critical Mako
   notifications rendered 360 px wide cards with dynamic ~106 px height,
   10 px gaps, 16 px top/right insets aligned below the floating bar, 40 px

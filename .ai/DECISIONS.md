@@ -1191,3 +1191,30 @@ size token or fixed Pango point size — a relative `smaller` span keeps the
 title/body hierarchy with `font_size_delta`; adding `icon-path`/symbolic icon
 theme lookup in this task — separate lookup behavior (the live check used
 explicit AdwaitaLegacy PNG paths to verify alignment).
+
+## 2026-12-27 — Sharp notification cards without layer blur
+
+**Decision:** omit the niri layer and popup `background-effect` blocks for
+the `^notifications$` layer rule (`niri_layer_rule(..., layer_blur=False)`)
+while keeping its card radius, shadow and popup radius; other layer surfaces
+(Waybar, launcher, gtk-layer-shell) keep their blur. Add a validated
+`notification_opacity` token (real 0.25–1.0, default 1.0, Mac 0.6) that
+drives Mako's main `background-color` via `alpha_hex(bg, ...)`, independent
+of `surface_opacity`. `palette-check` reads `notificationOpacity` from
+`Theme.qml` and checks the raw main background hex/alpha in addition to the
+low/critical urgency roles; `PersonalizationService.qml` syncs the token
+live. Mac uses `notification_opacity = 0.6` (`#1c1c1e99`, 60% opaque).
+**Why:** Mako's layer surface includes its transparent `margin` around each
+card, so niri's layer blur painted a visible blurred halo/rectangle outside
+the card, including a blue ring on the wallpaper. Removing blur lets the
+actual Mako card background provide the translucency. A dedicated token
+keeps the card readable at 60% opacity over bright content without changing
+the bar, launcher, lock screen or Control Center surfaces that share
+`surface_opacity`; the 1.0 default preserves Ash's opaque baseline bytes.
+**Rejected:** lowering `surface_opacity` globally — would make Waybar,
+Fuzzel, nwg-bar, gtklock and calendar surfaces more transparent than intended;
+keeping layer blur with `xray true` or removing only the card background —
+still produces a blurred backdrop/halo behind the frame; adding a separate
+`icon-path` or new shadow token — out of scope for this visual fix. The niri
+card shadow is retained; only the blur backdrop outside/behind notification
+surfaces is removed.

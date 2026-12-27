@@ -51,6 +51,7 @@ monochrome_icons = true
 notification_padding = 14
 notification_margin = 10
 notification_outer_margin = 6
+notification_opacity = 0.6
 notification_width = 360
 notification_height = 180
 notification_icon_size = 40

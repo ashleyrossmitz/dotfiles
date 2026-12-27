@@ -2,6 +2,57 @@
 
 New entries on top. Each entry: goal, done, unfinished, next step.
 
+## 2026-12-27 — Mac P1-7 follow-up: Sharp translucent notifications
+
+**Goal:** after reviewing the latest screenshots, remove the blurred
+background behind notification frames and make the notification card itself
+translucent but still readable, keeping Ash reset bytes and transactional
+validation intact.
+
+**Done:**
+- `scripts/personalization_style.py`: added `notification_opacity` (QML
+  `notificationOpacity`, real 0.25–1.0, default 1.0, Mac 0.6); Mako's main
+  `background-color` now uses this token explicitly instead of
+  `surface_opacity`. `niri_layer_rule` gained `layer_blur=False` for the
+  `^notifications$` layer rule: no layer or popup `background-effect` blocks
+  (Mako's layer surface includes its transparent margin, so blur painted a
+  visible rounded halo outside each card); card radius/shadow and popup radius
+  stay, and Waybar/launcher/gtk-layer-shell keep blur.
+- `scripts/palette-check`: reads `notificationOpacity` from `Theme.qml` and
+  validates the raw main Mako `background-color` base+alpha alongside the
+  urgency checks, so palette switches and stale cards are caught.
+- `Theme.qml` defaults and `PersonalizationService.qml` live sync gained
+  `notificationOpacity`; `themes/mac/theme.toml` sets `notification_opacity =
+  0.6` → Mako `background-color=#1c1c1e99`. Ash default stays opaque
+  `#1c171d` and byte-identical.
+- Live verification on the live Mac apply (`./scripts/personalization theme
+  mac`): low/normal/critical notifications over the sharp wallpaper captured
+  in `/tmp/opencode/p17-followup-final.png` and crop
+  `/tmp/opencode/p17-followup-final-crop.jpg`; cards are 360 px wide, 10 px
+  gaps, 16 px insets, no blurred halo outside frames (margin pixels match the
+  no-notification wallpaper baseline), and the translucent dark cards show the
+  wallpaper through while title/body remain readable; critical is
+  `#2c2c2edb` with red border, low text is muted. `makoctl list -j` showed low,
+  normal and critical urgencies.
+- Isolated harness `/tmp/opencode/p17-followup-harness.py` passed: Ash
+  baseline validation and byte-identical reset (Mako matches HEAD), Mac apply
+  output with Niri notification blur omitted while other layers keep blur,
+  Mac style under Ash/Mac palette switches, 17 invalid token cases rejected,
+  corrupt Mako/marker/main-alpha/urgency rejection by style validation and
+  `palette-check`, and transactional rollback restoring all target files.
+  `./scripts/check`, `./scripts/palette-check` and `./scripts/personalization
+  validate` pass.
+- Updated README and `.ai/` memory (`CONTEXT`, `ARCHITECTURE`, `DECISIONS`,
+  `MAC_THEME_PLAN`, `KNOWN_ISSUES`, `ROADMAP`, `SESSION_LOG`).
+
+**Unfinished / notes:**
+- Active live state remains Mac; the 15 generated Mac config diffs stay
+  uncommitted. Notification layer shadow remains; only the blur backdrop was
+  removed.
+
+**Next:** wait for explicit evaluation, then advance to P1-8 per
+`.ai/MAC_THEME_PLAN.md` and `.ai/ROADMAP.md`.
+
 ## 2026-12-27 — Mac P1-7: Notifications polish
 
 **Goal:** make Mac Mako notifications readable and macOS-like (placement,

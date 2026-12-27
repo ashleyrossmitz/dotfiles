@@ -335,7 +335,9 @@ xray), so a fully transparent launcher would only show blurred wallpaper
 instead of the window underneath. P1-4 adds `fuzzel_transparent` (Mac true),
 and emits `xray false` in layer-rule `background-effect` blocks for
 Waybar/Fuzzel/notifications/gtk-layer-shell so the compositor blurs the live
-content below (windows keep xray). The 2026-12-26 follow-up refined that mode
+content below (windows keep xray); the notification layer blur was later
+removed by the P1-7 follow-up below because Mako's layer surface includes
+transparent margins around each card. The 2026-12-26 follow-up refined that mode
 to a 45% graphite veil (`background=1c1c1e73`), white prompt, cyan matches
 and neutral `border` selection (`selection=48484ae6`, border `48484ad9`),
 with launcher blur `saturation 0.65` (below). Verified live: Fuzzel over
@@ -492,10 +494,15 @@ for three body lines), 10 px gaps, 16 px top/right insets aligned below the
 floating bar, 40 px icons with 8 px radius, Inter 12.5 pt with a bold title and
 smaller body, muted low-priority text over a neutral `border` outline, and a
 translucent critical surface (`bg-card` at 0.86, `#2c2c2edb`) with a red
-border. Ash defaults emit the original marker bytes and rewrite urgency lines
-to their original values, so reset stays byte-identical. Verified live
-low/normal/critical notifications and isolated apply/palette/rollback/
-corrupt-input tests plus static checks.
+border. The 2026-12-27 follow-up removed the niri notification layer blur
+(Mako's surface includes transparent margins, so blur painted a halo outside
+the card) and added `notification_opacity` (default 1.0, Mac 0.6): normal/low
+cards now use `bg` at `#1c1c1e99`, showing the sharp background through while
+remaining readable, and has no blurred backdrop outside their frames. Ash
+defaults emit the original marker bytes and rewrite urgency lines to their
+original values, so reset stays byte-identical. Verified live low/normal/
+critical notifications and isolated apply/palette/rollback/corrupt-input
+tests plus static checks.
 
 ### [open] Mac shell polish gaps from the additional note
 

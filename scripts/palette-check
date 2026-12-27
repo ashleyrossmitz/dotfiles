@@ -464,29 +464,45 @@ def mako_low_border_role_from_theme(text, errors):
     return match.group(1)
 
 
-def mako_critical_opacity_from_theme(text, errors):
+def mako_theme_real(text, prop, default, errors):
     match = re.search(
-        r"(?m)^\s*property real notificationCriticalOpacity:\s*"
-        r"([0-9]+(?:\.[0-9]+)?)\s*$",
+        rf"(?m)^\s*property real {prop}:\s*([0-9]+(?:\.[0-9]+)?)\s*$",
         text,
     )
     if match is None:
-        errors.append(
-            f"{THEME_QML_FILE}: style.notificationCriticalOpacity not found"
-        )
-        return 1.0
+        errors.append(f"{THEME_QML_FILE}: style.{prop} not found")
+        return default
     return float(match.group(1))
 
 
+def mako_critical_opacity_from_theme(text, errors):
+    return mako_theme_real(
+        text, "notificationCriticalOpacity", 1.0, errors
+    )
+
+
+def mako_notification_opacity_from_theme(text, errors):
+    return mako_theme_real(text, "notificationOpacity", 1.0, errors)
+
+
+def mako_hex_with_opacity(color, opacity):
+    alpha = max(0, min(255, round(opacity * 255)))
+    return color + ("" if alpha == 255 else f"{alpha:02x}")
+
+
 def check_mako(
-    text, palette, errors, low_border_role="accent-dim", critical_opacity=1.0
+    text,
+    palette,
+    errors,
+    low_border_role="accent-dim",
+    critical_opacity=1.0,
+    notification_opacity=1.0,
 ):
     relpath = MAKO_FILE
     values = parse_sections(text)
     raw_values = parse_section_hex(text)
 
     roles = {
-        (None, "background-color"): "bg",
         (None, "text-color"): "fg",
         (None, "border-color"): "border",
         (None, "progress-color"): "accent",
@@ -497,6 +513,14 @@ def check_mako(
     for (section, key), token in roles.items():
         label = relpath if section is None else f"{relpath}: [{section}]"
         expect(errors, f"{label}: {key}", values.get((section, key)), palette[token], token)
+
+    expect(
+        errors,
+        f"{relpath}: background-color",
+        raw_values.get((None, "background-color")),
+        mako_hex_with_opacity(palette["bg"], notification_opacity),
+        f"bg at opacity {notification_opacity:g}",
+    )
 
     expected_low_border = palette.get(low_border_role)
     if expected_low_border is None:
@@ -512,15 +536,11 @@ def check_mako(
             low_border_role,
         )
 
-    alpha = max(0, min(255, round(critical_opacity * 255)))
-    expected_critical_bg = palette["bg-card"] + (
-        "" if alpha == 255 else f"{alpha:02x}"
-    )
     expect(
         errors,
         f"{relpath}: [urgency=critical]: background-color",
         raw_values.get(("urgency=critical", "background-color")),
-        expected_critical_bg,
+        mako_hex_with_opacity(palette["bg-card"], critical_opacity),
         f"bg-card at opacity {critical_opacity:g}",
     )
 
@@ -681,12 +701,16 @@ def main():
     critical_opacity = mako_critical_opacity_from_theme(
         texts[THEME_QML_FILE], errors
     )
+    notification_opacity = mako_notification_opacity_from_theme(
+        texts[THEME_QML_FILE], errors
+    )
     check_mako(
         texts[MAKO_FILE],
         palette,
         errors,
         low_border_role,
         critical_opacity,
+        notification_opacity,
     )
     check_vscodium_theme(texts[VSCODIUM_THEME_FILE], palette, ansi, errors)
 

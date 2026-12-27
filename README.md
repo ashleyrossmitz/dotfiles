@@ -37,7 +37,7 @@ Everything shares one palette ([`palette.toml`](palette.toml)) and one font
 setup. Two looks ship built in:
 
 - **Ash** — warm monochrome palette, square corners, opaque surfaces, Departure Mono.
-- **Mac** — Apple's dark-mode palette, frosted translucent layers, rounded corners, macOS-style notifications, Inter and JetBrainsMono Nerd Font Mono.
+- **Mac** — Apple's dark-mode palette, frosted translucent layers, rounded corners, translucent macOS-style notifications, Inter and JetBrainsMono Nerd Font Mono.
 
 The Control Center (`Mod+S`) handles sound, network, display layout, wallpapers,
 fonts, themes and palettes. Small custom pieces include the Waybar calendar and

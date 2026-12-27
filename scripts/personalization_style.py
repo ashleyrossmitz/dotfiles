@@ -112,6 +112,7 @@ STYLE_SPEC = (
     ("notification_padding", "notificationPadding", "int", 5, 0, 32),
     ("notification_margin", "notificationMargin", "int", 10, 0, 32),
     ("notification_outer_margin", "notificationOuterMargin", "int", 0, 0, 48),
+    ("notification_opacity", "notificationOpacity", "real", 1.0, 0.25, 1.0),
     ("notification_width", "notificationWidth", "int", 300, 200, 640),
     ("notification_height", "notificationHeight", "int", 100, 60, 480),
     ("notification_icon_size", "notificationIconSize", "int", 64, 16, 128),
@@ -647,7 +648,9 @@ MAKO_SMALLER_BODY_FORMAT = r'<b>%s</b>\n<span size="smaller">%b</span>'
 
 
 def mako_style_body(style: dict, palette: dict) -> str:
-    background = alpha_hex(palette["colors"]["bg"], style["surface_opacity"])
+    background = alpha_hex(
+        palette["colors"]["bg"], style["notification_opacity"]
+    )
     lines = [
         f"background-color={background}",
         f"border-size={style['border_width']}",
@@ -1303,9 +1306,10 @@ def niri_layer_rule(
     popups_radius: int | None = None,
     popups_only: bool = False,
     saturation: float | None = None,
+    layer_blur: bool = True,
 ) -> str:
     shadow = style["shadow"]
-    blur = style["blur"]
+    blur = style["blur"] and layer_blur
     has_popups = popups_radius is not None and (
         popups_radius > 0 or blur
     )
@@ -1373,12 +1377,15 @@ def niri_layer_rules_body(style: dict, palette: dict) -> str:
                 else None
             ),
         ),
+        # Mako's layer surface includes transparent margins around each card,
+        # so niri's layer blur would paint a blurred rectangle outside it.
         niri_layer_rule(
             style,
             palette,
             "^notifications$",
             style["radius"],
             popups_radius=style["radius_small"],
+            layer_blur=False,
         ),
         niri_layer_rule(
             style,

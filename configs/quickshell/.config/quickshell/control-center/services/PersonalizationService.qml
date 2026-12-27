@@ -246,6 +246,7 @@ Singleton {
         if (style.notificationPadding !== undefined) Theme.notificationPadding = style.notificationPadding;
         if (style.notificationMargin !== undefined) Theme.notificationMargin = style.notificationMargin;
         if (style.notificationOuterMargin !== undefined) Theme.notificationOuterMargin = style.notificationOuterMargin;
+        if (style.notificationOpacity !== undefined) Theme.notificationOpacity = style.notificationOpacity;
         if (style.notificationWidth !== undefined) Theme.notificationWidth = style.notificationWidth;
         if (style.notificationHeight !== undefined) Theme.notificationHeight = style.notificationHeight;
         if (style.notificationIconSize !== undefined) Theme.notificationIconSize = style.notificationIconSize;
