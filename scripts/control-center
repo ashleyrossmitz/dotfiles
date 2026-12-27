@@ -30,7 +30,9 @@ lock_path="${XDG_RUNTIME_DIR:-/tmp}/ash-control-center-$(id -u).lock"
 exec 9>"$lock_path"
 
 if flock -n 9; then
-    focus_existing || true
+    if focus_existing; then
+        exit 0
+    fi
     exec qs -c control-center
 fi
 
@@ -40,7 +42,9 @@ while [ "$attempts" -lt 100 ]; do
         exit 0
     fi
     if flock -n 9; then
-        focus_existing || true
+        if focus_existing; then
+            exit 0
+        fi
         exec qs -c control-center
     fi
     sleep 0.05
