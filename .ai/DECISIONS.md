@@ -1122,3 +1122,34 @@ storing the `.so` in the repository or requiring it in `configs/` — generated
 artifact belongs in cache and must not be tracked; adding json-glib/python
 runtime dependencies — unavailable in CI and unnecessary for the small niri
 workspace schema.
+
+## 2026-12-26 — Mac unified bar power button reuses nwg-bar
+
+**Decision:** supersede the "keeping power in unified bar" rejection from the
+P1-2 decision. The unified Mac layout appends the existing `custom/power`
+module after `custom/control-center`, reusing its shared `config.jsonc`
+definition (`format: "⏻"`, `on-click: nwg-bar`) and the unchanged
+`configs/nwg-bar/.config/nwg-bar/bar.json` four-action template (Lock →
+`gtklock`, Logout → `niri msg action quit`, Reboot → `systemctl reboot`,
+Shutdown → `systemctl poweroff`). Unified CSS adds
+`#custom-power { margin-right: 0; }` to cancel the separated bar's 10 px
+outer margin so both unified panel edges keep the same inside inset. No new style tokens or
+nwg-bar renderer changes are needed: the existing Mac `nwg-bar` marker block
+already renders the palette's `bar_*` roles and style tokens into the
+rounded translucent card, 16 px Inter labels, subtle hover and accent
+focus/active buttons. Ash's separated layout, CSS and nwg-bar baseline stay
+byte-identical.
+**Why:** the repository already had a working themed `nwg-bar` power menu
+for Ash with exactly the four requested actions; wiring the same Waybar
+module into the unified layout satisfies P1-6 without duplicating commands,
+maintaining a second menu process or drifting from the theme token system.
+The extra right margin only existed to pad the separated bar's outer edge;
+the unified panel already has `window#waybar > box` padding, so leaving it
+would make the right inset visibly larger than the left.
+**Rejected:** writing a custom Waybar/QML power menu — duplicates existing
+actions and bypasses the established nwg-bar theme block; duplicating
+`bar.json` commands under a new module instance — unnecessary duplication;
+passing `nwg-bar` CLI margins/position from the shared Waybar module config —
+would also alter Ash's separated bar; changing nwg-bar geometry or adding new
+style tokens — existing token-driven Mac marker already matches the bar and
+P1-6 does not ask for a new presentation model.

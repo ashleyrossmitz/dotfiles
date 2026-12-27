@@ -95,8 +95,10 @@ More about layers and rules in `.ai/ARCHITECTURE.md`.
    `install.sh`/personalization) and talks to niri to show at most four
    numbered workspaces, sliding the window as the focused workspace moves;
    click focuses a workspace and scroll moves up/down.
-6. The power button in the separated bar opens nwg-bar; Lock runs gtklock,
-   Logout runs `niri msg action quit`, Reboot/Shutdown use `systemctl`.
+6. The power button in either bar opens nwg-bar; Lock runs gtklock,
+   Logout runs `niri msg action quit`, Reboot/Shutdown use `systemctl`. Mac's
+   nwg-bar style marker renders the rounded translucent card and button
+   tokens; the unified bar reuses the same `custom/power` module and actions.
 7. `Mod+S` or the Control Center button on the unified Mac bar runs
    `scripts/control-center`: a per-user runtime `flock` serializes lookup and
    launch (the inherited fd stays open for the `qs` lifetime), the script
@@ -352,7 +354,11 @@ separately for a quick color check.
   config in `config.jsonc`; `unified` lists `cffi/workspaces#mac` on the left
   with the cached `module_path` for `modules/waybar/waybar-workspaces.c` and
   scroll actions (`on-scroll-*` → `scroll-up`/`scroll-down`), with clock
-  centre and tray/volume/network/Control Center right. The pager queries
+  centre and tray/volume/network/Control Center/power right. `custom/power`
+  reuses the shared `config.jsonc` module (`on-click: nwg-bar`) and existing
+  four-action `nwg-bar` menu (Lock/Logout/Reboot/Shutdown). Unified CSS zeroes
+  `#custom-power`'s separated-bar right margin so both unified panel edges
+  keep the same inset. The pager queries
   niri (`Workspaces` + `EventStream` worker), filters to the bar output from
   the window CSS class, shows at most four numbered buttons and collapses
   hidden sides to one `•` dot each; the four-number window follows the
@@ -430,6 +436,16 @@ separately for a quick color check.
   parse). Follow-up 2026-12-26 balanced Fuzzel to `background=1c1c1e73`,
   `prompt=ffffffff`, `match=64d2ffff`, `selection=48484ae6` and launcher blur
   `saturation 0.65` after live wallpaper/Alacritty screenshot comparisons.
+- Mac P1-6 verified on 2026-12-26: the unified Mac layout appends the shared
+  `custom/power` module after `custom/control-center`; its existing
+  `on-click: nwg-bar` opens the unchanged four-action menu (Lock, Logout,
+  Reboot, Shutdown) styled by the Mac `nwg-bar` theme marker (rounded cards,
+  frosted surface, Inter 16 px, accent focus/active states). Live screenshots
+  showed the power glyph at the right edge with symmetric bar inset; the
+  nwg-bar menu opened and rendered all four themed buttons. Isolated tests
+  verified Ash's separated layout/style and nwg-bar baseline stay
+  byte-identical, Mac layout/CSS validate and roll back on corrupt layout,
+  and static checks passed.
 - Mac P1-5 verified on 2026-12-26: unified `layout.jsonc` uses the local
   `cffi/workspaces#mac` pager built into `~/.cache/waybar-workspaces/`;
   live Mac screenshots with workspace 1, 5 and 24 active (out of 24) showed

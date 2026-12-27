@@ -133,7 +133,7 @@ broad visual redesign comes before optional new surfaces.
 | P1-3 | P1 | Official macOS palette (done) | Use Apple's dark-mode system palette (for example systemBlue `#0A84FF`, systemGray steps) with checked contrast and updated palette docs. |
 | P1-4 | P1 | Frosted glass, Fuzzel transparency and radius hierarchy | Stronger surface translucency/blur where supported, subtle highlights, and outer window radius larger than card radius. Mac Fuzzel is live frosted glass (45% graphite veil with desaturated blur) so the window underneath is visible (not a static panel or stale wallpaper) while prompt, text, selection and border remain readable; Ash stays byte-identical. |
 | P1-5 | P1 | Mac numbered workspaces (done) | Replaced the dot glyphs in the unified Mac bar's top-left workspaces with a local Waybar CFFI pager (`cffi/workspaces#mac`) that shows at most four numbered workspaces in equal 30×30 px tabular buttons, collapses hidden sides into dots, slides the four-number window with the focused workspace and keeps click/scroll navigation and the matching Mac active pill; Ash's separated dot-glyph workspaces stay unchanged. |
-| P1-6 | P1 | Mac Waybar power menu | Add a power button to the unified Mac bar opening a theme-matching menu with Lock, Logout, Reboot and Shutdown; reuse the existing power actions; Ash's separated layout stays unchanged. |
+| P1-6 | P1 | Mac Waybar power menu (done) | Added the existing `custom/power` button to the unified Mac bar after Control Center; it opens the existing themed `nwg-bar` menu with Lock, Logout, Reboot and Shutdown, reusing the shared module/actions and Mac style tokens with a symmetric bar inset. Ash's separated layout stays unchanged. |
 | P1-7 | P1 | Mac notifications polish | Fix Mako placement, width, spacing, typography, urgency colors and icon/text alignment for Mac; verify live low, normal and critical notifications; Ash notifications stay unchanged. |
 | P1-8 | P1 | Mac calendar alignment and theme | Open the calendar below the floating Mac bar, aligned with the centered clock; style header, day names, selected/highlighted dates, frame and padding from tokens; remove stale hard-coded offsets/CSS; C compiles and GTK CSS parses; Ash alignment stays unchanged. |
 | P2-2 | P2 | Dynamic window/brand identity (before P2-1) | Replace hard-coded `Ash Control Center` title and Sidebar `Ash`/`A` brand with theme/app identity tokens or properties; Ash remains the default identity; update launcher window matching; no per-theme QML trees. |
@@ -171,7 +171,7 @@ broad visual redesign comes before optional new surfaces.
 - [x] P1-3 Official macOS palette
 - [x] P1-4 Frosted glass, Fuzzel transparency and radius hierarchy
 - [x] P1-5 Mac numbered workspaces
-- [ ] P1-6 Mac Waybar power menu
+- [x] P1-6 Mac Waybar power menu
 - [ ] P1-7 Mac notifications polish
 - [ ] P1-8 Mac calendar alignment and theme
 - [ ] P2-2 Dynamic window/brand identity
@@ -187,6 +187,21 @@ broad visual redesign comes before optional new surfaces.
 
 ### Work log
 
+- 2026-12-26: P1-6 done — added the existing `custom/power` module to the
+  unified Mac bar after `custom/control-center` in the generated layout, so
+  its `on-click: nwg-bar` opens the same four-action menu as the separated
+  bar (Lock → gtklock, Logout → `niri msg action quit`, Reboot →
+  `systemctl reboot`, Shutdown → `systemctl poweroff`) with no duplicated
+  actions or template changes. Unified CSS zeroes `#custom-power`'s
+  separated-bar `margin-right` so the panel has symmetric edge insets. The
+  existing token-driven `nwg-bar` Mac marker block supplies the matching
+  rounded translucent card, Inter 16 px labels, subtle hover and accent
+  focus/active states. Verified live bar screenshot with the power glyph at
+  the right edge, live `nwg-bar` menu screenshot with all four themed
+  buttons, GTK CSS parsing of Waybar and nwg-bar styles, isolated
+  byte-identical Ash baseline/nwg-bar restore, stale layout rejection,
+  rollback and static checks. Updated README and `.ai/` memory. Awaiting
+  evaluation before P1-7.
 - 2026-12-26: P1-5 follow-up done — capped the unified Mac workspace strip
   at four numbered workspaces. Built-in `niri/workspaces` cannot paginate, so
   `modules/waybar/waybar-workspaces.c` implements a local Waybar CFFI ABI v2

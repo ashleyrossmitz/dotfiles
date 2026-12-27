@@ -118,8 +118,9 @@ patterns; when they differ, VSCodium also receives
 Alacritty, Fuzzel, mako, Waybar/nwg-bar/gtklock CSS, the Waybar calendar and
 `Theme.qml`, writes the generated Waybar `layout.jsonc` (included by
 `config.jsonc`) from `bar_style` and `bar_margin` (unified lists
-`cffi/workspaces#mac` with the cached module path and scroll actions while
-separated keeps the original dot-glyph `niri/workspaces` module), updates
+`cffi/workspaces#mac` with the cached module path and scroll actions and
+reuses `custom/power` after `custom/control-center` while separated keeps
+the original dot-glyph `niri/workspaces` module), updates
 Fuzzel/mako/VSCodium UI font sizes
 (VSCodium `workbench.experimental.fontSize = 13 + delta`, omitted at 0;
 Pango/GTK sizes converted from px to pt), derives Fuzzel's normal-mode
@@ -136,9 +137,11 @@ and validates the resulting files including the layout file. In unified mode
 the bar pads its inner box, because CSS padding on `window#waybar` does not
 grow Waybar's layer surface, sets module horizontal padding to half
 `bar_padding`, styles workspace buttons as equal 30×30 px tabular targets
-with centered digits and side dots (`#workspaces .workspace-dot`), and emits
-Waybar's outer `margin` from `bar_margin` so the bar aligns with the niri
-window gaps. Before a unified style is applied to a running bar, the backend
+with centered digits and side dots (`#workspaces .workspace-dot`), zeroes
+the rightmost `#custom-power` margin inherited from the separated bar so both
+panel edges keep the same inset, and emits Waybar's outer `margin` from
+`bar_margin` so the bar aligns with the niri window gaps. Before a unified
+style is applied to a running bar, the backend
 runs `scripts/waybar-workspaces` to ensure the cached CFFI module exists.
 Imported
 wallpapers are copied to `~/.local/share/ash/wallpapers/`; cursor previews
@@ -287,6 +290,28 @@ an absolute cache path because Waybar `dlopen`s it from the layout; the
 installer and every unified personalization action build it before Waybar
 starts or reloads. Ash's separated layout and static dot-glyph
 `niri/workspaces` config stay byte-identical.
+
+### Waybar power menu
+
+```text
+unified Mac modules-right -> custom/power (shared config.jsonc)
+  -> on-click: nwg-bar
+     -> configs/nwg-bar/.config/nwg-bar/bar.json (unchanged actions)
+        Lock: gtklock
+        Logout: niri msg action quit
+        Reboot: systemctl reboot
+        Shutdown: systemctl poweroff
+     -> style.css theme-style block from personalization_style.py
+```
+
+The unified Mac bar appends the existing `custom/power` module after
+`custom/control-center`; it reuses the shared module definition and the
+four-action `nwg-bar` template without duplicating commands. `nwg-bar`'s
+Mac marker block renders the palette's `bar_*` roles into the rounded,
+translucent card and button geometry from the style tokens, so the menu
+matches the bar. Unified CSS cancels the separated bar's extra right margin
+on `#custom-power`; Ash's separated layout and nwg-bar baseline remain
+byte-identical.
 
 ### gtklock
 
@@ -523,7 +548,8 @@ dependencies and uses no secrets. Runtime checks (`niri validate`,
   `layout.jsonc`, Mac opts in with radius 12, opacity 0.62, padding 8,
   margin 16, spacing 8 and transparent modules, and paginated numbered
   workspaces via the local `cffi/workspaces#mac` pager with equal 30×30 px
-  buttons and side dots) while `separated` keeps Ash's original dot-glyph
+  buttons and side dots, plus the shared power button opening the
+  theme-styled nwg-bar menu) while `separated` keeps Ash's original dot-glyph
   layout byte-identically.
   Mac also uses `window_radius = 18` above card
   `radius = 12` (`radius_small = 7`), stronger surface/window/terminal/bar

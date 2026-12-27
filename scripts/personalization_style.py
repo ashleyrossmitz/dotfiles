@@ -688,6 +688,7 @@ WAYBAR_LAYOUT_UNIFIED = {
         "group/volume",
         "network",
         "custom/control-center",
+        "custom/power",
     ],
 }
 
@@ -856,6 +857,11 @@ def waybar_bar_style_body(style: dict) -> str:
         parts.append(
             "#workspaces,\n#tray,\n#clock {\n"
             "\tmargin-left: 0;\n"
+            "}\n"
+        )
+        parts.append(
+            "#custom-power {\n"
+            "\tmargin-right: 0;\n"
             "}\n"
         )
         parts.append(

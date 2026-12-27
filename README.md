@@ -273,8 +273,11 @@ generated layout; Mac uses 16 px to match niri's default window gaps.
 selects the generated Waybar layout in `layout.jsonc` (included by
 `config.jsonc`): `separated` keeps workspaces, CPU, memory and tray left,
 clock centre, and network, volume and power right; `unified` keeps numbered
-workspaces left, clock centre, and tray, volume, network and Control Center
-right. The unified workspaces use a local Waybar CFFI pager
+workspaces left, clock centre, and tray, volume, network, Control Center and
+power right. The power button in both layouts opens the same `nwg-bar` menu
+with Lock, Logout, Reboot and Shutdown; Mac's `nwg-bar` style block renders
+the shared palette and rounded translucent style tokens so the menu matches
+the bar. The unified workspaces use a local Waybar CFFI pager
 (`cffi/workspaces#mac`) that talks to niri directly, shows at most four
 numbered workspaces and collapses hidden sides into single dots, sliding the
 four-number window like a carousel as the focused workspace moves (for

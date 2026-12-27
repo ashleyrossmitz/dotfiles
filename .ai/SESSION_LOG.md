@@ -2,6 +2,51 @@
 
 New entries on top. Each entry: goal, done, unfinished, next step.
 
+## 2026-12-26 — Mac P1-6: Waybar power button and themed menu
+
+**Goal:** add a power button to the unified Mac Waybar opening a
+theme-matching menu with Lock, Logout, Reboot and Shutdown, reuse the existing
+power actions, keep Ash's separated layout unchanged and preserve
+transactional validation/rollback and the live Mac state; stop for evaluation
+before P1-7.
+
+**Done:**
+- `scripts/personalization_style.py`: `WAYBAR_LAYOUT_UNIFIED` now lists the
+  shared `custom/power` module after `custom/control-center`; no new module
+  definition or action was added. Unified CSS emits
+  `#custom-power { margin-right: 0; }` so the separated bar's 10 px outer
+  margin does not break the unified panel's symmetric edge inset. No
+  changes were needed to `config.jsonc`, `nwg-bar/bar.json` or `nwg-bar`
+  styling: the module already runs `nwg-bar`, the template already holds the
+  four actions, and the Mac
+  `nwg-bar` theme marker already renders palette/radius/opacity/font/shadow
+  tokens into the matching rounded translucent menu.
+- Re-applied `theme mac` live; layout and unified CSS regenerated and Waybar
+  restarted. Live bar screenshot confirmed the power glyph at the right edge
+  with balanced inset; launching `nwg-bar` showed the themed card with Lock,
+  Logout, Reboot and Shutdown buttons.
+- Verified isolated transaction harness: Ash defaults/separated layout/style
+  and nwg-bar baseline byte-identical, shared `custom/power` config and
+  four-action `bar.json` intact, Mac layout right modules include
+  `custom/power` last, Mac nwg-bar and Waybar CSS expected rules present,
+  stale layout rejection, corrupt-layout rollback byte-identical and Ash
+  restore byte-identical. GTK 3 CSS parser returned zero errors for both live
+  styles; `./scripts/check` and `./scripts/personalization validate` passed.
+  Updated README and `.ai/` memory (`CONTEXT`, `ARCHITECTURE`, `DECISIONS`,
+  `MAC_THEME_PLAN`, `ROADMAP`, `SESSION_LOG`).
+
+**Unfinished / notes:**
+- Active live state remains Mac (not reset to Ash); generated config diffs
+  remain uncommitted as live Mac state.
+- Live pointer click on the Waybar power glyph was not injected (no input
+  injection tooling); the shared `on-click: nwg-bar` config and four actions
+  are unchanged from the working separated bar, and the menu was verified by
+  launching `nwg-bar` directly. Lock/Logout/Reboot/Shutdown actions were not
+  triggered (gtklock must not run and session/reboot actions are destructive).
+
+**Next:** wait for explicit evaluation of P1-6, then advance to P1-7 per
+`.ai/MAC_THEME_PLAN.md` and `.ai/ROADMAP.md`.
+
 ## 2026-12-26 — Mac P1-5 follow-up: paginated four-number workspace strip
 
 **Goal:** fix P1-5 follow-up: show at most four numbered workspaces in the
