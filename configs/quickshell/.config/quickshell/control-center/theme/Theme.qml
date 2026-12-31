@@ -59,6 +59,7 @@ Singleton {
     property string notificationLowBorderRole: "accent-dim"
     property real notificationCriticalOpacity: 1.0
     property int calendarPadding: 8
+    property int calendarGap: 4
     // END theme-style
 
     property color bg: "#1c171d"

@@ -1,6 +1,6 @@
 # MacOS theme improvement plan
 
-Updated: 2026-12-27
+Updated: 2027-01-01
 Source: user's Obsidian notes about fixing and extending the MacOS theme and
 the local `macOS_reference.jpg` reference screenshot (macOS desktop with a
 unified translucent menu bar, frosted rounded window chrome and a translucent
@@ -135,7 +135,7 @@ broad visual redesign comes before optional new surfaces.
 | P1-5 | P1 | Mac numbered workspaces (done) | Replaced the dot glyphs in the unified Mac bar's top-left workspaces with a local Waybar CFFI pager (`cffi/workspaces#mac`) that shows at most four numbered workspaces in equal 30×30 px tabular buttons, collapses hidden sides into dots, slides the four-number window with the focused workspace and keeps click/scroll navigation and the matching Mac active pill; Ash's separated dot-glyph workspaces stay unchanged. |
 | P1-6 | P1 | Mac Waybar power menu (done) | Added the existing `custom/power` button to the unified Mac bar after Control Center; it opens the existing themed `nwg-bar` menu with Lock, Logout, Reboot and Shutdown, reusing the shared module/actions and Mac style tokens with a symmetric bar inset. Ash's separated layout stays unchanged. |
 | P1-7 | P1 | Mac notifications polish (done) | Fix Mako placement, width, spacing, typography, urgency colors and icon/text alignment for Mac; verify live low, normal and critical notifications; Ash notifications stay unchanged. |
-| P1-8 | P1 | Mac calendar alignment and theme | Open the calendar below the floating Mac bar, aligned with the centered clock; style header, day names, selected/highlighted dates, frame and padding from tokens; remove stale hard-coded offsets/CSS; C compiles and GTK CSS parses; Ash alignment stays unchanged. |
+| P1-8 | P1 | Mac calendar alignment and theme (done) | Open the calendar below the floating Mac bar, aligned with the centered clock; style header, day names, selected/highlighted dates, frame and padding from tokens; remove stale hard-coded offsets/CSS; C compiles and GTK CSS parses; Ash alignment stays unchanged. |
 | P2-2 | P2 | Dynamic window/brand identity (before P2-1) | Replace hard-coded `Ash Control Center` title and Sidebar `Ash`/`A` brand with theme/app identity tokens or properties; Ash remains the default identity; update launcher window matching; no per-theme QML trees. |
 | P2-1 | P2 | Control Center refinement | Token-driven lighter sidebar with monochrome icons (remove the Ash brand lock, `SETTINGS` heading and footer captions from the Mac variant), grouped cards with separators instead of border-heavy cards, typography hierarchy, unified switches/sliders/dropdowns/buttons and restrained window/page animations; Ash stays unchanged. |
 | P2-3 | P2 | Mac gear quick-settings popover | Clicking the gear opens a compact top-right popover with basic useful controls backed by existing services (for example volume/mute, network state, a theme/wallpaper shortcut and an Open Control Center action/button), omitting unavailable hardware; no shell commands in QML; exactly one popover/window; reuses theme components and tokens. |
@@ -173,7 +173,7 @@ broad visual redesign comes before optional new surfaces.
 - [x] P1-5 Mac numbered workspaces
 - [x] P1-6 Mac Waybar power menu
 - [x] P1-7 Mac notifications polish
-- [ ] P1-8 Mac calendar alignment and theme
+- [x] P1-8 Mac calendar alignment and theme
 - [ ] P2-2 Dynamic window/brand identity
 - [ ] P2-1 Control Center refinement
 - [ ] P2-3 Mac gear quick-settings popover
@@ -187,6 +187,36 @@ broad visual redesign comes before optional new surfaces.
 
 ### Work log
 
+- 2027-01-01: P1-8 done — added a validated `calendar_gap` style token
+  (`calendarGap`, int 0..32, default 4, Mac 8) and moved Waybar calendar
+  placement and complete CSS into token-rendered marker blocks in
+  `modules/waybar/calendar-popup.c`. The static `TOP_MARGIN 4`/`CLOCK_OFFSET
+  8` macros and hard-coded CSS were removed: the `calendar-layout` block
+  emits `CALENDAR_TOP_MARGIN` from `calendar_gap` and
+  `CALENDAR_CLOCK_OFFSET` from `module_spacing` for separated bars (Ash 8) or
+  0 for unified bars (Mac), matching `#clock`'s `margin-left`. The always
+  rendered `theme-style` block covers frame surface/border/radius/shadow,
+  transparent calendar/view backgrounds, font size, padding, header
+  surface/border/radius/padding, buttons and hover, day-name highlight,
+  active/selected/indeterminate dates and day-number padding from tokens and
+  palette roles. Ash defaults (padding 8) produce `6px 4px` header / `2px
+  3px` day padding, `@cal_bg_alt` hover, square corners and opaque frame;
+  Mac (padding 12, gap 8) produces `8px 6px` / `3px 4px`, rounded translucent
+  frame/header and accent-blue bold day names/selected pill. `Theme.qml`
+  gained default `calendarGap: 4`, `PersonalizationService.qml` syncs it
+  live (51 style tokens total), and `themes/mac/theme.toml` sets
+  `calendar_gap = 8`. Because the Ash CSS is now generated, the committed
+  Ash baseline for `calendar-popup.c` and `Theme.qml` contains the rendered
+  Ash bytes and `calendarGap: 4`, keeping reset byte-identical. Verified live
+  Mac popup: frame x=789..1130 (center 959.5) below clock glyphs x=863..1055
+  (center 959.0), bar bottom y=63 to frame top y=72 (8 px gap), themed
+  header/day names/selected/padding/frame; isolated harness passed Ash
+  baseline compile/CSS parse, invalid/stale/corrupt rejection, layout/CSS
+  derivation, rollback, Mac apply/palette/font switches and byte-identical
+  Ash reset; extracted calendar CSS parsed by the GTK 3 CSS parser and C
+  compiled; `./scripts/check`, `./scripts/palette-check` and
+  `./scripts/personalization validate` pass. Updated README and `.ai/`
+  memory. Awaiting evaluation before P2-2/P2-1.
 - 2026-12-27: P1-7 follow-up — removed niri's notification layer effects so
   no backdrop is painted outside Mako's transparent margins: the
   `^notifications$` layer rule omits both layer/popup `background-effect`
@@ -198,7 +228,7 @@ broad visual redesign comes before optional new surfaces.
   0.6 → Mako `background-color=#1c1c1e99`), independent of `surface_opacity`;
   `palette-check` now verifies the main Mako background alpha from
   `Theme.qml` as well. `Theme.qml` gains default `notificationOpacity: 1.0`,
-  `PersonalizationService.qml` syncs it live (50 style tokens total), and Ash
+  `PersonalizationService.qml` syncs it live (51 style tokens total), and Ash
   keeps byte-identical marker bytes. Verified live low/normal/critical
   notifications: sharp wallpaper visible through the translucent cards, no
   blurred/shadowed halo outside frames (zero changed pixels outside the three

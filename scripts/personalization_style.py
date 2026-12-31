@@ -121,6 +121,7 @@ STYLE_SPEC = (
     ("notification_low_border_role", "notificationLowBorderRole", "string", "accent-dim", None, None),
     ("notification_critical_opacity", "notificationCriticalOpacity", "real", 1.0, 0.25, 1.0),
     ("calendar_padding", "calendarPadding", "int", 8, 0, 32),
+    ("calendar_gap", "calendarGap", "int", 4, 0, 32),
 )
 
 STYLE_CHOICES = {
@@ -1140,12 +1141,25 @@ def c_string_lines(css: str) -> str:
     return "\n".join(lines) + ("\n" if lines else "")
 
 
+def calendar_layout_body(style: dict) -> str:
+    # Waybar's centered clock carries margin-left equal to module_spacing in
+    # the separated bar and zero in the unified bar. A centered GtkBox child
+    # shifts by half of its start margin, so reusing the clock's margin
+    # reproduces the same visible center in both layouts.
+    clock_offset = (
+        0 if style["bar_style"] == "unified" else style["module_spacing"]
+    )
+    return (
+        f"#define CALENDAR_TOP_MARGIN {style['calendar_gap']}\n"
+        f"#define CALENDAR_CLOCK_OFFSET {clock_offset}\n"
+    )
+
+
 def calendar_style_body(style: dict) -> str:
-    if not native_style_needed(style) and style["calendar_padding"] == 8:
-        return ""
     radius = style["radius"]
     radius_small = style["radius_small"]
     border = style["border_width"]
+    padding = style["calendar_padding"]
     surface = css_alpha(
         "@cal_bg", min(1.0, style["surface_opacity"] + 0.06)
     )
@@ -1157,8 +1171,17 @@ def calendar_style_body(style: dict) -> str:
         if style["blur"]
         else "@cal_border"
     )
-    subtle_border = css_alpha("@cal_border", 0.72)
+    hover = (
+        "@cal_bg_alt"
+        if abs(style["hover_opacity"] - STYLE_DEFAULTS["hover_opacity"])
+        <= 1e-9
+        else css_alpha("@cal_fg", style["hover_opacity"])
+    )
     shadow = css_box_shadow(style, offset=min(style["shadow_offset"], 12.0))
+    header_pad_y = max(2, padding // 2 + 2)
+    header_pad_x = max(2, padding // 2)
+    day_pad_y = max(1, padding // 4)
+    day_pad_x = max(1, (padding + 1) // 3)
     calendar_font = (
         f"  font-size: {font_size_pt(CALENDAR_BASE_FONT_SIZE, style)}pt;\n"
         if style["font_size_delta"] != 0
@@ -1177,25 +1200,54 @@ def calendar_style_body(style: dict) -> str:
         "calendar.view {\n"
         "  background-color: transparent;\n"
         "}\n"
+        "calendar.view {\n"
+        f"  border-color: {border_color};\n"
+        "}\n"
         "calendar {\n"
         f"  border-radius: {radius}px;\n"
-        f"  padding: {style['calendar_padding']}px;\n"
+        f"  padding: {padding}px;\n"
+        "  color: @cal_fg;\n"
         f"{calendar_font}"
         "}\n"
         "calendar.header {\n"
         f"  background-color: {header};\n"
+        "  color: @cal_fg;\n"
+        f"  border-color: {border_color};\n"
         f"  border-top-left-radius: {radius}px;\n"
         f"  border-top-right-radius: {radius}px;\n"
-        "  border-bottom-width: 1px;\n"
+        f"  border-bottom-width: {style['card_border_width']}px;\n"
         "  border-bottom-style: solid;\n"
-        f"  border-bottom-color: {subtle_border};\n"
+        f"  border-bottom-color: {border_color};\n"
+        f"  padding: {header_pad_y}px {header_pad_x}px;\n"
         "}\n"
-        "calendar:selected {\n"
+        "calendar.button {\n"
+        "  background-color: transparent;\n"
+        "  color: @cal_fg;\n"
         f"  border-radius: {radius_small}px;\n"
+        "}\n"
+        "calendar.button:hover {\n"
+        f"  background-color: {hover};\n"
         "}\n"
         "calendar.highlight {\n"
         f"  background-color: {header};\n"
+        "  color: @cal_accent;\n"
+        "  font-weight: bold;\n"
         f"  border-radius: {radius_small}px;\n"
+        "}\n"
+        "calendar:active {\n"
+        "  color: @cal_accent;\n"
+        "  font-weight: bold;\n"
+        "}\n"
+        "calendar:selected {\n"
+        "  background-color: @cal_accent;\n"
+        "  color: @cal_bg;\n"
+        f"  border-radius: {radius_small}px;\n"
+        "}\n"
+        "calendar:indeterminate {\n"
+        "  color: @cal_fg_subtle;\n"
+        "}\n"
+        "calendar.day-number {\n"
+        f"  padding: {day_pad_y}px {day_pad_x}px;\n"
         "}\n"
     )
     return c_string_lines(css)
@@ -1467,11 +1519,17 @@ def render_blocks(style: dict, palette: dict) -> dict[str, list[Block]]:
 
     blocks[CALENDAR_FILE] = [
         Block(
+            "calendar-layout",
+            "/* BEGIN theme-style:calendar-layout */",
+            "/* END theme-style:calendar-layout */",
+            calendar_layout_body(style),
+        ),
+        Block(
             "",
             '    "/* BEGIN theme-style */"',
             '    "/* END theme-style */";',
             calendar_style_body(style),
-        )
+        ),
     ]
 
     blocks[NIRI_FILE] = [

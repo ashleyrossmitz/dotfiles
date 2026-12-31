@@ -255,6 +255,7 @@ Singleton {
         if (style.notificationLowBorderRole !== undefined) Theme.notificationLowBorderRole = style.notificationLowBorderRole;
         if (style.notificationCriticalOpacity !== undefined) Theme.notificationCriticalOpacity = style.notificationCriticalOpacity;
         if (style.calendarPadding !== undefined) Theme.calendarPadding = style.calendarPadding;
+        if (style.calendarGap !== undefined) Theme.calendarGap = style.calendarGap;
     }
 
     function restoreFileWatcher() {

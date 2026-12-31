@@ -1,6 +1,6 @@
 # Known issues and tech debt
 
-Updated: 2026-12-27
+Updated: 2027-01-01
 Statuses: `[open]`, `[resolved]`, `[intentional]`, `[low]`, `[?]`.
 
 ## Environment
@@ -508,14 +508,14 @@ tests plus static checks.
 ### [open] Mac shell polish gaps from the additional note
 
 The additional Mac note (captured 2026-12-23) lists several current visual and
-functional gaps: calendar needs alignment/theme fixes; clicking the gear
-opens the full Control Center instead of a compact quick-settings popover with
-a separate full Control Center action; and volume is not macOS-like. Fuzzel's
-static/opaque background and later saturation/palette balance were resolved by
-P1-4 and its 2026-12-26 follow-up, the Mac bar's numbered workspaces were
-resolved by P1-5, its power button/menu was resolved by P1-6, and
-notifications were resolved by P1-7 (see above).
-**Action:** tracked as P1-8, P2-3 and P2-4 in
+functional gaps: clicking the gear opens the full Control Center instead of a
+compact quick-settings popover with a separate full Control Center action;
+and volume is not macOS-like. Fuzzel's static/opaque background and later
+saturation/palette balance were resolved by P1-4 and its 2026-12-26 follow-up,
+the Mac bar's numbered workspaces were resolved by P1-5, its power button/menu
+was resolved by P1-6, notifications were resolved by P1-7, and calendar
+alignment/theme was resolved by P1-8 (see above).
+**Action:** tracked as P2-3 and P2-4 in
 `.ai/MAC_THEME_PLAN.md`; update this entry as each item is resolved.
 
 ## Intentional oddities
@@ -539,12 +539,17 @@ Configs remain native: they contain plain hex values, not templates.
 `palette-check` catches discrepancies. Config generation from the palette is
 deferred.
 
-### [intentional] Calendar offset by 4px
+### [intentional] Calendar placement and style are token-rendered
 
-`#clock` in Waybar only has `margin-left: 8px`, so the visual center is shifted.
-`CLOCK_OFFSET 8` in `modules/waybar/calendar-popup.c` moves the centered block
-by half that value; `TOP_MARGIN 4` sets the gap. Do not change one without the
-other.
+Waybar's centered `#clock` carries `margin-left: module_spacing` in the
+separated bar and no left margin in the unified bar. The `calendar-layout`
+marker block in `modules/waybar/calendar-popup.c` renders
+`CALENDAR_TOP_MARGIN` from the `calendar_gap` token (default 4, Mac 8) and
+`CALENDAR_CLOCK_OFFSET` as `module_spacing` for separated bars (Ash 8) or 0
+for unified bars (Mac), so the popup stays centered under the clock. The
+`theme-style` block renders the complete calendar CSS from style tokens and
+palette roles. Do not edit these defines or the calendar CSS by hand: apply a
+theme/palette or change tokens through `scripts/personalization_style.py`.
 
 ### [intentional] No display manager
 

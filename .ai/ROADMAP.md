@@ -1,6 +1,6 @@
 # Roadmap
 
-Updated: 2026-12-27
+Updated: 2027-01-01
 
 ## Done
 
@@ -193,6 +193,21 @@ Updated: 2026-12-27
   stay byte-identical. Verified live low/normal/critical notifications over
   sharp wallpaper with zero changed pixels outside cards, isolated
   apply/palette/rollback/corrupt-input tests and static checks.
+- [x] 2027-01-01: Mac P1-8 calendar alignment and theme: added a validated
+  `calendar_gap` token (default 4, Mac 8) and removed the static
+  `TOP_MARGIN`/`CLOCK_OFFSET` macros and CSS from `calendar-popup.c`; the
+  `calendar-layout` marker derives `CALENDAR_TOP_MARGIN` from `calendar_gap`
+  and `CALENDAR_CLOCK_OFFSET` from `module_spacing` for separated bars (Ash
+  8) or 0 for unified bars (Mac), while the `theme-style` block always
+  renders the complete calendar CSS (frame, transparent calendar/view,
+  header, buttons/hover, day-name highlight, active/selected/indeterminate
+  dates, padding and font size) from tokens and palette roles. Ash defaults
+  preserve its square opaque look, `6px 4px` / `2px 3px` padding and
+  byte-identical reset; Mac uses 8 px gap, 12 px padding (`8px 6px` / `3px
+  4px`), rounded translucent frame/header and accent day names/selected
+  pill. Verified live geometry/style on the Mac desktop, isolated harness
+  (Ash baseline/reset, invalid/stale/corrupt rejection, derivation, rollback,
+  palette/font switches), GTK CSS parsing, C compile and static checks.
 
 ## In progress
 
@@ -212,8 +227,8 @@ Updated: 2026-12-27
 Refreshed 2026-12-24 from the user's Obsidian notes. Detailed requirements
 and acceptance live in `.ai/MAC_THEME_PLAN.md` and `.ai/ASHOS_PLAN.md`.
 A0-1 and Mac P1-4 were completed on 2026-12-25, Mac P1-5 and P1-6 on
-2026-12-26, and Mac P1-7 on 2026-12-27; the next task after evaluation is
-P1-8. The urgent bug came
+2026-12-26, Mac P1-7 on 2026-12-27, and Mac P1-8 on 2027-01-01; the next task
+after evaluation is P2-2, then P2-1. The urgent bug came
 first; Mac visual foundations and P1
 features follow, then cross-theme P1 features, P2
 refinements/animations/cleanup and optional P3 experiments. Every task must
@@ -226,8 +241,7 @@ keep its own performance budget and validation/rollback guarantees.
 3. **P1-5** Mac numbered and balanced workspaces — done 2026-12-26.
 4. **P1-6** Mac Waybar power button and power menu — done 2026-12-26.
 5. **P1-7** Mac notifications presentation polish — done 2026-12-27.
-6. **P1-8** Mac calendar alignment and theme styling — next after P1-7
-   evaluation.
+6. **P1-8** Mac calendar alignment and theme styling — done 2027-01-01.
 7. **A1-1** Waybar active keyboard-layout indicator.
 8. **A1-2** Theme-aware wallpaper menu on `Mod+W` with per-theme catalogs and
    pinned wallpapers.

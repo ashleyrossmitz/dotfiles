@@ -1,6 +1,6 @@
 # Architecture
 
-Updated: 2026-12-27
+Updated: 2027-01-01
 
 ## Layers
 
@@ -104,7 +104,7 @@ cover corners, borders, shadows, blur, surface/window/terminal/overlay
 opacity, spacing, animation timing, pill controls, monochrome icons,
 notification background/geometry/typography/urgency (card background
 opacity, width, max height, icon size/radius, smaller body format, low-border
-palette role, critical background opacity), calendar padding, Waybar
+palette role, critical background opacity), calendar padding and gap, Waybar
 composition (enum
 `bar_style`, `bar_radius`, `bar_opacity`, `bar_padding`, `bar_margin`,
 `module_spacing`, `module_background`), a `font_size_delta` UI size increase
@@ -267,9 +267,19 @@ click on #clock
 ```
 
 The binary is built on demand if the source, Makefile or script is newer than
-the cache; it never enters the repository. `TOP_MARGIN 4` sets the top gap,
-`CLOCK_OFFSET 8` compensates for `margin-left: 8px` on `#clock` in Waybar so
-the calendar center matches the clock center.
+the cache; it never enters the repository. Placement and CSS are rendered
+from style tokens into marker blocks in `calendar-popup.c`: the
+`calendar-layout` block emits `CALENDAR_TOP_MARGIN` from `calendar_gap`
+(default 4, Mac 8) and `CALENDAR_CLOCK_OFFSET` from `module_spacing` for
+separated bars (Ash 8) or 0 for unified bars (Mac), matching `#clock`'s
+`margin-left` so the popup stays centered under the clock in both layouts.
+The `theme-style` block emits the complete calendar CSS (frame
+surface/border/radius/shadow, transparent calendar/view backgrounds, font
+size, padding, header surface/border/radius/padding, buttons and hover,
+day-name highlight, active/selected/indeterminate dates and day-number
+padding) from style tokens and palette roles; Ash defaults still render the
+original square opaque look, while Mac's padding 12/gap 8 and radius/shadow
+tokens produce its rounded translucent styling.
 
 ### Waybar workspace pager
 
@@ -429,7 +439,8 @@ dependencies and uses no secrets. Runtime checks (`niri validate`,
   style tokens (radii, borders, opacity, blur, shadows, spacing, animation,
   title size, UI font-size delta, selection tint, Fuzzel transparency,
   highlight opacity, Waybar composition tokens, pill controls, monochrome
-  icons, notification background/geometry/typography/urgency) and derives
+  icons, notification background/geometry/typography/urgency, calendar
+  padding/gap) and derives
   surfaces, `accentSoft`, `hover`, `highlight`, `overlay`,
   `shadowColor` and `accentText`.
   `Theme.fontSize(base)` adds the active `fontSizeDelta` to Control Center
@@ -552,7 +563,7 @@ dependencies and uses no secrets. Runtime checks (`niri validate`,
   (`bar_style` enum `separated`/`unified`, `bar_radius`, `bar_opacity`,
   `bar_padding`, `bar_margin`, `module_spacing`, `module_background`), pill
   controls, monochrome icons, notification background/geometry/typography/
-  urgency and calendar padding;
+  urgency, calendar padding and gap;
   Ash omits `[style]` so the defaults reproduce the original Ash look and
   separated modules. Marker blocks (`BEGIN/END theme-style`) in native
   configs are rendered from these tokens and the active palette; Mako's

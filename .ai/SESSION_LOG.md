@@ -2,6 +2,57 @@
 
 New entries on top. Each entry: goal, done, unfinished, next step.
 
+## 2027-01-01 — Mac P1-8: Calendar alignment and theme
+
+**Goal:** open the calendar below the floating Mac bar, aligned with the
+centered clock; style header, day names, selected/highlighted dates, frame
+and padding from tokens; remove stale hard-coded offsets/CSS; keep Ash
+alignment/look byte-identical under reset, preserve transactional
+validation/rollback and the working-tree Mac configs; verify live, update
+docs/memory, commit/push and stop for evaluation before P2-2/P2-1.
+
+**Done:**
+- `scripts/personalization_style.py`: added validated `calendar_gap`
+  (`calendarGap`, int 0..32, default 4, Mac 8); the new `calendar-layout`
+  marker block in `modules/waybar/calendar-popup.c` emits
+  `CALENDAR_TOP_MARGIN` from `calendar_gap` and `CALENDAR_CLOCK_OFFSET` from
+  `module_spacing` for separated bars (Ash 8) or 0 for unified bars (Mac);
+  `calendar_style_body` now always renders complete token/palette-driven CSS
+  (frame, transparent calendar/view backgrounds, font size, padding, header
+  surface/border/radius/padding, buttons/hover, highlight, active, selected,
+  indeterminate, day-number padding) with Ash-default `6px 4px` / `2px 3px`
+  padding and `@cal_bg_alt` hover preserved and Mac `8px 6px` / `3px 4px`
+  derived from `calendar_padding = 12`. Removed old `TOP_MARGIN`/`CLOCK_OFFSET`
+  and static CSS from the C source.
+- `themes/mac/theme.toml` sets `calendar_gap = 8`; `Theme.qml` gains default
+  `calendarGap: 4`; `PersonalizationService.qml` syncs `style.calendarGap`
+  live (51 style tokens total). Committed Ash baseline for `calendar-popup.c`
+  and `Theme.qml` now contains rendered Ash calendar CSS and `calendarGap: 4`.
+- Live verification: rebuilt cache binary, launched `scripts/calendar-popup`,
+  confirmed exclusive `waybar-calendar` overlay, captured open/closed
+  screenshots; clock glyphs x=863..1055 (center 959.0) vs frame x=789..1130
+  (center 959.5), bar bottom y=63 to frame top y=72 (8 px gap), rounded
+  translucent frame/header, blue bold day names, selected accent pill and
+  token padding visible; closed popup and verified overlay layer empty.
+- Isolated harness `/tmp/opencode/p18-harness.py` passed all checks: Ash
+  baseline compile/CSS parse/defaults, invalid token and missing QML property
+  rejection, layout derivation (separated/unified/custom spacing), custom CSS
+  derivation, stale layout/CSS marker and palette-define corruption
+  rejection, rollback on palette-check failure, Mac apply/palette/font
+  switches, byte-identical Ash reset.
+- GTK CSS parser accepted extracted calendar CSS; calendar C compiled;
+  `./scripts/check`, `./scripts/palette-check`, `./scripts/personalization
+  validate` passed. Updated README and `.ai/` memory.
+
+**Unfinished / notes:**
+- Active live state remains Mac; the 15 generated Mac config diffs stay
+  uncommitted.
+- `./scripts/check` cleans module build outputs on exit; live cache calendar
+  binary remains at `~/.cache/waybar-calendar/waybar-calendar`.
+
+**Next:** wait for explicit evaluation, then advance to P2-2/P2-1 per
+`.ai/MAC_THEME_PLAN.md` and `.ai/ROADMAP.md`.
+
 ## 2026-12-27 — Mac P1-7 follow-up: Remove notification layer shadow
 
 **Goal:** after the blur-only fix the user still saw a glass-like blurred

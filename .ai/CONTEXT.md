@@ -1,6 +1,6 @@
 # Project context
 
-Updated: 2026-12-27
+Updated: 2027-01-01
 Repository: `~/dotfiles` (`git@github.com:ashleyrossmitz/dotfiles.git`), branch `main`.
 Memory: `.ai/` is versioned in git and available after cloning.
 
@@ -245,16 +245,19 @@ separately for a quick color check.
   border widths, shadow, blur, surface/window/terminal/overlay opacity,
   spacing, animations, title size, pill controls, monochrome icons,
   notification geometry, card background opacity, icon/body typography,
-  low/critical urgency roles, calendar padding, Fuzzel selection tint and
-  transparency, glass highlight opacity, Waybar composition). Ash omits
+  low/critical urgency roles, calendar padding and gap, Fuzzel selection tint
+  and transparency, glass highlight opacity, Waybar composition). Ash omits
   `[style]` and uses defaults that reproduce the original square opaque look;
   Mac sets rounded corners with outer `window_radius = 18` above card
   `radius = 12`, strongly translucent layers (`surface_opacity = 0.66`,
   `window_opacity = 0.72`, `terminal_opacity = 0.82`, `bar_opacity = 0.62`),
   soft shadows, blur, subtle top highlights, pill controls, monochrome icons,
-  a unified top bar and polished Mako notifications (360 px cards, 40 px
+  a unified top bar, polished Mako notifications (360 px cards, 40 px
   rounded icons, smaller body, muted low urgency, sharp 60% translucent card
-  background without layer blur, translucent critical surface), with Inter
+  background without layer blur, translucent critical surface) and a
+  token-styled calendar popup (8 px gap below the bar, centered under the
+  clock, rounded translucent frame/header, 12 px padding, accent-blue day
+  names and selected pill), with Inter
   for interface and JetBrainsMono Nerd Font
   Mono for terminal/editor text, with the Apple dark-mode system palette on
   `mac-wallpaper.jpeg`; `mac-graphite.png` stays as an alternative. Style
@@ -405,10 +408,27 @@ separately for a quick color check.
   backdrop around cards) while keeping only radius/popup metadata; other
   layer rules keep blur and shadow. Mako's 12.5 pt Inter comes from
   `font_size_delta = 2`.
+- Waybar calendar: style token `calendar_gap` (`calendarGap`, int 0..32,
+  default 4, Mac 8) plus the complete theme CSS is rendered into marker
+  blocks in `modules/waybar/calendar-popup.c`. The `calendar-layout` block
+  emits `CALENDAR_TOP_MARGIN` from `calendar_gap` and
+  `CALENDAR_CLOCK_OFFSET` from `module_spacing` for separated bars (Ash 8)
+  or 0 for unified bars (Mac), matching `#clock`'s `margin-left`. The
+  `theme-style` block always emits frame surface/border/radius/shadow,
+  transparent calendar/view backgrounds, font size, padding, header
+  surface/border/radius/padding, buttons/hover, day-name highlight,
+  active/selected/indeterminate dates and day-number padding from tokens
+  and palette roles. Ash defaults keep square opaque styling, `@cal_bg_alt`
+  hover, `6px 4px` header / `2px 3px` day padding and 4 px gap/8 px offset;
+  Mac uses padding 12/gap 8, rounded translucent frame/header, accent-blue
+  bold day names and selected pill, and `8px 6px` / `3px 4px` padding.
+  Validation checks layout markers, palette defines and complete CSS; the
+  committed Ash baseline includes the rendered Ash calendar CSS and
+  `calendarGap: 4`.
 - The Control Center theme takes colors from `palette.toml` and style tokens
   from `Theme.qml` (checked by `palette-check` and style validation); the
   default font is Departure Mono. `Theme` color properties, `fontFamily` and
-  the 50 style tokens are writable so `PersonalizationService` updates the UI
+  the 51 style tokens are writable so `PersonalizationService` updates the UI
   immediately from action results; derived surfaces, `accentSoft`, `hover`,
   `highlight`, `overlay` and `accentText` adapt controls. `shell.qml` uses a
   transparent `FloatingWindow` with a rounded surface backdrop, rounded
@@ -463,6 +483,22 @@ separately for a quick color check.
   parse). Follow-up 2026-12-26 balanced Fuzzel to `background=1c1c1e73`,
   `prompt=ffffffff`, `match=64d2ffff`, `selection=48484ae6` and launcher blur
   `saturation 0.65` after live wallpaper/Alacritty screenshot comparisons.
+- Mac P1-8 verified on 2027-01-01: live Mac calendar popup launched via
+  `scripts/calendar-popup` (rebuilt cache binary, exclusive
+  `waybar-calendar` overlay) opened below the floating bar; clock glyphs
+  spanned x=863..1055 (center 959.0) and the calendar frame x=789..1130
+  (center 959.5), with bar bottom at y=63 and frame top at y=72 (8 px gap).
+  Screenshot showed the rounded translucent frame, card header, accent-blue
+  bold day names, selected accent pill, 12 px padding and `8px 6px` /
+  `3px 4px` header/day padding; closing removed the overlay. Isolated harness
+  passed Ash baseline compile/CSS parse, invalid `calendar_gap`/unknown
+  token/missing QML property rejection, layout derivation for
+  separated/unified/custom spacing, custom token CSS derivation, stale
+  layout/CSS marker and corrupt palette rejection, transactional rollback,
+  Mac apply/CSS parse/palette/font switches and byte-identical Ash reset;
+  extracted CSS parsed by the GTK 3 CSS parser, calendar C compiled, and
+  `./scripts/check`, `./scripts/palette-check` and
+  `./scripts/personalization validate` passed.
 - Mac P1-7 follow-up verified on 2026-12-27: live low/normal/critical
   notifications over the sharp wallpaper (`/tmp/opencode/p17-shadow-final.png`
   and crop `p17-shadow-final-crop.jpg`) show no blurred or shadowed halo

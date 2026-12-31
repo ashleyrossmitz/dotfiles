@@ -1222,3 +1222,37 @@ background — still produces a blurred/glassy backdrop around the frame;
 adding a separate `icon-path` or shadow token — out of scope for this visual
 fix. Live comparison against the no-notification baseline confirmed zero
 changed pixels outside the three card rectangles.
+
+## 2027-01-01 — Mac calendar placement and CSS rendered from style tokens
+
+**Decision:** add a validated `calendar_gap` style token (int 0..32, default
+4, Mac 8; QML `calendarGap`) and replace the static `TOP_MARGIN`/`CLOCK_OFFSET`
+macros and hard-coded calendar CSS in `modules/waybar/calendar-popup.c` with
+two marker-rendered blocks. The new `calendar-layout` block emits
+`CALENDAR_TOP_MARGIN` from `calendar_gap` and `CALENDAR_CLOCK_OFFSET` equal to
+`module_spacing` for separated bars (Ash 8) or 0 for unified bars (Mac),
+matching the centered `#clock`'s `margin-left`. The `theme-style` block always
+emits the complete calendar CSS (frame surface/border/radius/shadow,
+transparent calendar/view backgrounds, palette text/accent roles, font size,
+padding, header surface/border/radius/padding, buttons and hover, day-name
+highlight, active/selected/indeterminate dates and day-number padding) from
+style tokens and palette roles. Derived header/day padding reproduces Ash's
+`6px 4px` / `2px 3px` at `calendar_padding = 8`, hover stays `@cal_bg_alt` at
+default `hover_opacity`, and Ash's frame stays square/opaque at default
+tokens; Mac's padding 12/gap 8, radius 12/7, blur, shadow and 0.07 hover
+produce its rounded translucent frame/header with accent-blue bold day names
+and selected pill. Because Ash calendar CSS is now generated, the committed
+Ash baseline for `calendar-popup.c` and `Theme.qml` (new `calendarGap: 4`
+default) contains the rendered Ash bytes so reset remains byte-identical.
+**Why:** alignment and visuals previously lived as stale hard-coded constants
+and CSS only partly overridden by tokens; the unified Mac bar has no clock
+margin and needs a larger gap plus rounded frosted styling, while Ash's 4 px
+gap, 8 px offset and square opaque look must remain unchanged. Token rendering
+keeps palette switches, custom themes, validation and transactional rollback
+working across the calendar like every other config.
+**Rejected:** leaving static CSS overrides — Ash defaults were unthemed and
+stale rules could drift; hard-coding Mac offsets or special-casing 8 px —
+breaks custom `module_spacing`/bar layouts; adding per-theme C sources —
+violates the single token-driven renderer; leaving Ash CSS outside the marker
+block — palette switches would leave stale colors and reset bytes would not
+be generated consistently.

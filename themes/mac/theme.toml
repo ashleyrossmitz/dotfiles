@@ -60,3 +60,4 @@ notification_body_style = "smaller"
 notification_low_border_role = "border"
 notification_critical_opacity = 0.86
 calendar_padding = 12
+calendar_gap = 8

@@ -2,11 +2,12 @@
 #include <gtk-layer-shell.h>
 #include <gtk/gtk.h>
 
-#define TOP_MARGIN 4
-/* #clock in Waybar only has margin-left: 8px, so the visible frame is
- * shifted 4px to the right of the screen center. The initial margin moves
- * the centered block by half that value and aligns the calendar with the clock. */
-#define CLOCK_OFFSET 8
+/* Placement and CSS below are rendered from style tokens by
+ * scripts/personalization_style.py. */
+/* BEGIN theme-style:calendar-layout */
+#define CALENDAR_TOP_MARGIN 4
+#define CALENDAR_CLOCK_OFFSET 8
+/* END theme-style:calendar-layout */
 
 static const char *css =
     "/* Palette: palette.toml. */"
@@ -28,29 +29,42 @@ static const char *css =
     "  background-color: transparent;"
     "  background-image: none;"
     "}"
+    "/* BEGIN theme-style */"
     ".calendar-frame {"
     "  background-color: @cal_bg;"
-    "  border: 2px solid @cal_border;"
+    "  border-width: 2px;"
+    "  border-style: solid;"
+    "  border-color: @cal_border;"
+    "  border-radius: 0px;"
+    "  box-shadow: none;"
     "}"
-    "calendar {"
-    "  background-color: @cal_bg;"
-    "  color: @cal_fg;"
-    "  padding: 8px;"
+    "calendar,"
+    "calendar.view {"
+    "  background-color: transparent;"
     "}"
     "calendar.view {"
-    "  background-color: @cal_bg;"
     "  border-color: @cal_border;"
+    "}"
+    "calendar {"
+    "  border-radius: 0px;"
+    "  padding: 8px;"
+    "  color: @cal_fg;"
     "}"
     "calendar.header {"
     "  background-color: @cal_card;"
     "  color: @cal_fg;"
     "  border-color: @cal_border;"
-    "  border-bottom: 1px solid @cal_border;"
+    "  border-top-left-radius: 0px;"
+    "  border-top-right-radius: 0px;"
+    "  border-bottom-width: 1px;"
+    "  border-bottom-style: solid;"
+    "  border-bottom-color: @cal_border;"
     "  padding: 6px 4px;"
     "}"
     "calendar.button {"
     "  background-color: transparent;"
     "  color: @cal_fg;"
+    "  border-radius: 0px;"
     "}"
     "calendar.button:hover {"
     "  background-color: @cal_bg_alt;"
@@ -59,10 +73,16 @@ static const char *css =
     "  background-color: @cal_card;"
     "  color: @cal_accent;"
     "  font-weight: bold;"
+    "  border-radius: 0px;"
+    "}"
+    "calendar:active {"
+    "  color: @cal_accent;"
+    "  font-weight: bold;"
     "}"
     "calendar:selected {"
     "  background-color: @cal_accent;"
     "  color: @cal_bg;"
+    "  border-radius: 0px;"
     "}"
     "calendar:indeterminate {"
     "  color: @cal_fg_subtle;"
@@ -70,7 +90,6 @@ static const char *css =
     "calendar.day-number {"
     "  padding: 2px 3px;"
     "}"
-    "/* BEGIN theme-style */"
     "/* END theme-style */";
 
 static GtkWidget *popup = NULL;
@@ -167,8 +186,8 @@ activate(GtkApplication *app, gpointer user_data)
                                 "calendar-frame");
     gtk_widget_set_halign(frame, GTK_ALIGN_CENTER);
     gtk_widget_set_valign(frame, GTK_ALIGN_START);
-    gtk_widget_set_margin_top(frame, TOP_MARGIN);
-    gtk_widget_set_margin_start(frame, CLOCK_OFFSET);
+    gtk_widget_set_margin_top(frame, CALENDAR_TOP_MARGIN);
+    gtk_widget_set_margin_start(frame, CALENDAR_CLOCK_OFFSET);
     gtk_box_pack_start(GTK_BOX(container), frame, FALSE, FALSE, 0);
 
     GtkWidget *calendar = gtk_calendar_new();
