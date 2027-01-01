@@ -29,33 +29,33 @@ Check synchronization:
 
 | Token | HEX | Purpose |
 | --- | --- | --- |
-| `bg` | `#1c171d` | Main background of windows, panels and the terminal |
-| `bg-alt` | `#2a1d33` | Selection, inactive border, slider track |
-| `bg-card` | `#241a2b` | Cards, calendar header, menus |
-| `bg-raised` | `#2a2330` | Raised surfaces, volume track |
-| `bg-gradient` | `#211725` | Middle point of the lock screen gradient |
-| `fg` | `#e6dcb4` | Primary text and icons |
-| `fg-muted` | `#a3ad95` | Secondary text |
-| `fg-subtle` | `#8a7a8f` | Inactive calendar days |
-| `accent` | `#d4857a` | Focus, cursor, active elements |
-| `accent-dim` | `#8a5a6b` | Dimmed accent and inactive elements |
-| `border` | `#5c3d6b` | Borders, separators and selection background |
-| `match` | `#8f3f6c` | Matching text in search |
-| `warning` | `#b79a6a` | Warnings |
-| `error` | `#b5628f` | Errors |
+| `bg` | `#1c1c1e` | Main background of windows, panels and the terminal |
+| `bg-alt` | `#242426` | Selection, inactive border, slider track |
+| `bg-card` | `#2c2c2e` | Cards, calendar header, menus |
+| `bg-raised` | `#3a3a3c` | Raised surfaces, volume track |
+| `bg-gradient` | `#000000` | Middle point of the lock screen gradient |
+| `fg` | `#ffffff` | Primary text and icons |
+| `fg-muted` | `#a4a4ab` | Secondary text |
+| `fg-subtle` | `#8e8e93` | Inactive calendar days |
+| `accent` | `#0a84ff` | Focus, cursor, active elements |
+| `accent-dim` | `#0e6ac7` | Dimmed accent and inactive elements |
+| `border` | `#48484a` | Borders, separators and selection background |
+| `match` | `#64d2ff` | Matching text in search |
+| `warning` | `#ffd60a` | Warnings |
+| `error` | `#ff453a` | Errors |
 
 ## ANSI palette
 
 | Slot | Normal | Bright |
 | --- | --- | --- |
-| `black` | `#2a1d33` (`bg-alt`) | `#6b5a52` |
-| `red` | `#d4857a` (`accent`) | `#e8a095` |
-| `green` | `#7a8579` | `#a3ad95` (`fg-muted`) |
-| `yellow` | `#b79a6a` (`warning`) | `#d9bf8a` |
-| `blue` | `#80508a` | `#a98ab5` |
-| `magenta` | `#8f3f6c` (`match`) | `#b5628f` (`error`) |
-| `cyan` | `#6f8f8c` | `#9fbcb6` |
-| `white` | `#c9c3a3` | `#e6dcb4` (`fg`) |
+| `black` | `#2c2c2e` (`bg-card`) | `#636366` |
+| `red` | `#ff453a` (`error`) | `#ff746b` |
+| `green` | `#30d158` | `#64dc82` |
+| `yellow` | `#ffd60a` (`warning`) | `#ffe047` |
+| `blue` | `#0a84ff` (`accent`) | `#47a3ff` |
+| `magenta` | `#bf5af2` | `#cf83f5` |
+| `cyan` | `#40c8e0` | `#70d6e8` |
+| `white` | `#d1d1d6` | `#ffffff` (`fg`) |
 
 ## Contrast
 

@@ -6,74 +6,77 @@ import Quickshell
 Singleton {
     id: root
 
-    property string fontFamily: "Departure Mono"
+    property string fontFamily: "Inter"
 
     // BEGIN theme-style
-    property int radius: 0
-    property int radiusSmall: 0
-    property int windowRadius: 0
-    property int borderWidth: 2
+    property int radius: 12
+    property int radiusSmall: 7
+    property int windowRadius: 18
+    property int borderWidth: 1
     property int cardBorderWidth: 1
     property int controlBorderWidth: 1
-    property bool shadowEnabled: false
-    property real shadowBlur: 0.0
-    property real shadowOpacity: 0.0
-    property real shadowOffset: 0.0
-    property bool blurEnabled: false
-    property real surfaceOpacity: 1.0
-    property real windowOpacity: 1.0
-    property real terminalOpacity: 0.85
-    property real overlayOpacity: 0.55
-    property real accentSoftOpacity: 0.14
-    property real selectionTint: 0.0
-    property bool fuzzelTransparent: false
-    property real hoverOpacity: 0.045
-    property real highlightOpacity: 0.0
-    property string barStyle: "separated"
-    property int barRadius: 0
-    property real barOpacity: 1.0
-    property int barPadding: 0
-    property int barMargin: 0
+    property bool shadowEnabled: true
+    property real shadowBlur: 32.0
+    property real shadowOpacity: 0.4
+    property real shadowOffset: 8.0
+    property bool blurEnabled: true
+    property real surfaceOpacity: 0.66
+    property real windowOpacity: 0.72
+    property real terminalOpacity: 0.82
+    property real overlayOpacity: 0.32
+    property real accentSoftOpacity: 0.2
+    property real selectionTint: 0.45
+    property bool fuzzelTransparent: true
+    property real hoverOpacity: 0.07
+    property real highlightOpacity: 0.08
+    property string barStyle: "unified"
+    property int barRadius: 12
+    property real barOpacity: 0.62
+    property int barPadding: 8
+    property int barMargin: 16
     property int moduleSpacing: 8
-    property bool moduleBackground: true
-    property int pagePadding: 28
-    property int cardPadding: 18
-    property int rowHeight: 44
-    property int sectionSpacing: 18
-    property int sidebarWidth: 268
-    property int animationDuration: 120
-    property int windowAnimationDuration: 300
-    property int titleSize: 28
-    property int fontSizeDelta: 0
-    property bool pillControls: false
-    property bool monochromeIcons: false
-    property int notificationPadding: 5
+    property bool moduleBackground: false
+    property int pagePadding: 32
+    property int cardPadding: 20
+    property int rowHeight: 48
+    property int sectionSpacing: 20
+    property int sidebarWidth: 280
+    property int animationDuration: 180
+    property int windowAnimationDuration: 260
+    property int titleSize: 30
+    property int fontSizeDelta: 2
+    property bool pillControls: true
+    property bool monochromeIcons: true
+    property int notificationPadding: 14
     property int notificationMargin: 10
-    property int notificationOuterMargin: 0
-    property real notificationOpacity: 1.0
-    property int notificationWidth: 300
-    property int notificationHeight: 100
-    property int notificationIconSize: 64
-    property int notificationIconRadius: 0
-    property string notificationBodyStyle: "same"
-    property string notificationLowBorderRole: "accent-dim"
-    property real notificationCriticalOpacity: 1.0
-    property int calendarPadding: 8
-    property int calendarGap: 4
+    property int notificationOuterMargin: 6
+    property real notificationOpacity: 0.6
+    property int notificationWidth: 360
+    property int notificationHeight: 180
+    property int notificationIconSize: 40
+    property int notificationIconRadius: 8
+    property string notificationBodyStyle: "smaller"
+    property string notificationLowBorderRole: "border"
+    property real notificationCriticalOpacity: 0.86
+    property int calendarPadding: 12
+    property int calendarGap: 8
+    property string brandName: "Mac"
+    property string brandMark: "M"
+    property string windowTitle: "Mac Control Center"
     // END theme-style
 
-    property color bg: "#1c171d"
-    property color bgAlt: "#2a1d33"
-    property color bgCard: "#241a2b"
-    property color bgRaised: "#2a2330"
-    property color fg: "#e6dcb4"
-    property color fgMuted: "#a3ad95"
-    property color fgSubtle: "#8a7a8f"
-    property color accent: "#d4857a"
-    property color accentDim: "#8a5a6b"
-    property color border: "#5c3d6b"
-    property color warning: "#b79a6a"
-    property color error: "#b5628f"
+    property color bg: "#1c1c1e"
+    property color bgAlt: "#242426"
+    property color bgCard: "#2c2c2e"
+    property color bgRaised: "#3a3a3c"
+    property color fg: "#ffffff"
+    property color fgMuted: "#a4a4ab"
+    property color fgSubtle: "#8e8e93"
+    property color accent: "#0a84ff"
+    property color accentDim: "#0e6ac7"
+    property color border: "#48484a"
+    property color warning: "#ffd60a"
+    property color error: "#ff453a"
 
     readonly property color accentSoft: Qt.rgba(accent.r, accent.g, accent.b, accentSoftOpacity)
     readonly property color accentText: pillControls ? fg : bg

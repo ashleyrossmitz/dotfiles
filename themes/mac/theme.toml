@@ -9,6 +9,9 @@ cursor_size = 24
 fit = "fill"
 
 [style]
+brand_name = "Mac"
+brand_mark = "M"
+window_title = "Mac Control Center"
 radius = 12
 radius_small = 7
 window_radius = 18

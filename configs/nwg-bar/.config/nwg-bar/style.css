@@ -1,15 +1,15 @@
 /* nwg-bar — styled with the dotfiles system palette.
    Color source: palette.toml. */
 
-@define-color bar_bg #1c171d;
-@define-color bar_card #241a2b;
-@define-color bar_fg #e6dcb4;
-@define-color bar_accent #d4857a;
-@define-color bar_border #5c3d6b;
+@define-color bar_bg #1c1c1e;
+@define-color bar_card #2c2c2e;
+@define-color bar_fg #ffffff;
+@define-color bar_accent #0a84ff;
+@define-color bar_border #48484a;
 
 /* Sharp corners, one font, no shadows or focus outlines. */
 * {
-    font-family: "Departure Mono", monospace;
+    font-family: "Inter", monospace;
     border-radius: 0;
     box-shadow: none;
     text-shadow: none;
@@ -85,4 +85,46 @@ image {
 }
 
 /* BEGIN theme-style */
+window,
+window.background {
+	background-color: transparent;
+	border-radius: 12px;
+	box-shadow: none;
+}
+
+#inner-box {
+	background-color: alpha(@bar_card, 0.72);
+	border-width: 1px;
+	border-style: solid;
+	border-color: alpha(@bar_border, 0.72);
+	border-radius: 12px;
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 32px rgba(0, 0, 0, 0.40);
+	padding: 12px;
+}
+
+#inner-box button {
+	border-width: 1px;
+	border-style: solid;
+	border-color: transparent;
+	border-radius: 7px;
+	font-size: 16px;
+	padding: 10px 16px;
+	transition-duration: 180ms;
+}
+
+#inner-box button:hover {
+	background-color: alpha(@bar_fg, 0.07);
+	border-color: alpha(@bar_border, 0.62);
+}
+
+#inner-box button:active,
+#inner-box button:checked {
+	background-color: @bar_accent;
+	border-color: @bar_accent;
+	color: @bar_bg;
+}
+
+#inner-box button:focus {
+	border-color: alpha(@bar_accent, 0.80);
+}
 /* END theme-style */

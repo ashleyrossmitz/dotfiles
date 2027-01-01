@@ -33,20 +33,27 @@ include optional=true "~/.config/ash/cursor.kdl"
 
 layout {
     // BEGIN theme-style:layout
+    shadow {
+        on
+        softness 32
+        spread 0
+        offset x=0 y=8
+        color "#1c1c1e66"
+    }
     // END theme-style:layout
     focus-ring {
         // BEGIN theme-style:focus-ring
         width 2
         // END theme-style:focus-ring
-        active-color "#d4857a"
-        inactive-color "#2a1d33"
+        active-color "#0a84ff"
+        inactive-color "#242426"
     }
 }
 
 animations {
     // BEGIN theme-style:animations
     window-open {
-        duration-ms 300
+        duration-ms 260
         curve "ease-out-cubic"
     }
     // END theme-style:animations
@@ -69,6 +76,26 @@ hotkey-overlay {
 // ====================
 
 // BEGIN theme-style:window-rules
+window-rule {
+    geometry-corner-radius 18
+    clip-to-geometry true
+    shadow {
+        on
+        softness 32
+        spread 0
+        offset x=0 y=8
+        color "#1c1c1e66"
+    }
+    background-effect {
+        blur true
+    }
+    popups {
+        geometry-corner-radius 7
+        background-effect {
+            blur true
+        }
+    }
+}
 // END theme-style:window-rules
 
 // WezTerm sends an incorrect initial configure; an empty width works around it.
@@ -88,6 +115,83 @@ window-rule {
 // ====================
 
 // BEGIN theme-style:layer-rules
+layer-rule {
+    match namespace="^waybar$"
+    geometry-corner-radius 12
+    shadow {
+        on
+        softness 32
+        spread 0
+        offset x=0 y=8
+        color "#1c1c1e66"
+    }
+    background-effect {
+        blur true
+        xray false
+    }
+    popups {
+        geometry-corner-radius 7
+        background-effect {
+            blur true
+            xray false
+        }
+    }
+}
+
+layer-rule {
+    match namespace="^launcher$"
+    geometry-corner-radius 12
+    shadow {
+        on
+        softness 32
+        spread 0
+        offset x=0 y=8
+        color "#1c1c1e66"
+    }
+    background-effect {
+        blur true
+        xray false
+        saturation 0.65
+    }
+    popups {
+        geometry-corner-radius 7
+        background-effect {
+            blur true
+            xray false
+        }
+    }
+}
+
+layer-rule {
+    match namespace="^notifications$"
+    geometry-corner-radius 12
+    popups {
+        geometry-corner-radius 7
+    }
+}
+
+layer-rule {
+    match namespace="^gtk-layer-shell$"
+    geometry-corner-radius 12
+    shadow {
+        on
+        softness 32
+        spread 0
+        offset x=0 y=8
+        color "#1c1c1e66"
+    }
+    background-effect {
+        blur true
+        xray false
+    }
+    popups {
+        geometry-corner-radius 7
+        background-effect {
+            blur true
+            xray false
+        }
+    }
+}
 // END theme-style:layer-rules
 
 // ====================

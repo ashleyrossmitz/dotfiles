@@ -1,21 +1,26 @@
-font=Departure Mono 11
-text-color=#e6dcb4
-border-color=#5c3d6b
-progress-color=over #d4857a
+font=Inter 12.5
+text-color=#ffffff
+border-color=#48484a
+progress-color=over #0a84ff
 # BEGIN theme-style
-background-color=#1c171d
-border-size=2
-border-radius=0
-padding=5
+background-color=#1c1c1e99
+border-size=1
+border-radius=12
+padding=14
 margin=10
-outer-margin=0
+outer-margin=6
+width=360
+height=180
+max-icon-size=40
+icon-border-radius=8
+format=<b>%s</b>\n<span size="smaller">%b</span>
 # END theme-style
 
 [urgency=low]
-text-color=#a3ad95
-border-color=#8a5a6b
+text-color=#a4a4ab
+border-color=#48484a
 
 [urgency=critical]
-background-color=#241a2b
-text-color=#e6dcb4
-border-color=#b5628f
+background-color=#2c2c2edb
+text-color=#ffffff
+border-color=#ff453a

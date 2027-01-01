@@ -133,12 +133,15 @@ rewrites `[urgency=low] border-color` and `[urgency=critical] background-color`
 outside the marker block, derives Fuzzel's normal-mode
 selection color by blending palette `bg-alt` toward `accent` with
 `selection_tint`, renders Fuzzel's `[border]` block with `width`, `radius`
-and `selection-radius` (`radius_small`), applies `fuzzel_transparent`
+and `selection-radius` (`radius_small`; Fuzzel 1.15 rejects `selection-radius`
+in `[main]`, failing `--check-config`), applies `fuzzel_transparent`
 live-glass rules (45% `bg` veil, neutral `border` selection, `fg` prompt and
 `match`-token hits with higher selection/border alpha) plus
 `highlight_opacity` top highlights in CSS and QML, sets launcher layer blur
-to `saturation 0.65`, raises an enabled 1 px niri focus ring to 2 px so the
-overview does not drop its top/left edges, adds `background-effect` blocks
+to `saturation 0.65`, raises an enabled 1 px niri focus ring to 2 px (Niri
+26.04's overview scales windows roughly in half, making a 1 px ring
+sub-pixel and losing top/left edges, and there is no separate overview
+focus-ring width setting), adds `background-effect` blocks
 with `xray false` on layer surfaces so blur samples the content below them
 (except `^notifications$`, where Mako's transparent surface margins would
 paint a blurred/shadowed backdrop outside the cards; that rule keeps only
@@ -212,6 +215,9 @@ Mod+S / Mac bar Control Center button -> scripts/control-center
 The launcher serializes window lookup and launch with a per-user runtime
 `flock` kept open across `exec qs -c control-center`; concurrent invocations
 wait for and focus the existing window instead of spawning another process.
+Do not use `qs -n`: stale Quickshell instance directories in the runtime
+directory can make it falsely detect a running instance and block relaunch;
+the launcher relies on the Niri window check and `flock` instead.
 `FloatingWindow.onClosed` calls `Qt.quit()`, so closing through the compositor
 exits the process and no hidden old process remains for a watcher reload to
 resurrect after a theme change.
@@ -489,6 +495,9 @@ dependencies and uses no secrets. Runtime checks (`niri validate`,
   `$HOME/dotfiles/...`.
 - `scripts/check` is the single entry point for checks; new checks are added
   there rather than duplicated in CI.
+- Installer and check output is ASCII-only: the built-in VGA console font has
+  no Cyrillic glyphs. `scripts/check` rejects non-ASCII in `install.sh`,
+  `scripts/check` and `modules/ash-theme/install-theme`.
 - New utilities appear here first, not in `configs/`.
 
 ### `packages/`

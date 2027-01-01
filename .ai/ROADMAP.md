@@ -2,6 +2,16 @@
 
 Updated: 2027-01-01
 
+## Current Snapshot
+
+- Updated: 2027-01-01.
+- State: A0-1 and Mac P1-4 through P1-8 are done; cross-theme P1 features, P2 refinements and cleanup remain.
+- Active next task: **P2-2** Dynamic Control Center window/brand identity.
+- After P2-2: **P2-1** Mac Control Center refinement.
+- Then: **A1-1** → **A1-2** → **A1-3** → **A1-4**.
+- Priority changed 2027-01-01: P2-2 → P2-1 → A1-1 → A1-2 → A1-3 → A1-4 (supersedes 2026-12-24).
+- Details: Active plan order below; task requirements in `.ai/MAC_THEME_PLAN.md` and `.ai/ASHOS_PLAN.md`; known constraints in `.ai/KNOWN_ISSUES.md`.
+
 ## Done
 
 - [x] 2026-12-07: base stack niri + waybar + fish + alacritty, configs via stow.
@@ -213,25 +223,23 @@ Updated: 2027-01-01
 
 - [ ] Keep `.ai/` up to date every session.
 - [ ] Keep `packages/*.txt` in sync with `pacman -Qqen` / `pacman -Qqem`.
-- [ ] Test `install.sh` on a clean Arch VM: real packages, AUR, `chsh`, the
-  gtklock module and the `Ash` theme.
-- [ ] Control Center: Bluetooth (after installing BlueZ) and the remaining
-  placeholder sections (Desktop, Input Devices, Notifications, Applications,
-  Updates, About). Bluetooth is blocked: no `bluez`/`bluez-utils` and no
-  `org.bluez`.
-- [ ] Control Center: test monitor dragging with the mouse, output overlap and
-  VRR on a machine with several real monitors.
+- [ ] Verify clean installation with `install.sh` on a clean Arch VM and fix
+  discrepancies; see `.ai/KNOWN_ISSUES.md`.
+- [ ] Control Center: Bluetooth and the remaining placeholder sections
+  (Desktop, Input Devices, Notifications, Applications, Updates, About);
+  Bluetooth is blocked on BlueZ availability (see `.ai/KNOWN_ISSUES.md`).
+- [ ] Control Center: verify multi-monitor Display behavior (mouse dragging,
+  output overlap, VRR) on real hardware; see `.ai/KNOWN_ISSUES.md`.
 
 ## Active plan order
 
-Refreshed 2026-12-24 from the user's Obsidian notes. Detailed requirements
-and acceptance live in `.ai/MAC_THEME_PLAN.md` and `.ai/ASHOS_PLAN.md`.
-A0-1 and Mac P1-4 were completed on 2026-12-25, Mac P1-5 and P1-6 on
-2026-12-26, Mac P1-7 on 2026-12-27, and Mac P1-8 on 2027-01-01; the next task
-after evaluation is P2-2, then P2-1. The urgent bug came
-first; Mac visual foundations and P1
-features follow, then cross-theme P1 features, P2
-refinements/animations/cleanup and optional P3 experiments. Every task must
+Refreshed 2027-01-01 from the user's confirmed priority change, superseding
+the 2026-12-24 order taken from the user's Obsidian notes. Detailed
+requirements and acceptance live in `.ai/MAC_THEME_PLAN.md` and
+`.ai/ASHOS_PLAN.md`. A0-1 and Mac P1-4 were completed on 2026-12-25, Mac P1-5
+and P1-6 on 2026-12-26, Mac P1-7 on 2026-12-27, and Mac P1-8 on 2027-01-01.
+The next task is P2-2, then P2-1, followed by A1-1 → A1-2 → A1-3 → A1-4,
+P2-3, P2-4, A2-1 → A2-2 → A2-3 and optional P3 experiments. Every task must
 keep its own performance budget and validation/rollback guarantees.
 
 1. **A0-1** Fix multiple Control Center windows opening on theme switch —
@@ -242,13 +250,13 @@ keep its own performance budget and validation/rollback guarantees.
 4. **P1-6** Mac Waybar power button and power menu — done 2026-12-26.
 5. **P1-7** Mac notifications presentation polish — done 2026-12-27.
 6. **P1-8** Mac calendar alignment and theme styling — done 2027-01-01.
-7. **A1-1** Waybar active keyboard-layout indicator.
-8. **A1-2** Theme-aware wallpaper menu on `Mod+W` with per-theme catalogs and
-   pinned wallpapers.
-9. **A1-3** Live wallpapers integrated with the wallpaper system.
-10. **A1-4** Scissors-style screenshot utility on `Mod+Shift+S`.
-11. **P2-2** Dynamic Control Center window/brand identity.
-12. **P2-1** Mac Control Center refinement.
+7. **P2-2** Dynamic Control Center window/brand identity.
+8. **P2-1** Mac Control Center refinement.
+9. **A1-1** Waybar active keyboard-layout indicator.
+10. **A1-2** Theme-aware wallpaper menu on `Mod+W` with per-theme catalogs and
+    pinned wallpapers.
+11. **A1-3** Live wallpapers integrated with the wallpaper system.
+12. **A1-4** Scissors-style screenshot utility on `Mod+Shift+S`.
 13. **P2-3** Mac gear quick-settings popover and separate full Control Center
     action.
 14. **P2-4** macOS-style volume control.
@@ -267,24 +275,22 @@ keep its own performance budget and validation/rollback guarantees.
 The active feature sequence is *Active plan order* above. Long-term
 distribution and maintenance items:
 
-1. **Test a clean install.** Run `./install.sh` on a clean Arch VM or a
-   separate user, record discrepancies and fix the documentation.
-
-2. **Expand checks.** Add runtime checks (`niri validate`, `fuzzel --check`,
+1. **Expand checks.** Add runtime checks (`niri validate`, `fuzzel --check`,
    MIME), stow dry-run and an `install.sh --dry-run` smoke test to CI once
    there is a stable way to run them without a graphical session.
 
-3. **Grow the profiles.** Add laptop hardware packages when the hardware is
+2. **Grow the profiles.** Add laptop hardware packages when the hardware is
    available; do not mix them into `desktop`.
 
-4. **Grow the Control Center.** `AudioService`, `NetworkService`,
-   `DisplayService` and `PersonalizationService` are ready; next is
-   BluetoothService (requires BlueZ) or the other placeholder pages. Add
-   QML checks to CI once a container with Quickshell exists. Test the Wi-Fi
-   part of *Network*, multi-monitor *Display* scenarios and additional cursor
-   themes on suitable hardware.
+3. **Grow the Control Center.** `AudioService`, `NetworkService`,
+   `DisplayService` and `PersonalizationService` are implemented; expand the
+   remaining placeholder pages. BluetoothService is a long-term direction
+   that depends on BlueZ availability (see `.ai/KNOWN_ISSUES.md`). Add QML
+   checks to CI once a container with Quickshell exists. Hardware-dependent
+   validation for Wi-Fi, multi-monitor Display and additional cursor themes
+   is tracked in `.ai/KNOWN_ISSUES.md`.
 
-5. **Extend personalization presets.** Add built-in themes/palettes as data
+4. **Extend personalization presets.** Add built-in themes/palettes as data
    under `themes/` and `palettes/` when asked; consider per-monitor wallpapers
    or scheduled theme switching only if asked.
 

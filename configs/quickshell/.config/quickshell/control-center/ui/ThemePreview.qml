@@ -41,6 +41,8 @@ Rectangle {
         ? root.style.fontSizeDelta : Theme.fontSizeDelta
     readonly property real previewHighlightOpacity: root.style.highlightOpacity !== undefined
         ? root.style.highlightOpacity : Theme.highlightOpacity
+    readonly property string previewBrandName: root.style.brandName !== undefined
+        ? root.style.brandName : Theme.brandName
 
     function withAlpha(color, alpha) {
         return Qt.rgba(color.r, color.g, color.b, alpha);
@@ -107,7 +109,7 @@ Rectangle {
 
         Text {
             anchors.centerIn: parent
-            text: "Ash"
+            text: root.previewBrandName
             color: root.paletteFgMuted
             font.family: root.previewFont
             font.pixelSize: 8 + root.previewFontSizeDelta

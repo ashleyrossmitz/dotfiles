@@ -122,6 +122,10 @@ STYLE_SPEC = (
     ("notification_critical_opacity", "notificationCriticalOpacity", "real", 1.0, 0.25, 1.0),
     ("calendar_padding", "calendarPadding", "int", 8, 0, 32),
     ("calendar_gap", "calendarGap", "int", 4, 0, 32),
+    # Control Center identity; defaults match the original Ash branding.
+    ("brand_name", "brandName", "string", "Ash", None, None),
+    ("brand_mark", "brandMark", "string", "A", None, None),
+    ("window_title", "windowTitle", "string", "Ash Control Center", None, None),
 )
 
 STYLE_CHOICES = {
@@ -129,6 +133,13 @@ STYLE_CHOICES = {
     "notification_body_style": ("same", "smaller"),
     "notification_low_border_role": ("accent-dim", "border"),
 }
+
+STYLE_TEXT_LIMITS = {
+    "brand_name": 40,
+    "brand_mark": 2,
+    "window_title": 80,
+}
+WINDOW_TITLE_SUFFIX = " Control Center"
 
 STYLE_DEFAULTS = {entry[0]: entry[3] for entry in STYLE_SPEC}
 QML_PROPERTIES = {entry[1]: entry[0] for entry in STYLE_SPEC}
@@ -212,13 +223,36 @@ def _coerce_value(key: str, value, label: str):
             raise StyleError(f"{label}: style.{key} must be a boolean")
         return value
     if kind == "string":
-        choices = STYLE_CHOICES[key]
-        if not isinstance(value, str) or value not in choices:
+        choices = STYLE_CHOICES.get(key)
+        if choices is not None:
+            if not isinstance(value, str) or value not in choices:
+                raise StyleError(
+                    f"{label}: style.{key} must be one of: "
+                    + ", ".join(choices)
+                )
+            return value
+        if not isinstance(value, str):
+            raise StyleError(f"{label}: style.{key} must be a string")
+        if any(ord(ch) < 32 or ord(ch) == 127 for ch in value):
             raise StyleError(
-                f"{label}: style.{key} must be one of: "
-                + ", ".join(choices)
+                f"{label}: style.{key} must be a single-line string"
             )
-        return value
+        text = value.strip()
+        if text == "" or len(text) > STYLE_TEXT_LIMITS[key]:
+            raise StyleError(
+                f"{label}: style.{key} must be a non-empty single-line "
+                f"string up to {STYLE_TEXT_LIMITS[key]} characters"
+            )
+        if key == "brand_mark" and any(ch.isspace() for ch in text):
+            raise StyleError(
+                f"{label}: style.{key} must not contain whitespace"
+            )
+        if key == "window_title" and not text.endswith(WINDOW_TITLE_SUFFIX):
+            raise StyleError(
+                f"{label}: style.{key} must end with "
+                f"{WINDOW_TITLE_SUFFIX!r}"
+            )
+        return text
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise StyleError(f"{label}: style.{key} must be a number")
     if kind == "int":
@@ -297,7 +331,7 @@ def parse_qml_style(text: str) -> dict:
             continue
         match = re.fullmatch(
             r"    property (int|real|bool|string) "
-            r"([A-Za-z][A-Za-z0-9]*): ([^\s]+)",
+            r"([A-Za-z][A-Za-z0-9]*): (.+)",
             line,
         )
         if match is None:

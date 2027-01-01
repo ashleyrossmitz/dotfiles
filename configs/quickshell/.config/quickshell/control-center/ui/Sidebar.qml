@@ -42,7 +42,7 @@ Rectangle {
 
                 Text {
                     anchors.centerIn: parent
-                    text: "A"
+                    text: Theme.brandMark
                     color: Theme.accentText
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSize(18)
@@ -55,7 +55,7 @@ Rectangle {
                 spacing: 0
 
                 Text {
-                    text: "Ash"
+                    text: Theme.brandName
                     color: Theme.fg
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSize(15)

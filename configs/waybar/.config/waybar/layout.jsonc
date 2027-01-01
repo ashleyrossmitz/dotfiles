@@ -1,16 +1,25 @@
 {
+    "margin": "16 16 0 16",
     "modules-left": [
-        "niri/workspaces",
-        "cpu",
-        "memory",
-        "tray"
+        "cffi/workspaces#mac"
     ],
     "modules-center": [
         "clock"
     ],
     "modules-right": [
-        "network",
+        "tray",
         "group/volume",
+        "network",
+        "custom/control-center",
         "custom/power"
-    ]
+    ],
+    "cffi/workspaces#mac": {
+        "module_path": "/home/ashley/.cache/waybar-workspaces/waybar-workspaces.so",
+        "actions": {
+            "on-scroll-up": "scroll-up",
+            "on-scroll-down": "scroll-down",
+            "on-scroll-left": "scroll-up",
+            "on-scroll-right": "scroll-down"
+        }
+    }
 }

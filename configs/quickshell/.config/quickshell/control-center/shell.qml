@@ -8,7 +8,7 @@ ShellRoot {
     FloatingWindow {
         id: window
 
-        title: "Ash Control Center"
+        title: Theme.windowTitle
         implicitWidth: 1120
         implicitHeight: 760
         minimumSize: Qt.size(900, 720)

@@ -1,20 +1,20 @@
 /* gtklock — styled with the dotfiles system palette.
    Color source: palette.toml. */
 
-@define-color lock_bg #1c171d;
-@define-color lock_bg_alt #2a1d33;
-@define-color lock_card #241a2b;
-@define-color lock_fg #e6dcb4;
-@define-color lock_muted #a3ad95;
-@define-color lock_accent #d4857a;
-@define-color lock_accent_dim #8a5a6b;
-@define-color lock_border #5c3d6b;
-@define-color lock_warning #b79a6a;
-@define-color lock_error #b5628f;
+@define-color lock_bg #1c1c1e;
+@define-color lock_bg_alt #242426;
+@define-color lock_card #2c2c2e;
+@define-color lock_fg #ffffff;
+@define-color lock_muted #a4a4ab;
+@define-color lock_accent #0a84ff;
+@define-color lock_accent_dim #0e6ac7;
+@define-color lock_border #48484a;
+@define-color lock_warning #ffd60a;
+@define-color lock_error #ff453a;
 
 /* Sharp corners, one font, no shadows or focus outlines. */
 * {
-    font-family: "Departure Mono", monospace;
+    font-family: "Inter", monospace;
     border-radius: 0;
     box-shadow: none;
     text-shadow: none;
@@ -23,7 +23,7 @@
 
 window {
     background-color: @lock_bg;
-    background-image: linear-gradient(150deg, @lock_bg 0%, #211725 55%, @lock_bg_alt 100%);
+    background-image: linear-gradient(150deg, @lock_bg 0%, #000000 55%, @lock_bg_alt 100%);
     color: @lock_fg;
 }
 
@@ -198,4 +198,89 @@ scrolledwindow viewport {
 }
 
 /* BEGIN theme-style */
+* {
+	border-radius: 7px;
+}
+
+#window-box > revealer > grid {
+	background-color: alpha(@lock_card, 0.72);
+	border-width: 1px;
+	border-style: solid;
+	border-color: alpha(@lock_border, 0.72);
+	border-radius: 12px;
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 32px rgba(0, 0, 0, 0.40);
+	padding: 26px 30px;
+}
+
+#input-field {
+	border-width: 1px;
+	border-style: solid;
+	border-radius: 7px;
+	padding: 10px 13px;
+	transition-duration: 180ms;
+}
+
+#unlock-button {
+	border-width: 1px;
+	border-style: solid;
+	border-radius: 7px;
+	padding: 9px 24px;
+	font-weight: 600;
+	transition-duration: 180ms;
+}
+
+#clock-label {
+	font-weight: 600;
+	letter-spacing: 0px;
+}
+
+#date-label,
+#info-user,
+#input-label,
+#info-layout {
+	letter-spacing: 0px;
+}
+
+#info-user {
+	font-weight: 500;
+}
+
+infobar {
+	border-width: 1px;
+	border-style: solid;
+	border-radius: 7px;
+}
+
+#clock-label {
+	font-size: 74px;
+}
+
+#date-label {
+	font-size: 16px;
+}
+
+#info-user {
+	font-size: 22px;
+}
+
+#input-label {
+	font-size: 15px;
+}
+
+#input-field {
+	font-size: 18px;
+}
+
+#info-layout {
+	font-size: 14px;
+}
+
+#unlock-button {
+	font-size: 16px;
+}
+
+#warning-label,
+#error-label {
+	font-size: 14px;
+}
 /* END theme-style */

@@ -8,9 +8,11 @@ import json
 import sys
 
 for window in json.load(sys.stdin):
+    title = window.get("title")
     if (
         window.get("app_id") == "org.quickshell"
-        and window.get("title") == "Ash Control Center"
+        and isinstance(title, str)
+        and title.endswith(" Control Center")
     ):
         print(window["id"])
         break

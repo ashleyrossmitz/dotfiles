@@ -1,11 +1,13 @@
 {
     "workbench.colorTheme": "Ash",
     "explorer.confirmDelete": false,
-    "editor.fontFamily": "'Departure Mono', monospace",
-    "terminal.integrated.fontFamily": "Departure Mono",
-    "debug.console.fontFamily": "Departure Mono",
-    "markdown.preview.fontFamily": "Departure Mono",
-    "chat.editor.fontFamily": "'Departure Mono', monospace",
-    "notebook.output.fontFamily": "Departure Mono",
-    "scm.inputFontFamily": "Departure Mono"
+    "editor.fontFamily": "'JetBrainsMono Nerd Font Mono', monospace",
+    "terminal.integrated.fontFamily": "JetBrainsMono Nerd Font Mono",
+    "debug.console.fontFamily": "JetBrainsMono Nerd Font Mono",
+    "markdown.preview.fontFamily": "Inter",
+    "chat.editor.fontFamily": "'JetBrainsMono Nerd Font Mono', monospace",
+    "notebook.output.fontFamily": "JetBrainsMono Nerd Font Mono",
+    "scm.inputFontFamily": "Inter",
+    "workbench.experimental.fontFamily": "Inter",
+    "workbench.experimental.fontSize": 15
 }
