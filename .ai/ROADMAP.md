@@ -1,14 +1,14 @@
 # Roadmap
 
-Updated: 2027-01-01
+Updated: 2027-01-02
 
 ## Current Snapshot
 
-- Updated: 2027-01-01.
-- State: A0-1 and Mac P1-4 through P1-8 are done; cross-theme P1 features, P2 refinements and cleanup remain.
-- Active next task: **P2-2** Dynamic Control Center window/brand identity.
-- After P2-2: **P2-1** Mac Control Center refinement.
-- Then: **A1-1** → **A1-2** → **A1-3** → **A1-4**.
+- Updated: 2027-01-02.
+- State: A0-1, Mac P1-4 through P1-8 and P2-2 are done; cross-theme P1 features, P2 refinements and cleanup remain.
+- Active next task: **P2-1** Mac Control Center refinement.
+- After P2-1: **A1-1** Waybar active keyboard-layout indicator.
+- Then: **A1-2** → **A1-3** → **A1-4**.
 - Priority changed 2027-01-01: P2-2 → P2-1 → A1-1 → A1-2 → A1-3 → A1-4 (supersedes 2026-12-24).
 - Details: Active plan order below; task requirements in `.ai/MAC_THEME_PLAN.md` and `.ai/ASHOS_PLAN.md`; known constraints in `.ai/KNOWN_ISSUES.md`.
 
@@ -218,6 +218,14 @@ Updated: 2027-01-01
   pill. Verified live geometry/style on the Mac desktop, isolated harness
   (Ash baseline/reset, invalid/stale/corrupt rejection, derivation, rollback,
   palette/font switches), GTK CSS parsing, C compile and static checks.
+- [x] 2027-01-02: P2-2 dynamic Control Center window/brand identity verified:
+  `brand_name`/`brand_mark`/`window_title` style tokens default to Ash
+  (`Ash`/`A`/`Ash Control Center`), Mac overrides them with
+  `Mac`/`M`/`Mac Control Center`, `Theme.qml` drives the shell title, Sidebar
+  brand and theme preview, PersonalizationService syncs them live, invalid or
+  incomplete values are rejected with rollback, the launcher matches the
+  window by the ` Control Center` title suffix, and no per-theme QML trees
+  exist.
 
 ## In progress
 
@@ -237,10 +245,10 @@ Refreshed 2027-01-01 from the user's confirmed priority change, superseding
 the 2026-12-24 order taken from the user's Obsidian notes. Detailed
 requirements and acceptance live in `.ai/MAC_THEME_PLAN.md` and
 `.ai/ASHOS_PLAN.md`. A0-1 and Mac P1-4 were completed on 2026-12-25, Mac P1-5
-and P1-6 on 2026-12-26, Mac P1-7 on 2026-12-27, and Mac P1-8 on 2027-01-01.
-The next task is P2-2, then P2-1, followed by A1-1 → A1-2 → A1-3 → A1-4,
-P2-3, P2-4, A2-1 → A2-2 → A2-3 and optional P3 experiments. Every task must
-keep its own performance budget and validation/rollback guarantees.
+and P1-6 on 2026-12-26, Mac P1-7 on 2026-12-27, Mac P1-8 on 2027-01-01, and
+P2-2 on 2027-01-02. The next task is P2-1, followed by A1-1 → A1-2 → A1-3 →
+A1-4, P2-3, P2-4, A2-1 → A2-2 → A2-3 and optional P3 experiments. Every task
+must keep its own performance budget and validation/rollback guarantees.
 
 1. **A0-1** Fix multiple Control Center windows opening on theme switch —
    done 2026-12-25.
@@ -250,7 +258,7 @@ keep its own performance budget and validation/rollback guarantees.
 4. **P1-6** Mac Waybar power button and power menu — done 2026-12-26.
 5. **P1-7** Mac notifications presentation polish — done 2026-12-27.
 6. **P1-8** Mac calendar alignment and theme styling — done 2027-01-01.
-7. **P2-2** Dynamic Control Center window/brand identity.
+7. **P2-2** Dynamic Control Center window/brand identity — done 2027-01-02.
 8. **P2-1** Mac Control Center refinement.
 9. **A1-1** Waybar active keyboard-layout indicator.
 10. **A1-2** Theme-aware wallpaper menu on `Mod+W` with per-theme catalogs and
