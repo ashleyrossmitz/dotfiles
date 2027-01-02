@@ -7,10 +7,13 @@ Text {
     signal clicked()
 
     color: !root.enabled ? Theme.fgSubtle
-        : mouseArea.containsMouse ? Theme.fg : Theme.accent
+        : mouseArea.containsMouse
+            ? (Theme.refined ? Qt.lighter(Theme.accent, 1.15) : Theme.fg)
+            : Theme.accent
     font.family: Theme.fontFamily
     font.pixelSize: Theme.fontSize(12)
-    font.underline: mouseArea.containsMouse && root.enabled
+    font.weight: Theme.refined ? Font.Medium : Font.Normal
+    font.underline: mouseArea.containsMouse && root.enabled && !Theme.refined
 
     Behavior on color {
         ColorAnimation { duration: Theme.animationDuration }

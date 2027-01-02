@@ -256,6 +256,7 @@ Singleton {
         if (style.notificationCriticalOpacity !== undefined) Theme.notificationCriticalOpacity = style.notificationCriticalOpacity;
         if (style.calendarPadding !== undefined) Theme.calendarPadding = style.calendarPadding;
         if (style.calendarGap !== undefined) Theme.calendarGap = style.calendarGap;
+        if (style.controlCenterStyle !== undefined) Theme.controlCenterStyle = style.controlCenterStyle;
         if (style.brandName !== undefined) Theme.brandName = style.brandName;
         if (style.brandMark !== undefined) Theme.brandMark = style.brandMark;
         if (style.windowTitle !== undefined) Theme.windowTitle = style.windowTitle;

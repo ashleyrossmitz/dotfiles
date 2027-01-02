@@ -123,6 +123,7 @@ STYLE_SPEC = (
     ("calendar_padding", "calendarPadding", "int", 8, 0, 32),
     ("calendar_gap", "calendarGap", "int", 4, 0, 32),
     # Control Center identity; defaults match the original Ash branding.
+    ("control_center_style", "controlCenterStyle", "string", "classic", None, None),
     ("brand_name", "brandName", "string", "Ash", None, None),
     ("brand_mark", "brandMark", "string", "A", None, None),
     ("window_title", "windowTitle", "string", "Ash Control Center", None, None),
@@ -130,6 +131,7 @@ STYLE_SPEC = (
 
 STYLE_CHOICES = {
     "bar_style": ("separated", "unified"),
+    "control_center_style": ("classic", "refined"),
     "notification_body_style": ("same", "smaller"),
     "notification_low_border_role": ("accent-dim", "border"),
 }

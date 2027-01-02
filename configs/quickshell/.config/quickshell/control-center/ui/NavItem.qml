@@ -11,17 +11,19 @@ Item {
     property bool active: false
     signal clicked()
 
-    implicitHeight: Math.min(48, Theme.rowHeight - 2)
+    implicitHeight: Theme.refined ? Math.min(40, Theme.rowHeight - 6)
+        : Math.min(48, Theme.rowHeight - 2)
     Layout.fillWidth: true
 
     Rectangle {
         anchors.fill: parent
-        anchors.leftMargin: 8
-        anchors.rightMargin: 8
+        anchors.leftMargin: Theme.refined ? 0 : 8
+        anchors.rightMargin: Theme.refined ? 0 : 8
         radius: Theme.radiusSmall
-        color: root.active ? Theme.raisedSurface
+        color: root.active
+            ? (Theme.refined ? Theme.accentSoft : Theme.raisedSurface)
             : (mouseArea.containsMouse ? Theme.hover : "transparent")
-        border.width: root.active ? Theme.controlBorderWidth : 0
+        border.width: root.active && !Theme.refined ? Theme.controlBorderWidth : 0
         border.color: Theme.border
 
         Behavior on color {
@@ -58,8 +60,9 @@ Item {
                 source: iconImage
                 visible: Theme.monochromeIcons
                 colorization: 1.0
-                colorizationColor: root.active || mouseArea.containsMouse
-                    ? Theme.fg : Theme.fgMuted
+                colorizationColor: Theme.refined && root.active
+                    ? Theme.accent
+                    : (root.active || mouseArea.containsMouse ? Theme.fg : Theme.fgMuted)
                 autoPaddingEnabled: false
 
                 Behavior on colorizationColor {
@@ -73,6 +76,7 @@ Item {
             color: root.active || mouseArea.containsMouse ? Theme.fg : Theme.fgMuted
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSize(12)
+            font.weight: Theme.refined && root.active ? Font.DemiBold : Font.Normal
             Layout.fillWidth: true
             elide: Text.ElideRight
             wrapMode: Text.NoWrap

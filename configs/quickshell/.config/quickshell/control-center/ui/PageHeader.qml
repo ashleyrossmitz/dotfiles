@@ -8,7 +8,7 @@ ColumnLayout {
     property string title: ""
     property string subtitle: ""
 
-    spacing: Theme.pillControls ? 6 : 4
+    spacing: Theme.refined ? 4 : (Theme.pillControls ? 6 : 4)
     Layout.fillWidth: true
 
     Text {
@@ -16,7 +16,7 @@ ColumnLayout {
         color: Theme.fg
         font.family: Theme.fontFamily
         font.pixelSize: Theme.titleSize
-        font.weight: Font.DemiBold
+        font.weight: Theme.refined ? Font.Bold : Font.DemiBold
         Layout.fillWidth: true
         wrapMode: Text.NoWrap
         elide: Text.ElideRight
@@ -26,7 +26,7 @@ ColumnLayout {
         text: root.subtitle
         color: Theme.fgMuted
         font.family: Theme.fontFamily
-        font.pixelSize: Theme.fontSize(13)
+        font.pixelSize: Theme.fontSize(Theme.refined ? 12 : 13)
         Layout.fillWidth: true
         wrapMode: Text.WordWrap
         visible: text !== ""

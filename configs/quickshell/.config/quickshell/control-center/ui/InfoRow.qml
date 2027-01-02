@@ -15,9 +15,10 @@ RowLayout {
 
     Text {
         text: root.label
-        color: Theme.fgMuted
+        color: Theme.refined ? Theme.fg : Theme.fgMuted
         font.family: Theme.fontFamily
-        font.pixelSize: Theme.fontSize(12)
+        font.pixelSize: Theme.fontSize(Theme.refined ? 13 : 12)
+        font.weight: Theme.refined ? Font.Medium : Font.Normal
         Layout.preferredWidth: 170
         Layout.alignment: Qt.AlignVCenter
         elide: Text.ElideRight
@@ -25,7 +26,7 @@ RowLayout {
 
     Text {
         text: root.value
-        color: Theme.fg
+        color: Theme.refined ? Theme.fgMuted : Theme.fg
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontSize(12)
         Layout.fillWidth: true

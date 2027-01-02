@@ -117,9 +117,10 @@ Flickable {
 
                 Text {
                     text: "Wi-Fi"
-                    color: Theme.fgMuted
+                    color: Theme.refined ? Theme.fg : Theme.fgMuted
                     font.family: Theme.fontFamily
-                    font.pixelSize: Theme.fontSize(12)
+                    font.pixelSize: Theme.fontSize(Theme.refined ? 13 : 12)
+                    font.weight: Theme.refined ? Font.Medium : Font.Normal
                     Layout.fillWidth: true
                     Layout.alignment: Qt.AlignVCenter
                 }

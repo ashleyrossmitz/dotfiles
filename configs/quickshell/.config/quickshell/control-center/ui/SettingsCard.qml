@@ -8,16 +8,18 @@ ColumnLayout {
 
     property string title: ""
     property string description: ""
+    readonly property bool grouped: Theme.refined
+    readonly property int inset: Theme.refined ? 16 : Theme.cardPadding
     default property alias content: body.data
 
-    spacing: Theme.pillControls ? 10 : 8
+    spacing: Theme.refined ? 6 : (Theme.pillControls ? 10 : 8)
     Layout.fillWidth: true
 
     Text {
         text: root.title
         color: Theme.fg
         font.family: Theme.fontFamily
-        font.pixelSize: Theme.fontSize(15)
+        font.pixelSize: Theme.fontSize(Theme.refined ? 13 : 15)
         font.weight: Font.DemiBold
         Layout.fillWidth: true
         visible: text !== ""
@@ -27,7 +29,7 @@ ColumnLayout {
         text: root.description
         color: Theme.fgMuted
         font.family: Theme.fontFamily
-        font.pixelSize: Theme.fontSize(12)
+        font.pixelSize: Theme.fontSize(Theme.refined ? 11 : 12)
         Layout.fillWidth: true
         wrapMode: Text.WordWrap
         visible: text !== ""
@@ -42,7 +44,7 @@ ColumnLayout {
 
         RectangularShadow {
             anchors.fill: card
-            visible: Theme.shadowEnabled
+            visible: Theme.shadowEnabled && !root.grouped
             radius: card.radius
             color: Theme.shadowColor
             blur: Theme.shadowBlur
@@ -56,10 +58,10 @@ ColumnLayout {
 
             width: parent.width
             height: implicitHeight
-            implicitHeight: body.implicitHeight + Theme.cardPadding * 2
+            implicitHeight: body.implicitHeight + root.inset * 2
             color: Theme.cardSurface
             radius: Theme.radius
-            border.width: Theme.cardBorderWidth
+            border.width: root.grouped ? 0 : Theme.cardBorderWidth
             border.color: Theme.border
 
             GlassHighlight {
@@ -70,9 +72,9 @@ ColumnLayout {
             ColumnLayout {
                 id: body
 
-                x: Theme.cardPadding
-                y: Theme.cardPadding
-                width: card.width - Theme.cardPadding * 2
+                x: root.inset
+                y: root.inset
+                width: card.width - root.inset * 2
                 spacing: 0
             }
         }

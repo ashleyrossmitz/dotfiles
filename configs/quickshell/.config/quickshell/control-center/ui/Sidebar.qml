@@ -23,16 +23,21 @@ Rectangle {
         width: Theme.cardBorderWidth
         color: Theme.border
         opacity: Theme.pillControls ? 0.4 : 0.55
+        visible: !Theme.refined
     }
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: Theme.cardPadding - 2
-        spacing: Theme.pillControls ? 8 : 6
+        anchors.leftMargin: Theme.refined ? 12 : Theme.cardPadding - 2
+        anchors.rightMargin: Theme.refined ? 12 : Theme.cardPadding - 2
+        anchors.topMargin: Theme.refined ? 16 : Theme.cardPadding - 2
+        anchors.bottomMargin: Theme.refined ? 12 : Theme.cardPadding - 2
+        spacing: Theme.refined ? 4 : (Theme.pillControls ? 8 : 6)
 
         RowLayout {
             Layout.fillWidth: true
             spacing: 10
+            visible: !Theme.refined
 
             Rectangle {
                 width: 34
@@ -71,7 +76,10 @@ Rectangle {
             }
         }
 
-        Item { Layout.preferredHeight: Theme.pillControls ? 8 : 6 }
+        Item {
+            Layout.preferredHeight: Theme.pillControls ? 8 : 6
+            visible: !Theme.refined
+        }
 
         Text {
             text: "SETTINGS"
@@ -80,6 +88,7 @@ Rectangle {
             font.pixelSize: Theme.fontSize(9)
             font.letterSpacing: 1.2
             Layout.leftMargin: 8
+            visible: !Theme.refined
         }
 
         Repeater {
@@ -100,6 +109,7 @@ Rectangle {
             implicitHeight: Math.max(1, Theme.cardBorderWidth)
             color: Theme.border
             opacity: Theme.pillControls ? 0.4 : 0.55
+            visible: !Theme.refined
         }
 
         Text {
@@ -108,6 +118,7 @@ Rectangle {
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSize(10)
             Layout.leftMargin: 6
+            visible: !Theme.refined
         }
 
         Text {
@@ -116,6 +127,7 @@ Rectangle {
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSize(10)
             Layout.leftMargin: 6
+            visible: !Theme.refined
         }
     }
 }

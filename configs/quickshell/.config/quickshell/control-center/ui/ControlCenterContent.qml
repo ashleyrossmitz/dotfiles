@@ -21,6 +21,57 @@ Rectangle {
         NetworkService.warmUp();
         DisplayService.refresh();
         PersonalizationService.refresh();
+        if (Theme.refined && Theme.windowAnimationDuration > 0) {
+            root.opacity = 0;
+            windowEnter.restart();
+        }
+    }
+
+    function animatePage() {
+        if (!Theme.refined || Theme.animationDuration <= 0) {
+            pageLoader.opacity = 1;
+            pageSlide.y = 0;
+            return;
+        }
+        pageLoader.opacity = 0;
+        pageSlide.y = 6;
+        pageEnter.restart();
+    }
+
+    onCurrentIndexChanged: Qt.callLater(root.animatePage)
+
+    ParallelAnimation {
+        id: windowEnter
+
+        NumberAnimation {
+            target: root
+            property: "opacity"
+            from: 0
+            to: 1
+            duration: Theme.windowAnimationDuration
+            easing.type: Easing.OutCubic
+        }
+    }
+
+    ParallelAnimation {
+        id: pageEnter
+
+        NumberAnimation {
+            target: pageLoader
+            property: "opacity"
+            from: 0
+            to: 1
+            duration: Theme.animationDuration
+            easing.type: Easing.OutCubic
+        }
+        NumberAnimation {
+            target: pageSlide
+            property: "y"
+            from: 6
+            to: 0
+            duration: Theme.animationDuration
+            easing.type: Easing.OutCubic
+        }
     }
 
     readonly property var sections: [
@@ -140,6 +191,8 @@ Rectangle {
             Layout.fillHeight: true
 
             Loader {
+                id: pageLoader
+
                 anchors.fill: parent
                 sourceComponent: root.currentIndex === 0 ? systemPage
                     : root.currentIndex === 1 ? displayPage
@@ -147,6 +200,7 @@ Rectangle {
                     : root.currentIndex === 4 ? networkPage
                     : root.currentIndex === 5 ? personalizationPage
                     : placeholderPage
+                transform: Translate { id: pageSlide }
             }
 
             Component {

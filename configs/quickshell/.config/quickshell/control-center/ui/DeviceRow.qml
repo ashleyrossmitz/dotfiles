@@ -49,9 +49,10 @@ Item {
 
         Text {
             text: root.title
-            color: root.active ? Theme.fg : Theme.fgMuted
+            color: root.active || Theme.refined ? Theme.fg : Theme.fgMuted
             font.family: Theme.fontFamily
-            font.pixelSize: Theme.fontSize(12)
+            font.pixelSize: Theme.fontSize(Theme.refined ? 13 : 12)
+            font.weight: Theme.refined && root.active ? Font.DemiBold : Font.Normal
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignVCenter
             elide: Text.ElideRight
@@ -61,7 +62,8 @@ Item {
             text: root.active ? "selected" : ""
             color: Theme.accent
             font.family: Theme.fontFamily
-            font.pixelSize: Theme.fontSize(10)
+            font.pixelSize: Theme.fontSize(Theme.refined ? 11 : 10)
+            font.weight: Theme.refined ? Font.Medium : Font.Normal
             Layout.alignment: Qt.AlignVCenter
         }
     }
