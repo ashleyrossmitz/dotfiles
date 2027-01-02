@@ -19,7 +19,7 @@ Item {
     readonly property bool interactive: root.network !== null
         && NetworkService.supportsManualConnect(root.network)
 
-    implicitHeight: Theme.rowHeight + 14
+    implicitHeight: Theme.rowHeight + (Theme.refined ? 4 : 14)
     Layout.fillWidth: true
 
     Rectangle {
@@ -81,9 +81,10 @@ Item {
 
             Text {
                 text: root.network && root.network.name !== "" ? root.network.name : "Hidden network"
-                color: root.connected ? Theme.fg : Theme.fgMuted
+                color: root.connected || Theme.refined ? Theme.fg : Theme.fgMuted
                 font.family: Theme.fontFamily
-                font.pixelSize: Theme.fontSize(12)
+                font.pixelSize: Theme.fontSize(Theme.refined ? 13 : 12)
+                font.weight: root.connected && Theme.refined ? Font.Medium : Font.Normal
                 Layout.fillWidth: true
                 elide: Text.ElideRight
             }
@@ -92,7 +93,7 @@ Item {
                 text: NetworkService.wifiSubtitle(root.network)
                 color: Theme.fgSubtle
                 font.family: Theme.fontFamily
-                font.pixelSize: Theme.fontSize(10)
+                font.pixelSize: Theme.fontSize(Theme.refined ? 11 : 10)
                 Layout.fillWidth: true
                 elide: Text.ElideRight
             }
@@ -102,7 +103,7 @@ Item {
             text: NetworkService.wifiStatusText(root.network)
             color: root.connected ? Theme.accent : Theme.fgSubtle
             font.family: Theme.fontFamily
-            font.pixelSize: Theme.fontSize(10)
+            font.pixelSize: Theme.fontSize(Theme.refined ? 11 : 10)
             Layout.alignment: Qt.AlignVCenter
         }
 

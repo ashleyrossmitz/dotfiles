@@ -17,7 +17,7 @@ ListView {
     boundsBehavior: Flickable.StopAtBounds
     interactive: contentHeight > height
     model: root.options
-    spacing: Theme.pillControls ? 4 : 2
+    spacing: Theme.refined ? 2 : (Theme.pillControls ? 4 : 2)
 
     delegate: Rectangle {
         id: option
@@ -27,7 +27,7 @@ ListView {
         readonly property bool current: String(option.modelData.value) === root.currentValue
 
         width: ListView.view.width
-        height: Math.max(32, Theme.rowHeight - 10)
+        height: Math.max(32, Theme.rowHeight - (Theme.refined ? 12 : 10))
         radius: Theme.radiusSmall
         color: optionMouse.containsMouse ? Theme.hover
             : option.current ? Theme.accentSoft : "transparent"
@@ -47,6 +47,7 @@ ListView {
                 color: option.current ? Theme.accent : Theme.fg
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSize(12)
+                font.weight: option.current && Theme.refined ? Font.Medium : Font.Normal
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignVCenter
                 elide: Text.ElideRight
@@ -57,7 +58,7 @@ ListView {
                 visible: text !== ""
                 color: Theme.fgSubtle
                 font.family: Theme.fontFamily
-                font.pixelSize: Theme.fontSize(10)
+                font.pixelSize: Theme.fontSize(Theme.refined ? 11 : 10)
                 Layout.alignment: Qt.AlignVCenter
             }
         }

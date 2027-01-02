@@ -14,10 +14,13 @@ Rectangle {
     radius: Theme.pillControls ? height / 2 : Theme.radiusSmall
     color: !root.enabled ? Theme.raisedSurface
         : root.primary ? (mouseArea.containsMouse ? Qt.lighter(Theme.accent, 1.1) : Theme.accent)
-        : (mouseArea.containsMouse ? Theme.raisedSurface : "transparent")
-    border.width: Theme.controlBorderWidth
+        : (Theme.refined
+            ? (mouseArea.containsMouse ? Qt.lighter(Theme.raisedSurface, 1.12) : Theme.raisedSurface)
+            : (mouseArea.containsMouse ? Theme.raisedSurface : "transparent"))
+    border.width: Theme.refined ? 0 : Theme.controlBorderWidth
     border.color: !root.enabled ? Theme.border
         : root.primary ? Theme.accent : Theme.border
+    opacity: Theme.refined && !root.enabled ? 0.55 : 1
 
     Behavior on color {
         ColorAnimation { duration: Theme.animationDuration }
@@ -32,7 +35,8 @@ Rectangle {
             : root.primary ? Theme.accentText : Theme.fg
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontSize(12)
-        font.weight: root.primary ? Font.DemiBold : Font.Normal
+        font.weight: root.primary ? Font.DemiBold
+            : (Theme.refined ? Font.Medium : Font.Normal)
     }
 
     MouseArea {

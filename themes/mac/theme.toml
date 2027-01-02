@@ -9,6 +9,7 @@ cursor_size = 24
 fit = "fill"
 
 [style]
+control_center_style = "refined"
 brand_name = "Mac"
 brand_mark = "M"
 window_title = "Mac Control Center"

@@ -60,10 +60,13 @@ Singleton {
     property real notificationCriticalOpacity: 0.86
     property int calendarPadding: 12
     property int calendarGap: 8
+    property string controlCenterStyle: "refined"
     property string brandName: "Mac"
     property string brandMark: "M"
     property string windowTitle: "Mac Control Center"
     // END theme-style
+
+    readonly property bool refined: controlCenterStyle === "refined"
 
     property color bg: "#1c1c1e"
     property color bgAlt: "#242426"

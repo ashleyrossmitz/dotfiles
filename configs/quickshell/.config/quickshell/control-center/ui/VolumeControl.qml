@@ -16,9 +16,10 @@ RowLayout {
 
     Text {
         text: root.label
-        color: Theme.fgMuted
+        color: Theme.refined ? Theme.fg : Theme.fgMuted
         font.family: Theme.fontFamily
-        font.pixelSize: Theme.fontSize(12)
+        font.pixelSize: Theme.fontSize(Theme.refined ? 13 : 12)
+        font.weight: Theme.refined ? Font.Medium : Font.Normal
         Layout.preferredWidth: 170
         Layout.alignment: Qt.AlignVCenter
         elide: Text.ElideRight
@@ -27,7 +28,7 @@ RowLayout {
     Item {
         id: track
 
-        readonly property int handleSize: Theme.pillControls ? 16 : 14
+        readonly property int handleSize: Theme.refined ? 18 : (Theme.pillControls ? 16 : 14)
         readonly property real position: Math.max(0, Math.min(1, root.value / 100))
 
         Layout.fillWidth: true
@@ -37,7 +38,7 @@ RowLayout {
         Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width
-            height: Theme.pillControls ? 6 : 4
+            height: Theme.refined ? 4 : (Theme.pillControls ? 6 : 4)
             radius: Theme.pillControls ? height / 2 : 0
             color: Theme.raisedSurface
 
@@ -56,7 +57,7 @@ RowLayout {
             x: track.position * (track.width - width)
             anchors.verticalCenter: parent.verticalCenter
             color: root.muted ? Theme.fgSubtle : Theme.fg
-            border.width: Theme.controlBorderWidth
+            border.width: Theme.refined ? 0 : Theme.controlBorderWidth
             border.color: mouseArea.pressed || mouseArea.containsMouse ? Theme.accent : Theme.border
         }
 
@@ -82,7 +83,7 @@ RowLayout {
 
     Text {
         text: root.muted ? "off" : root.value + " %"
-        color: root.muted ? Theme.fgSubtle : Theme.fg
+        color: root.muted ? Theme.fgSubtle : (Theme.refined ? Theme.fgMuted : Theme.fg)
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontSize(12)
         Layout.preferredWidth: 56
