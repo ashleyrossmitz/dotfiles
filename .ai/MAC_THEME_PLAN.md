@@ -1,6 +1,6 @@
 # MacOS theme improvement plan
 
-Updated: 2027-01-01
+Updated: 2027-01-02
 Source: user's Obsidian notes about fixing and extending the MacOS theme and
 the local `macOS_reference.jpg` reference screenshot (macOS desktop with a
 unified translucent menu bar, frosted rounded window chrome and a translucent
@@ -152,6 +152,67 @@ implementation order.
 | P3-4 | Remaining system popovers | Network/Bluetooth/brightness menus anchored to their bar items after P2-3/P2-4, driven by services, not shell commands in QML pages; Bluetooth remains blocked until BlueZ is available. |
 | P3-5 | Dock or tiling analog | Evaluate a dock or styled workspace strip without harming tiling usability. |
 | P3-6 | Palette variants | Optional Graphite, Sonoma and Sequoia presets built from the same token system. |
+
+### P1-5a: Workspace pager startup recovery (follow-up to P1-5)
+
+This follow-up is not yet queued in `.ai/ROADMAP.md`.
+
+The unified Mac bar's workspace pager depends on a generated per-user include
+(`~/.config/ash/waybar-workspaces.jsonc`) and the cached CFFI module
+(`$XDG_CACHE_HOME/waybar-workspaces/waybar-workspaces.so`). Both are created
+by the installer and personalization applies, but normal Waybar startup does
+not check them, and style validation only checks the include when it already
+exists. If either file is missing, the top-left workspace block silently
+disappears until a theme reapply or manual rebuild.
+
+Requirements:
+
+- Every AshOS-managed Waybar start (niri startup and personalization restart)
+  checks the workspace include and cached module and restores missing or
+  stale ones through the existing `scripts/waybar-workspaces` builder before
+  the bar appears.
+- Recovery is best-effort: if it fails (for example, no compiler), Waybar must
+  still start with all other modules working; only the workspace block is
+  absent.
+- Personalization/style validation reports a missing generated include or
+  cached module as an explicit error for the unified layout.
+- Workspace appearance and behavior stay unchanged: at most four numbered
+  workspaces, side dots, focused-workspace sliding, click and scroll
+  navigation, and Mac active styling.
+- Ash's separated layout and built-in `niri/workspaces` configuration stay
+  byte-identical.
+
+Acceptance criteria:
+
+- A normal login/start shows numbered workspaces in the Mac bar.
+- Removing either the include or the cached module while Waybar is stopped
+  and starting the bar through the normal AshOS path restores the missing
+  file and shows numbered workspaces without switching themes.
+- A simulated builder failure still starts the bar and leaves other modules
+  usable.
+- `personalization validate` fails with a clear message when the generated
+  file or module is missing in the unified layout and passes after recovery.
+- Mac → Ash → Mac switching and the Ash bar remain unchanged.
+- Workspace click/scroll, the four-number window and side dots behave as
+  before.
+- `./scripts/check`, `./scripts/palette-check` and `./install.sh --dry-run`
+  pass.
+
+Constraints and dependencies:
+
+- Reuse `scripts/waybar-workspaces`, the existing cache location and the
+  generated include; do not replace the CFFI workspace pager.
+- Keep the Waybar process name `waybar` (for example via `exec`) so existing
+  `pkill`/signal restart logic keeps working.
+- AshOS startup and restarts already rely on `~/dotfiles`; the startup check
+  may use the same path.
+- The niri startup change takes effect after a niri config reload or the next
+  login.
+- No background file watcher: if generated files disappear while Waybar is
+  running, the current loaded module keeps working and the next normal start
+  recovers them.
+- Out of scope: workspace pager internals/visual redesign, Ash's separated
+  workspaces, daemon-based file watching and cache location changes.
 
 ## Local dependencies and open choices
 
