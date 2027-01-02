@@ -446,7 +446,7 @@ dependencies and uses no secrets. Runtime checks (`niri validate`,
   title size, UI font-size delta, selection tint, Fuzzel transparency,
   highlight opacity, Waybar composition tokens, pill controls, monochrome
   icons, notification background/geometry/typography/urgency, calendar
-  padding/gap) and derives
+  padding/gap, Control Center style) and derives
   surfaces, `accentSoft`, `hover`, `highlight`, `overlay`,
   `shadowColor` and `accentText`.
   `Theme.fontSize(base)` adds the active `fontSizeDelta` to Control Center
@@ -455,7 +455,9 @@ dependencies and uses no secrets. Runtime checks (`niri validate`,
   Hex values are not duplicated in pages. Ash defaults set `radius`,
   `radiusSmall` and `windowRadius` to 0 with opaque surfaces and no
   shadows/blur; non-zero values and translucent surfaces come from theme
-  `[style]` tables.
+  `[style]` tables. `control_center_style` defaults to `classic` (Ash) and
+  selects the token-driven `refined` presentation for Mac: plain sidebar,
+  grouped cards, row typography, control details and window/page motion.
 - Personalization is a backend CLI/service boundary: pages call
   `PersonalizationService`, which calls `scripts/personalization`; pages do
   not read or rewrite configs. New files under `control-center` require
