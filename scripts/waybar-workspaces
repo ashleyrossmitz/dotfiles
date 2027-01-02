@@ -20,3 +20,5 @@ if [ ! -f "$binary" ] ||
     mv -f "$tmp" "$binary"
     trap - EXIT HUP INT TERM
 fi
+
+python3 "$(dirname "$self")/personalization" waybar-module-config

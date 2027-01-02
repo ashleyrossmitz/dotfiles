@@ -121,9 +121,11 @@ patterns; when they differ, VSCodium also receives
 Alacritty, Fuzzel, mako, Waybar/nwg-bar/gtklock CSS, the Waybar calendar and
 `Theme.qml`, writes the generated Waybar `layout.jsonc` (included by
 `config.jsonc`) from `bar_style` and `bar_margin` (unified lists
-`cffi/workspaces#mac` with the cached module path and scroll actions and
-reuses `custom/power` after `custom/control-center` while separated keeps
-the original dot-glyph `niri/workspaces` module), updates
+`cffi/workspaces#mac` with scroll actions and reuses `custom/power` after
+`custom/control-center` while separated keeps the original dot-glyph
+`niri/workspaces` module), writes the per-user
+`~/.config/ash/waybar-workspaces.jsonc` include holding the absolute
+`module_path` cache location (so the tracked layout stays portable), updates
 Fuzzel/mako/VSCodium UI font sizes
 (VSCodium `workbench.experimental.fontSize = 13 + delta`, omitted at 0;
 Pango/GTK sizes converted from px to pt), renders Mako's main background from
@@ -312,10 +314,12 @@ window starts at `clamp(focused_index - 3, 0, count - 4)` so active 1–4 show
 and active 24 omits the absent right dot (`. 21 22 23 24`). Buttons carry
 `niri-workspace`, `focused`, `active`, `urgent`, `empty` and `current_output`
 classes like Waybar's built-in niri module. The module path is generated as
-an absolute cache path because Waybar `dlopen`s it from the layout; the
-installer and every unified personalization action build it before Waybar
-starts or reloads. Ash's separated layout and static dot-glyph
-`niri/workspaces` config stay byte-identical.
+an absolute cache path in the per-user
+`~/.config/ash/waybar-workspaces.jsonc` include because Waybar `dlopen`s it
+from the config; `layout.jsonc` stays environment-independent. The installer
+and every unified personalization action build the module and write that
+include before Waybar starts or reloads. Ash's separated layout and static
+dot-glyph `niri/workspaces` config stay byte-identical.
 
 ### Waybar power menu
 

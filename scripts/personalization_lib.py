@@ -25,7 +25,12 @@ import personalization_palette as pp
 import personalization_style as ps
 
 ROOT = pp.ROOT
-CONFIG_DIR = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "ash"
+_CONFIG_HOME = os.environ.get("XDG_CONFIG_HOME", "").strip()
+CONFIG_DIR = (
+    Path(_CONFIG_HOME).expanduser()
+    if _CONFIG_HOME
+    else Path.home() / ".config"
+) / "ash"
 STATE_FILE = CONFIG_DIR / "personalization.json"
 CURSOR_INCLUDE = CONFIG_DIR / "cursor.kdl"
 USER_THEME_DIR = CONFIG_DIR / "themes"
@@ -1447,7 +1452,10 @@ def validate_builtin() -> tuple[list[str], int, int]:
         else:
             try:
                 ps.render_blocks(theme["style"], palette)
-            except (ps.StyleError, KeyError) as exc:
+                layout = json.loads(ps.waybar_layout_body(theme["style"]))
+                if not isinstance(layout, dict):
+                    raise ValueError("Waybar layout must be a JSON object")
+            except (ps.StyleError, KeyError, ValueError) as exc:
                 errors.append(f"{path}: cannot render style: {exc}")
         if not (BUILTIN_WALLPAPER_DIR / theme["wallpaper"]).is_file():
             errors.append(
@@ -1474,7 +1482,7 @@ def main(argv: list[str]) -> int:
         print(
             "Usage: personalization <state|validate|theme|palette|font|"
             "wallpaper|fit|cursor|cursor-size|import-wallpaper|reset|"
-            "wallpaper-start> [args]",
+            "wallpaper-start|waybar-module-config> [args]",
             file=sys.stderr,
         )
         return 2
@@ -1522,6 +1530,8 @@ def main(argv: list[str]) -> int:
             print(json.dumps(reset(), ensure_ascii=False))
         elif command == "wallpaper-start" and len(argv) == 1:
             wallpaper_start()
+        elif command == "waybar-module-config" and len(argv) == 1:
+            ps.write_waybar_module_config()
         else:
             print(f"error: unknown command: {' '.join(argv)}", file=sys.stderr)
             return 2

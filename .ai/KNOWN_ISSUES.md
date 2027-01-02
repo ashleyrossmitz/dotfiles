@@ -42,7 +42,8 @@ screen.
 
 ### [low] Waybar workspace pager cache must exist when Waybar starts
 
-Unified Mac `layout.jsonc` loads `cffi/workspaces#mac` from
+Unified Mac `layout.jsonc` loads `cffi/workspaces#mac` configured by the
+per-user `~/.config/ash/waybar-workspaces.jsonc` include, pointing at
 `$XDG_CACHE_HOME/waybar-workspaces/waybar-workspaces.so`, which is a cache
 artifact built by `scripts/waybar-workspaces` (called by `install.sh` and
 unified personalization applies). If the cache is removed while Waybar is

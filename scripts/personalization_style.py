@@ -37,6 +37,7 @@ FUZZEL_FILE = pp.FUZZEL_FILE
 MAKO_FILE = pp.MAKO_FILE
 WAYBAR_FILE = pp.WAYBAR_FILE
 WAYBAR_LAYOUT_FILE = "configs/waybar/.config/waybar/layout.jsonc"
+WAYBAR_MODULE_CONFIG_NAME = "waybar-workspaces.jsonc"
 NWG_BAR_FILE = pp.NWG_BAR_FILE
 GTKLOCK_FILE = pp.GTKLOCK_FILE
 CALENDAR_FILE = pp.CALENDAR_FILE
@@ -810,11 +811,40 @@ def waybar_workspaces_module_path() -> str:
     )
 
 
+def waybar_module_config_path() -> Path:
+    config_home = os.environ.get("XDG_CONFIG_HOME", "").strip()
+    base = (
+        Path(config_home).expanduser()
+        if config_home
+        else Path.home() / ".config"
+    )
+    return base / "ash" / WAYBAR_MODULE_CONFIG_NAME
+
+
+def waybar_module_config_body() -> str:
+    config = {
+        WAYBAR_WORKSPACES_MODULE: {
+            "module_path": waybar_workspaces_module_path(),
+        }
+    }
+    return json.dumps(config, indent=4, ensure_ascii=False) + "\n"
+
+
+def write_waybar_module_config(
+    tx: pp.FileTransaction | None = None,
+) -> Path:
+    path = waybar_module_config_path()
+    if tx is not None:
+        tx.backup(path, allow_missing=True)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    pp.write_text(path, waybar_module_config_body())
+    return path
+
+
 def waybar_layout_body(style: dict) -> str:
     if style["bar_style"] == "unified":
         layout = dict(WAYBAR_LAYOUT_UNIFIED)
         layout[WAYBAR_WORKSPACES_MODULE] = {
-            "module_path": waybar_workspaces_module_path(),
             "actions": dict(WAYBAR_WORKSPACES_ACTIONS),
         }
     else:
@@ -1624,6 +1654,7 @@ def apply_style(style: dict, palette: dict, tx: pp.FileTransaction) -> None:
     layout = ROOT / WAYBAR_LAYOUT_FILE
     tx.backup(layout)
     pp.write_text(layout, waybar_layout_body(style))
+    write_waybar_module_config(tx)
 
     settings = ROOT / VSCODIUM_SETTINGS_FILE
     tx.backup(settings)
@@ -1813,6 +1844,17 @@ def validate_style_files(style: dict, palette: dict) -> None:
             errors.append(
                 f"{WAYBAR_LAYOUT_FILE}: Waybar layout is stale"
             )
+    module_config_path = waybar_module_config_path()
+    if style["bar_style"] == "unified" and module_config_path.is_file():
+        try:
+            module_config_text = pp.read_text(module_config_path)
+        except OSError as exc:
+            errors.append(f"{module_config_path}: {exc}")
+        else:
+            if module_config_text != waybar_module_config_body():
+                errors.append(
+                    f"{module_config_path}: Waybar module config is stale"
+                )
     settings_path = ROOT / VSCODIUM_SETTINGS_FILE
     try:
         settings_text = pp.read_text(settings_path)

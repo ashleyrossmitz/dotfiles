@@ -177,7 +177,7 @@ separately for a quick color check.
 
 - The repository is English-only: UI strings, documentation, config comments and package lists; `scripts/check` enforces ASCII in `install.sh`, `scripts/check` and `modules/ash-theme/install-theme` (the TTY console font has no Cyrillic).
 - Control Center has a sidebar with 12 sections; *System*, *Sound*, *Display*, *Network* and *Personalization* are implemented, the rest are placeholders. Its services use native APIs rather than shelling out to `nmcli`, `pactl`, `wpctl` or `niri msg`: `SystemService` reads `/etc/os-release`, `/proc` and niri version, `AudioService` uses Pipewire, `NetworkService` uses NetworkManager, `DisplayService` uses niri JSON IPC and `PersonalizationService` calls `scripts/personalization`.
-- Palette, font and style writes are transactional with validation and rollback. Style tokens and palette colors are rendered into marker blocks in configs, `Theme.qml` and generated Waybar `layout.jsonc`. Ash defaults reproduce the original square opaque look byte-identically; Mac opts into rounded, translucent style tokens.
+- Palette, font and style writes are transactional with validation and rollback. Style tokens and palette colors are rendered into marker blocks in configs, `Theme.qml` and generated Waybar `layout.jsonc`; the machine-specific Waybar `module_path` lives in the per-user `~/.config/ash/waybar-workspaces.jsonc` include so `layout.jsonc` remains portable. Ash defaults reproduce the original square opaque look byte-identically; Mac opts into rounded, translucent style tokens.
 - Optional packages, including VSCodium, are installed only with `--with optional`; the `Ash` theme is installed only when `codium` is available.
 
 ## Where to find details

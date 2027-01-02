@@ -1,6 +1,9 @@
 {
     "layer": "top",
-    "include": "layout.jsonc",
+    "include": [
+        "${XDG_CONFIG_HOME:-$HOME/.config}/ash/waybar-workspaces.jsonc",
+        "layout.jsonc"
+    ],
     "wireplumber": {
         "tooltip": false,
         "scroll-step": 5,

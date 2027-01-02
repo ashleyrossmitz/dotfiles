@@ -14,7 +14,6 @@
         "custom/power"
     ],
     "cffi/workspaces#mac": {
-        "module_path": "/home/ashley/.cache/waybar-workspaces/waybar-workspaces.so",
         "actions": {
             "on-scroll-up": "scroll-up",
             "on-scroll-down": "scroll-down",
